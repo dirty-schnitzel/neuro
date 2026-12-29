@@ -526,6 +526,7 @@ class Combat(Goal):
         self.turned: set = set()                # THE TURN MARK: the mobs we turned for, no cast begun since
         self.turn_play = None                   # ... the turning shot that set the last mark (taken back: no turn)
         self.walk = 0                           # the walk key we asked down
+        self.away = 0                           # ... the one a backward shot was handed to let go of (0: none was down)
         self.approach = None                    # (mob id, the shooting distance drawn for it, in units of the reach)
         self.passed: set = set()                # the shot targets this approach was chosen over (no choice again for them)
         self.priced = 0                         # ... and the touches its walk was priced with then (more: chosen again)
@@ -711,6 +712,8 @@ class Combat(Goal):
             self.last = None                    # a shot the Motor refused left no walk key down
             if self.walk == p.side:
                 self.walk, self.loose = 0, True
+        if self.turn_s and self.away and p is not None and p.what == "back_shot" and getattr(p.handle, "refused", False):
+            self.away, self.loose = 0, True     # ... nor did a backward one let go of the key it was to: we do
         if s.hp is not None:
             fall, self.hp_was = 0 if self.hp_was is None else self.hp_was - s.hp, s.hp
             if fall > 0 and c.safe_time and fall not in self.buff_hp:
@@ -2376,7 +2379,7 @@ class Combat(Goal):
         if shot.back:
             if self.walk == side:
                 self._stop_walk(acts)            # a walk key toward its mob: let go first
-            self.walk = 0                        # the one away is the gesture's own: it lets it go
+            self.away, self.walk = self.walk, 0  # the one away is the gesture's own: it lets it go
         elif fore is None and self.walk and (not shot.moving or self.walk != side):
             self._stop_walk(acts)                # (the other side's walk key first: never both down at the chord)
         what, casts = ("back_shot", 1) if shot.back else ("jump_shot", 1) if shot.jump else ("ground_shot", 1)

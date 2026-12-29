@@ -266,6 +266,36 @@ def test_a_moving_shot_refused_leaves_no_walk_in_the_brains_mind():
     assert c.walk == 0 and [a.side for a in acts if isinstance(a, Walk)] == [0]
 
 
+@pytest.mark.parametrize("walk", [1, 0])
+def test_a_backward_shot_refused_ends_the_walk_it_was_made_from(walk):
+    """Walking away from the mob, the gesture is to let that key go: refused, it lets go of nothing, and we walked on with a key the brain knew nothing of. Standing, there is nothing to end."""
+    from neuro.brain.utility.tiers import Walk
+    c, look, f = look_rig()
+    rig = hands(0)
+    door = Door(rig.m, STYLE, c.hz)
+    if walk:
+        door.do([Walk(1)], None)
+    rig.run(1.0)
+    c.walk = walk
+    s = see(look, 1.0, [a_mob(1, 850.0)], expect=Told(1), x=1000.0)
+    o = next(o for o in c.options(s) if o.name == "backward jump-shot left")
+    o.data["off"] = (0.007, 0.09)                                       # (no backward shot of theirs turns that soon)
+    acts, ends = [], []
+    c.take(s, o, acts)
+    door.do(acts, s)
+    assert door.refused == 1 and [a.what for a in acts] == ["back_shot"] and rig.m.want == ({"right"} if walk else set())
+    for k in range(1, 4):
+        s, acts = see(look, 1.0 + k / 30, [a_mob(1, 850.0)], expect=Told(1), x=1000.0), []
+        c.options(s)
+        c.go_on(s, acts)
+        door.do(acts, s)
+        rig.run(1.0 + k / 30)
+        ends += [a.side for a in acts]
+    rig.run(2.0)
+    assert c.walk == 0 and rig.m.want == set() and not rig.m.held()     # nothing is down that the brain does not know of
+    assert ends == ([0] if walk else [])                                # told once
+
+
 def test_the_switches_are_on_read_where_they_are_needed_and_named_in_the_hunts_log():
     from neuro.sim.run import Run
     from neuro.sim.settings import Character, Player, Settings
