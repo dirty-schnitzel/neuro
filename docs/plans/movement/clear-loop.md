@@ -397,3 +397,16 @@ Four live hunts on the Swamp with the repaired bot (e9564b8f; Beeperz, new claw,
 
 The simulator's forecast 59,700; the bot before the loop 55,800 live. The long one: already walking at the last kill 68 % of 273, still there 1 s after it 5.5 %, pauses 2.3 a minute, moves ending where foretold 98.7 % of 309, ropes caught 113 of 114, `stuck` 0; turns 23.4 a minute, quick ones 5.5. Three ended by F8, the last by the guard (the game window not seen in the card's picture).
 **`clear-face` is merged into `movement-build` on that word (bd9ee3a6), the same bot.** The manager's half ("The final test", PLAN-movement.md) runs on it: arms `before` and `last`, seeds from 2201.
+
+## The manager's half of the final test (bd9ee3a6, 2026-12-29 evening; each set read at its end, but for the old claw's, looked at once with 37 of 40 pairs in: the same answer)
+| Set, seeds from 2201 | EXP an hour, the bot before the loop -> now | Higher in | Touches a kill | Pauses a minute | |
+|---|---|---|---|---|---|
+| the Swamp, new claw, 80 | 56,787 -> 60,660, **+6.8 % (+-1.1)** | 72 of 80 | -3.8 % (+-3.9) | 2.03 -> 2.17 | MET |
+| the Swamp, Steel Titans, 40 | 49,002 -> 51,909, +5.9 % (+-1.2) | 39 of 40 | -8.2 % (+-5.6) | 2.00 -> 2.15 | MET |
+| Line 1, 40 | 37,534 -> 38,134, +1.6 % (+-1.8) | 22 of 40 | -3.5 % (+-5.6) | 3.07 -> 3.05 | MET |
+| Henesys Hunting Ground II, Neuralz, 40 | 10,306 -> 11,512, +11.7 % (+-5.8) | 37 of 40 | -7.8 % (+-5.3) | 2.30 -> 2.24 | MET |
+
+- **Against the user's own simulated hunt with Steel Titans** (58,474): 51,909 = 0.89, 0.8 asked: MET.
+- **The 106 hunts:** 40 of 40 and 66 of 66 (`sim\last_gate.jsonl`): MET.
+- **f (MV-4d) on against off,** seeds 1001-1040: the Swamp touches a kill -9.9 % (+-4.7), EXP +0.4 % (+-1.3); Henesys -13.1 % (+-3.9), EXP +0.7 % (+-1.7); Line 1 and Ant Tunnel IV: running.
+- The open loop: the exam's (the shots' formula is the same). To come: f's last two maps, the whole suite, the brain's time.
