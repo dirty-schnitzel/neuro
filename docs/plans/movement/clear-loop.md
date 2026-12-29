@@ -33,6 +33,7 @@ frozen copy of a commit), 26 tests (8481f589). It gives `small.py`'s table on th
 | The Swamp | 48,894 (2,041) | 993 | 0.405 (0.054) | 4.68 | 2.05 | 2.33 |
 | Line 1 | 37,901 (1,586) | 1,354 | 0.149 (0.022) | 0.82 | 2.97 | 1.33 |
 
+**The same with the new claw** (profile `Beeperz`; ready, not the loop's measure unless the user says so): the Swamp 57,115 (2,345) EXP an hour, 1,161 kills, 0.306 (0.044) touches a kill, 3.93 hits a minute, 1.74 casts a kill; Line 1 37,709 (1,420), 1,347, 0.142 (0.026), 0.63, 1.33: no gain there.
 On the Swamp 40 of 40 have the EXP of the likeness session's stored `as_is` runs. Batches: `...\clear\batches\`.
 
 **Leaving, read by a second agent on its own reader (83e8b448, `tools/brain/clear_leave_*.py`, outputs `...\clear\leave\`): closed, nothing left to win.** After the last shot, s a kill against the user's 0.387: H7 + H4 (before MV-4c) +0.392 [0.25, 0.56], H3 +0.037 [-0.04, 0.16], six
