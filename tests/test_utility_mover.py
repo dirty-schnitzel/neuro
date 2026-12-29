@@ -12,6 +12,7 @@ from mover_world import World
 from neuro.brain.utility.mover import TOL, Mover, Takes
 from neuro.humanize import Humanizer
 from neuro.nav.body import AIR, ROPE, STAND
+from neuro.runtime.hunt_utility import Hands
 from neuro.track.graph import Graph
 from test_body import fh
 from test_links import the_map
@@ -660,6 +661,69 @@ def test_hung_there_the_way_is_not_left_and_a_lost_up_key_is_pressed_again():
         w.look()
         assert w.b.mode == STAND or not w.m.leavable(w.s.t, w.s.place)
     assert w.m.status == "done" and w.b.mode == STAND and len(w.downs("up")) == 2
+
+
+def out_with_a_new_goal(kept, seed, after, L=0.085, goal=505.0):
+    """Up a rope to a floor. `after` looks after the way out of the rope has begun (its key-up told, up held on past the exit) the mob the way is for has walked, and Combat takes a new
+    way as soon as the old one may be left. The host believes the picture `L` old, it is 0.067: the model's body is a pixel or two ahead of ours."""
+    w = World(LONG, seed=seed, L=L, tracker=True)
+    keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, rope_top_kept=kept)      # (the worlds share their links)
+    w.put(-1, 400.0 + 1.3 * seed).rest(0.3).go(3, 440.0)
+    old, n, blocked = w.m, 0, 0
+    while w.now < 6.0 and (w.m is old or w.m.status == "run"):
+        if w.m is old and (n or old.fly is not None and old.fly.link.kind == "top"):
+            n += 1
+            if n > after:
+                if old.leavable(w.s.t, w.s.place):
+                    old.stop(Hands(w.motor))
+                    w.go(3, goal)
+                else:
+                    blocked += 1
+        w.look()
+    w.rest(0.5)
+    w.ways.cfg = keep
+    return w, blocked
+
+
+@pytest.mark.parametrize("after", [0, 1, 2, 3])
+def test_a_goal_moved_on_the_way_out_of_a_rope_does_not_let_go_of_up_too_soon(after):
+    """The Swamp, seed 37 at 436.2 s: the mob walked, its point went from x 193 to 257 two looks before the rope's top; the new way knew nothing of the old one's up key held past the exit,
+    let go of it and was "done", our feet 1.4 px under the top - read as standing. Two jump-shots from there did not take off, and the hunt stopped."""
+    for seed in range(20):
+        w, blocked = out_with_a_new_goal(True, seed, after)
+        assert w.b.mode == STAND and w.b.node == 3 and abs(w.b.x - 505.0) < TOL + 4, (seed, w.b.mode, w.b.y)
+        assert blocked <= 12, blocked                                   # (0.4 s at the most)
+
+
+def test_with_that_switch_off_it_hangs_there_as_before():
+    assert any(out_with_a_new_goal(False, seed, 0)[0].b.mode == ROPE for seed in range(20))
+
+
+def test_thrown_on_the_way_out_the_way_can_be_left_once_we_have_landed():
+    for seed in range(4):
+        w = World(LONG, seed=seed, L=0.067, tracker=True)
+        w.ways.cfg.rope_top_kept = True
+        try:
+            w.put(-1, 400.0).rest(0.3).go(3, 700.0)
+            hit = left = None
+            while w.now < 5.0 and left is None:
+                w.look()
+                if hit is None and w.m.fly is not None and w.m.fly.link.kind == "top":
+                    w.b.mode, w.b.node, w.b.vx, w.b.vy = AIR, 0, 90.0, -300.0       # (a mob's body over the exit)
+                    w.b.y -= 4.0
+                    hit = w.now
+                elif hit is not None and w.b.mode == STAND and w.m.leavable(w.s.t, w.s.place):
+                    left = w.now
+                down = next((t for t, m in w.modes if hit is not None and t > hit + 0.1 and m == STAND), None)
+            assert left is not None and left < down + 0.25, (hit, down, left)
+        finally:
+            w.ways.cfg.rope_top_kept = False
+
+
+def test_the_wait_under_the_top_can_still_be_left_with_it():
+    seen = []
+    climb(lambda t: [(500.0, 0.0)] if t < 6.0 else [], rope_top_kept=True, meddle=lambda q: seen.append(q.m.leavable(q.now, "rope")) if q.m.waiting else None)
+    assert len(seen) > 5 and all(seen)
 
 
 def test_out_at_a_ropes_top_the_way_can_be_left_a_look_sooner_when_it_is_asked_before_the_choice():

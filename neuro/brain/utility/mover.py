@@ -41,6 +41,9 @@ move is kept with its forecast and its track (stop rule M6), and told (`news`).
 HUNG JUST UNDER A ROPE'S TOP (MV-4e; `_hung`, `_up_again`): up let go a moment too soon, and our feet stay up to 3 px under the floor; the tracker calls that standing and no walk
 key moves us there. Still beside a rope's top, two things tell it: our feet lower than the picture shows them on a floor (`Ways.shown`, read off our own walks: the card shows
 them 1 px higher than the screen), or a walk key by which the model has gone on and the picture not. Up is pressed again until we are out, CLIMBS times at most.
+    Whoever let go of up too soon was often another way: chosen in the last looks of the climb, it knew nothing of the up key this one was to hold past the exit (OUT_S). So
+    (config `rope_top_kept`, off) from the moment the way out has begun - two looks before we are out - until the picture shows us out, or thrown off and down again, the way cannot
+    be left, also while the tracker still calls it a rope (through the card it does for the last looks). The wait under the top and a leap off come before that and are not held up.
 HIDDEN (our tag not seen): for up to 1 s with no change of HP the model's place is ours; a rope is then jumped at only from the middle of its window. After
 that no take-off: the keys stay as they are, or - with none down - it walks on, until we are seen.
 With `Model.acts` False nothing of this is acted on: the picture's place, the start delay, no draw thrown away - and everything is logged the same.
@@ -387,6 +390,8 @@ class Mover:
             return False                        # (the tracker calls us standing from a few px under a rope's top on: we still hang there)
         if self.hangs and self.ways.hang is not None and self.ways.hang["through"]:
             return False                        # (through the body: not taken back)
+        if self.ways.cfg.rope_top_kept and self.fly is not None and self.fly.link.kind == "top":
+            return False                        # (the up key is this way's to hold until we are out for certain)
         return place != "air" and (self.fly is None or self.fly.handle is None)
 
     def news(self) -> list:
