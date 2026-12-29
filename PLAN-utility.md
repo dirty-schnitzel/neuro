@@ -3,14 +3,14 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 19:24
-- **Now:** step 5c (the pet's food, by sight) starts, its prompt given 2026-12-29; 5b (the exit by default, only at the hunt's limit) waits to start. Step 3 = PLAN-movement (home `movement-build`): built, its MV-5 dropped by the user, in its final test and the review of pull request 5 (into `utility-build`)
-- **Running:** nobody
-- **Waiting on the user:** none blocks. 1. Start step 5b, and merge it into `utility-build` after pull request 5, like 5c (recommended)? 2. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 3. The Delinquent Rudolph: a tracker session, or its hits counted apart. 4. Two one-floor rows on the new engine, early jump keys and waits beside a mob: new limits, or the brain mended
+- **Updated:** 2026-12-29 20:58
+- **Now:** step 5c (the pet's food, by sight) BUILT on `pet-feed`, its tests and recordings met or accepted; open: the speed rows, then the live feeding. 5b (the exit by default, only at the hunt's limit) waits to start. Step 3 = PLAN-movement (home `movement-build`): its final test met, pull request 5 (into `utility-build`) in review
+- **Running:** 5c's executor in `pet-feed`, idle, waiting for the user
+- **Waiting on the user:** 1. 5c: the word for its speed rows, then for the live feeding. None of the rest blocks: 2. Start 5b, merged after pull request 5 like 5c (recommended)? 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Two one-floor rows on the new engine, early jump keys and waits beside a mob: new limits, or the brain mended
 - **Blocked by:** 5b, 5c: nothing to build, their merge by pull request 5; the live 2b-2, 2c, 6, 7 and 4: pull request 5 merged
-- **Needs:** 5c: at its end a quiet PC (after PLAN-movement's timing), then the game, Beeperz with the pet under fullness 30, the user watching
+- **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching
 - **Next:** 5c (Opus, medium; worktree `pet-feed`) and 5b (Opus, medium; worktree `exit-default`), both off `movement-build`, prompts in "Session prompts"; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
-- **Touches other plans:** PLAN-movement (5b and 5c stay out of `movement-build`), PLAN-simulator (`tests/old_sim.py`, deleted by step 7; Combat's new references), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
+- **Touches other plans:** PLAN-movement (5b and 5c stay out of `movement-build`), PLAN-simulator (`tests/old_sim.py`, step 7), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a, 5 (reports: `docs/plans/utility/`)
 <!-- /status -->
 
