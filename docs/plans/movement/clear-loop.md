@@ -375,4 +375,7 @@ The simulated game has the 30 ms step (`sim/world.py:351`) and shows the fault: 
 | the Swamp | 361 of 23,281 (1.55 %), in 40 of 40 hunts -> **0 of 22,788** | -0.4 % (+-1.7) | -4.2 % (+-5.2) | 5.62 -> 5.69 | 2.11 -> 2.08 |
 | Line 1 | 200 of 19,715 (1.01 %), in 39 of 40 -> **0 of 20,060** | **+2.9 % (+-1.5)**, higher in 31 of 40 | -2.8 % (+-5.9) | 6.79 -> 6.80 | 3.01 -> 3.16 |
 
-No hunt stopped. The EXP on Line 1 is one of two maps on the usual seeds, not a proven gain. The reviewer's word and a live hunt are to come.
+No hunt stopped. The EXP on Line 1 is one of two maps on the usual seeds, not a proven gain. A live hunt is to come.
+**The review (an Opus agent, code and numbers only): KEEP WITH A REPAIR.** The same count by its own reader (562 -> 0); no drawn time quicker, no pile of attacks at 38 ms (1.9 % of the turning casts at 38-46 ms, the user 3.1); on a model of the board's 8 ms poll 0 of 12,616 turning casts come under 30 ms; planned against written keys of the live hunt: 0.0 ms at the median, 1.6 at most.
+- **Three faults in `motor.py`, being mended before it goes live:** a backward shot refused every time while the arrow toward the mob is held; **a refused moving shot can leave an arrow down for good** (never met in 80 hunts, 37 of 200 in the Motor alone); a shot refused instead of waiting when the old arrow's key-up is planned after the attack (one refusal in 44,269 shots, and the bot walked off a floor's end after it).
+- Not covered: a knock-back that drops an arrow, the side kept on a rope, a held key's second cast after the arrow changed.
