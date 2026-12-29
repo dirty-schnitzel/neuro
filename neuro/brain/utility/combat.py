@@ -149,6 +149,9 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       or at the drawn distance, every option is offered again. (Drawn again on every tick of a free body, a wait,
       the other side or a shot passed over a tick before won within a few ticks: the walk key was tapped - the live
       run of 2026-12-11.)
+        TOO LOW FOR THE BAND (config `approach_low`, off; `_low`): a mob of our own floor within the reach sideways, at a slope's foot or its head, that the band does not reach
+        from here: walked up to as well, as far as the first place on the way whose throw reaches it (its height and the lip asked there), no further. Only while where.py has
+        no place for us - never against one it chose - or nobody tells us the picture.
   step away to side s    (PLAN-damage D4; `_steps`) A MOB TOO CLOSE THAT WILL SURVIVE: walk off a little and shoot back.
       m = the nearest mob behind (not on s) that will survive our stars in flight, its body within config
       `step_near_px` of where the cast would find us. THE STEP is one of the user's own (the style's `step_px`: about 32 px
@@ -331,6 +334,7 @@ OFFS = 40                       # of a pool's offsets, at most: evenly by their 
 SLIDE = 5.0                     # px/s: how finely the speed we slide away with is told apart (half a px at the take-off)
 TAPS = 7                        # of the hands' turn taps, and of their moving jumps: evenly by their lead
 GRID_PX = 8.0                   # a place with a shot is looked for this finely
+LOW_PX = 10.0                   # how finely the way to a mob too low for the band is tried
 AT_FLOOR_PX = 10.0              # in the air this near a floor's line: at it
 EPS = 1e-6
 JUMP_AFTER = 0.005              # s: at a step's end the jump key comes this long after the keys' change at the least
@@ -545,6 +549,7 @@ class Combat(Goal):
         self.still = None                       # (since, x, exp): nothing happened since
         # ---- where to go (the module's text; None: no picture, no style for it - one floor, as in step 2)
         self.where = None                       # where.Where, set by the brain
+        self.low = None                         # the mob of the approach under way, too low for the band (`_low`)
         self.pick = None                        # its last answer (None: stay)
         self.way = None                         # the way under way (mover.Mover) ...
         self.early = None                       # the way whose walk began in the last kill's swing: (its Pick, it)
@@ -1613,6 +1618,24 @@ class Combat(Goal):
                         memo[sd] = (j, float(d[j]) - s.f.reach)
         return memo.get(side)
 
+    def _low(self, s, side: int):
+        """TOO LOW FOR THE BAND (the module's text): (index, how far to walk, what then lies between us and its body in units of the reach) of the nearest one to that side; None."""
+        plat = None if not self.cfg.approach_low or s.floor is None else getattr(s.ground, "platforms", {}).get(int(s.floor))
+        if plat is None or not len(s.mob_id):
+            return None
+        d, half, n = (s.mob_x - s.x) * side, s.mob_half, int(s.floor)
+        ok = s.mob_seen & s.mob_live & (s.mob_node == n) & (d > 0) & (d - half <= s.f.reach)
+        end = (plat.right - s.x if side > 0 else s.x - plat.left) - LOW_PX
+        if not ok.any() or end <= LOW_PX:
+            return None
+        can = lambda px: s.in_band(s.x + side * px, plat.y_at(s.x + side * px), side)                              # noqa: E731
+        now = set(can(0.0).tolist())
+        for j in sorted(np.flatnonzero(ok).tolist(), key=lambda j: d[j]):
+            for px in () if j in now else np.arange(LOW_PX, min(end, float(d[j])), LOW_PX).tolist():
+                if j in can(px) and j in can(px + LOW_PX):          # (a step further too: not the very edge of it)
+                    return j, px + LOW_PX, (float(d[j]) - px - LOW_PX - float(half[j])) / s.f.reach
+        return None
+
     def shoot_R(self, u: float | None = None) -> float:
         """A shooting distance for one approach, in units of the reach: the user's own at the quantile u (drawn when
         None; the median with humanizing off), narrowed toward the box's far end by the likeness dial, cut to the
@@ -1687,6 +1710,8 @@ class Combat(Goal):
                 if not steps:
                     self._ask(s)
                     p, sides = self.pick, ()
+                    if p is None and home and self.cfg.approach_low:        # (no place: one too low for the band)
+                        sides, on = (-1, 1), on if on is not None and self.approach[0] == self.low else None
                     if p is not None:
                         side = 1 if p.x > s.x else -1
                         if p.own and p.tier == "seen" and home and (
@@ -1703,18 +1728,21 @@ class Combat(Goal):
                     continue
                 j, px = on
             else:
-                far = self._beyond(s, side)
+                far, low = self._beyond(s, side) if steps is None or self.pick is not None else None, None
                 if far is None:
-                    continue
+                    low = None if any(o.data["do"] == "shot" for o in out) else self._low(s, side)
+                    if low is None:
+                        continue
+                    far = low[0], low[1] - (1.0 - low[2]) * f.reach
                 if self.shoot is None:          # drawn before it is offered: priced as it will be walked
                     self.shoot = self.shoot_R()
-                j, px = far[0], far[1] + (1.0 - self.shoot) * f.reach
+                j, px = far[0], far[1] + (1.0 - (self.shoot if low is None else low[2])) * f.reach
             touch = self._walked_into(s, side, px, j)
             out.append(Option(f"approach {SIDES[side]}", self._worth(s, j, self._left(s, j))
                               - s.rho * self.touch_s * touch,
                               px / f.walk_speed + f.cycle(g["off"], g["move"]),
                               data={"do": "approach", "side": side, "target": int(s.mob_id[j]), "touch": touch,
-                                    "x_end": float(s.x + side * px)}))
+                                    "x_end": float(s.x + side * px), **({} if on is not None or low is None else {"low": low[2]})}))
         out += self._steps(s, any(o.data["do"] == "shot" for o in out)) if steps is None else steps
         if on is None and (w is None or steps is None or not out):      # (a mob of ours to walk up to: no staying)
             out.append(Option("wait", 0.0, self.cfg.round_s, data={"do": "wait"}) if w is None
@@ -2203,7 +2231,11 @@ class Combat(Goal):
                 return                          # a walk key first pressed inside a swing may be dropped: at its end
             offered = {o.data["target"] for o in self.opts if o.data["do"] == "shot"}
             if self.approach is None or self.approach[0] != d["target"]:
-                drawn = self.shoot if self.shoot is not None else self.shoot_R()
+                drawn = d["low"] if "low" in d else self.shoot if self.shoot is not None else self.shoot_R()
+                self.low = None
+                if "low" in d:
+                    self.low = d["target"]
+                    self.stats["approach: too low for the band"] += 1
                 self.approach, self.passed, self.shoot = (d["target"], drawn), offered, None
             else:
                 self.passed |= offered          # going on: the shots on offer now were weighed against it

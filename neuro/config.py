@@ -661,6 +661,8 @@ class Utility:
     where_just_left: bool = False   # THE SWITCH of the clearing loop's round 1 (docs/plans/movement/clear-loop.md; where.py, THE GROUND JUST LEFT): a mob seen only on a
                                     # ground we left a few respawn rounds ago no longer hides the places out of view. How many rounds and what such a ground weighs: the style's
                                     # `where.left`; a style without it: as off
+    approach_low: bool = False      # THE SWITCH: a mob of our own floor within the reach sideways but too low or too high for the star's band (a slope's foot) is walked up to, as
+                                    # far as the first place it can be shot from (combat.py, TOO LOW FOR THE BAND; the one-floor test's `stuck` run)
     buff_taken: bool = False        # THE SWITCH: a buff's action is dated by the tap the game took, not by the first one (brain/utility/buff.py, THE TAP THE GAME TOOK): thrown into the
                                     # air at the first, the body was held believed free too soon, and two dead jump keys ended a simulated hunt (docs/plans/movement/clear-loop.md)
     rope_top_kept: bool = False     # THE SWITCH: hung a pixel or two under a rope's top, up let go too soon, no shot is taken before up was pressed again (mover.py, HUNG JUST UNDER

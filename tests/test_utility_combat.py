@@ -5,6 +5,7 @@ target, the hold, the approach and its drawn distance, the expectations; the Mot
 import dataclasses
 import functools
 import math
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -2930,6 +2931,63 @@ def test_on_one_floor_it_is_never_stuck(who):
     on us. With a touch as measured (PLAN-damage.md D1) none does (2026-12-17)."""
     r = one_floor(who).report()
     assert r["stuck"] == 0, r
+
+
+def test_nor_with_a_mob_at_the_foot_of_a_slope():
+    """The run of 2026-12-28, 441.6-451.6 s: he stood on the slope, the mob 102 px under him and 150-330 px away: within the reach sideways, so no approach, and out of the band, so no shot."""
+    import sim_bot as bot
+    r = bot.one_floor("JenkinsJob2")
+    r.brain.combat.cfg.approach_low = True
+    assert r.run(600.0).report()["stuck"] == 0
+
+
+# ---- a mob within the reach sideways, but too low or too high (config `approach_low`) ------------------------------------
+@functools.lru_cache(maxsize=1)
+def perion():
+    """Perion Street Corner; its long floor 54 is level at y 2025 up to x -625, goes down a slope and is level again at 2145 from x -445 on."""
+    from neuro.track.graph import Graph
+    return Graph.for_map(10004040, Path(__file__).resolve().parents[1] / "assets" / "mcw", edges=False)
+
+
+def on_the_slope(on=True, x=-602.0, mob=-385.0, node=54, **kw):
+    g = perion()
+    c, look, _ = rig(graph=g)
+    c.cfg.approach_low = on
+    y = lambda n, x: float(g.surface_y([n], [x])[0])                    # noqa: E731
+    s = see(look, x=x, y=y(54, x), node=54, from_node=54, mobs=[a_mob(1, mob, y(54, mob), node=node)], **kw)
+    c.options(s)
+    return c, s
+
+
+def test_a_mob_too_low_for_the_band_is_walked_up_to_as_far_as_it_can_be_shot_from():
+    c, s = on_the_slope(on=False)
+    assert names(c, s) == ["wait"]
+    c, s = on_the_slope()
+    o = pick(c, s, "approach right")
+    to, floor = o.data["x_end"], perion()
+    at = lambda x: 0 in s.in_band(x, float(floor.surface_y([54], [x])[0]), 1)     # noqa: E731
+    assert at(to) and -602.0 < to < -385.0 and not at(to - 30.0)        # there it can, a little before it cannot: no further than needed
+    c, s = on_the_slope(x=-420.0, mob=-640.0)                           # ... and up the slope to one 120 px above us
+    assert -640.0 < pick(c, s, "approach left").data["x_end"] <= -550.0
+
+
+def test_it_ends_there_and_is_kept_until_then():
+    c, s = on_the_slope()
+    o = pick(c, s, "approach right")
+    c.take(s, o, [])
+    assert c.approach[0] == 1 and c.walk == 1 and c._approaching(s)[1] == pytest.approx(o.data["x_end"] - s.x, abs=1.0)
+    c2, there = on_the_slope(x=o.data["x_end"] + 1.0)
+    c.passed = set()
+    c.options(there)
+    assert c._approaching(there) is None and any(q.data["do"] == "shot" for q in c.opts)
+
+
+def test_no_approach_to_one_on_another_floor_or_that_no_place_on_the_way_can_shoot(monkeypatch):
+    c, s = on_the_slope(node=53)
+    assert names(c, s) == ["wait"]
+    monkeypatch.setattr(type(s), "in_band", lambda self, x, y, side: np.zeros(0, np.int64))
+    c, s = on_the_slope()
+    assert names(c, s) == ["wait"]
 
 
 @pytest.mark.parametrize("who", THREE)
