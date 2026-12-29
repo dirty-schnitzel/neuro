@@ -150,8 +150,8 @@ THE OPTIONS, on every tick (tier 1 scores the goal by its best one), each with a
       the other side or a shot passed over a tick before won within a few ticks: the walk key was tapped - the live
       run of 2026-12-11.)
         TOO LOW FOR THE BAND (config `approach_low`, off; `_low`): a mob of our own floor within the reach sideways, at a slope's foot or its head, that the band does not reach
-        from here: walked up to as well, as far as the first place on the way whose throw reaches it (its height and the lip asked there), no further. Only while where.py has
-        no place for us - never against one it chose - or nobody tells us the picture.
+        from here: walked up to as well, as far as the first place on the way whose throw reaches it (its height and the lip asked there), no further. Standing, and only while where.py,
+        asked, has no place for us - never against one it chose - or nobody tells us the picture.
   step away to side s    (PLAN-damage D4; `_steps`) A MOB TOO CLOSE THAT WILL SURVIVE: walk off a little and shoot back.
       m = the nearest mob behind (not on s) that will survive our stars in flight, its body within config
       `step_near_px` of where the cast would find us. THE STEP is one of the user's own (the style's `step_px`: about 32 px
@@ -550,6 +550,7 @@ class Combat(Goal):
         # ---- where to go (the module's text; None: no picture, no style for it - one floor, as in step 2)
         self.where = None                       # where.Where, set by the brain
         self.low = None                         # the mob of the approach under way, too low for the band (`_low`)
+        self.nowhere = False                    # where.py, asked last, had no place for us
         self.pick = None                        # its last answer (None: stay)
         self.way = None                         # the way under way (mover.Mover) ...
         self.early = None                       # the way whose walk began in the last kill's swing: (its Pick, it)
@@ -1620,7 +1621,7 @@ class Combat(Goal):
 
     def _low(self, s, side: int):
         """TOO LOW FOR THE BAND (the module's text): (index, how far to walk, what then lies between us and its body in units of the reach) of the nearest one to that side; None."""
-        plat = None if not self.cfg.approach_low or s.floor is None else getattr(s.ground, "platforms", {}).get(int(s.floor))
+        plat = None if not self.cfg.approach_low or s.place != "stand" or s.floor is None else getattr(s.ground, "platforms", {}).get(int(s.floor))
         if plat is None or not len(s.mob_id):
             return None
         d, half, n = (s.mob_x - s.x) * side, s.mob_half, int(s.floor)
@@ -1709,11 +1710,11 @@ class Combat(Goal):
             if not out:                         # no shot: a step away, else where to go
                 steps = [] if self._past_leash(s) else self._steps(s, False)
                 if s.place == "air":            # nothing is chosen in the air: the last answer is not acted on there
-                    self.pick = None
+                    self.pick, self.nowhere = None, False
                 if not steps:
                     self._ask(s)
                     p, sides = self.pick, ()
-                    if p is None and home and self.cfg.approach_low:        # (no place: one too low for the band)
+                    if self.nowhere and p is None and home and self.cfg.approach_low:      # (asked, and it has no place: one too low for the band)
                         sides, lows, on = (-1, 1), True, on if on is not None and self.approach[0] == self.low else None
                     if p is not None:
                         side = 1 if p.x > s.x else -1
@@ -1737,7 +1738,7 @@ class Combat(Goal):
                     if low is None:
                         continue
                     far = low[0], low[1] - (1.0 - low[2]) * f.reach
-                if self.shoot is None:          # drawn before it is offered: priced as it will be walked
+                if low is None and self.shoot is None:          # drawn before it is offered: priced as it will be walked
                     self.shoot = self.shoot_R()
                 j, px = far[0], far[1] + (1.0 - (self.shoot if low is None else low[2])) * f.reach
             touch = self._walked_into(s, side, px, j)
@@ -1846,6 +1847,7 @@ class Combat(Goal):
         self.stats["where: asked"] += 1
         g = self.gaps(s.f)
         self.pick = self.where.choose(s, self._counted(s, i), s.f.cycle(g["off"], g["move"]), g["move"], self._casts_of)
+        self.nowhere = self.pick is None
         if self.idle.pick is not None and (self.pick is None or self.pick.tier == "back"):
             self.pick = self.idle.pick          # (a change of platform under way: on its rope, too)
 

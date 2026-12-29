@@ -776,3 +776,10 @@ def test_an_approach_to_a_mob_too_low_for_the_band_never_beats_a_place():
     r.w.choose = lambda *a, **k: None
     r.tick(1, 60, [(1, 3, 1000)])
     assert asked == [-1, 1] and r.does == {"linger"}
+    asked.clear()
+    r.tick(1, 60, [(1, 3, 1000)], place="air", y=560.0)                 # in the air nothing is chosen: "no place" is no answer of where.py's there ...
+    r.tick(1, 60, [(1, 3, 1000)])                                       # ... nor on the looks after it until it is asked again
+    assert not asked
+    r.t += 1.0
+    r.tick(1, 60, [(1, 3, 1000)])
+    assert asked == [-1, 1]
