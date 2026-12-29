@@ -138,6 +138,10 @@ Tested again as arm `left2` (computed by the manager from the rows; `pairs_r1b_*
 **BY THE RULE IT IS NOT KEPT, 2026-12-29 02:50.** The best version stays the base. That the repair took the gain away is not shown: against the unrepaired version on the same seeds 1-40 -0.5 % (+-1.0). Both of its Swamp sets together: +1.9 % (+-1.0), but 1-40 had chosen the change.
 **A larger test, written down before it is run:** seeds 301-460, never used, 160 pairs, the Swamp, `left2` against the base, read ONCE, at its end; it shows about +-0.75 %. It is information until the user says that it may decide (asked 2026-12-29: 160 new seeds in place of 40 for the second test).
 
+**THE LARGER TEST, read once, 2026-12-29 03:42** (seeds 301-460, 160 pairs, the Swamp, `pairs_r1b_160.txt`): **EXP 49,209 -> 50,764, +3.2 % (+-0.74)**, higher in 119 of 160; kills +3.8 % (+-0.8); touches a kill +0.9 % (+-2.5); hits a kill +1.2 % (+-2.5), but **hits a minute +5.0 % (+-2.2), beyond chance** (4.62 -> 4.85: more kills an hour, as many hits a kill); pauses 2.02 -> 2.08 a minute;
+mobs at arrival +0.28, seconds a kill on raised floors -0.13 (+-0.02). Every number of the rule would be met; that these seeds may decide is the user's to say.
+**Two hunts stopped by themselves** ("two jump keys in a row showed no take-off", stop rule 4): `left2` seed 37 at 438 s and seed 451 at 801 s; none of the base's hunts. The manager had missed seed 37 when the set 1-40 was read. The cause is being looked for; **nothing is kept before it is known.**
+
 ### Round 2: our own walk's end is foreseen (written before it is run, 2026-12-29)
 **The fault:** a step away, or an approach, ends where the brain itself planned it; still the shot after it waits for a surprise's reaction, standing: 0.17 s where the user rolls over from one key to the other. And a step goes on to its full length when its mob is dead already (5 of 471 visits, 1.3-3.2 s each).
 **The change, one:** the end of a step or an approach is foretold, and the shot after it handed over in time, with the change of keys drawn from the user's own (never faster); a step ends when no mob that will live is near any more.
