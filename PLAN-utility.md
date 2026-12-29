@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-29 23:53
-- **Now:** step 5b, "Safety & exit": 5b-1 BUILT, 5b-2 being built. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: one speed row for the user, the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Updated:** 2026-12-30 00:43
+- **Now:** step 5b, "Safety & exit": 5b-1 BUILT, 5b-2 being built. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
 - **Running:** 5b: agents of the manager's session, in `safety-exit` since 2026-12-29; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. 5c: a look with the cat costs 0.4-0.5 ms more (the row: 1), over 1 ms on 12-13 % of them: accept (recommended)? Then the live feeding. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Waiting on the user:** 1. 5c: the live feeding, a 10-minute hunt from the `pet-feed` worktree. 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
@@ -4313,7 +4313,7 @@ most). The next food's key goes down only after the last one's fall was seen, 0.
 | The mobs' tracks the same as without the cat | **ACCEPTED as measured** (the user, 2026-12-29: "both answers confirmed"): not literally the same, no mob lost; no change to the fit for it. See below |
 | One sheet of all sightings | `gate\20261229_174959_card_sad.png` |
 | `bot speed` | MET, not moved: 65.8 fps (64.5-67.6) beside `utility-build`'s 66.7 (64.5-67.6), five runs each in turn |
-| A look with the cat at most 1 ms dearer | **For the user:** on average +0.40 ms (The Murky Swamp II) and +0.51 (Ant Tunnel IV), p50 0.36 / 0.53, p90 1.1 / 1.1, p99 2.9 / 2.5, paired on the same 740 frames each; more than 1 ms dearer on 12 / 13 % of the looks (with no cat in either fit: 1 %) |
+| A look with the cat at most 1 ms dearer | **ACCEPTED as measured** (the user, 2026-12-30: "Accepted"; one look every 2 s stays): on average +0.40 ms (The Murky Swamp II) and +0.51 (Ant Tunnel IV), p50 0.36 / 0.53, p90 1.1 / 1.1, p99 2.9 / 2.5, paired on the same 740 frames each; more than 1 ms dearer on 12 / 13 % of the looks (with no cat in either fit: 1 %) |
 | The late ticks of a 10-minute hunt | open: with the live feeding |
 | Live on Beeperz | open: when the user says the game is free, the pet under fullness 30 |
 
