@@ -28,6 +28,7 @@ ended: while it is paused the same question is asked from inside the pause, and 
 """
 import ctypes
 import json
+import sys
 import threading
 import time
 import traceback
@@ -139,7 +140,7 @@ class Rig:
     self_tag: np.ndarray
     locator: object = None          # nav.localize.MinimapLocator (with a map): our map position / platform
     ident: object = None            # nav.identify.MapIdentifier: no --map -> the map is recognised on every start
-    maps: dict = None               # map id -> (kit, locator), loaded once per process
+    maps: dict = None               # map id -> (kit, locator): the map we are on, no other (`_leave_maps`)
     drops: object = None            # perception.drops.DropFinder: built once per process with the first clean map
     on_lie: object = None           # serve: on_lie(say) records the Lie Detector seen now until it is gone (siren
                                     # included; `_lie_clip`); None (`run`): the siren alone
@@ -171,9 +172,21 @@ def _load_scene(map_id: int):
     return scene, ""
 
 
+def _leave_maps(rig: "Rig") -> None:
+    """The maps before this one leave the GPU. Kept for a way back until 2026-12-30: ~1.4 GB each (scene, fitters, their CUDA
+    graphs), so ten maps filled the 16 GB, Windows moved the rest to the PC's memory and a look took 113 ms in place of 22.
+    Whoever holds a Perceiver of the old map lets go of it first, or its memory stays."""
+    import gc
+    rig.maps, rig.kit, rig.locator = {}, None, None
+    gc.collect()                                                    # (a Perceiver's parts hold each other)
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_initialized():
+        torch.cuda.empty_cache()                                    # (torch keeps freed blocks for the stream that had them)
+
+
 def _load_map(rig: "Rig", map_id: int, say) -> bool:
     """Make `map_id` the hunt's map: its MapKit (navmap, mob data, scene model + the fit on clean maps) + locator
-    (cached), cfg.perception.map_id. False if assets/mcw doesn't have it (every map of the client is there; a new
+    (kept while we stay on the map), cfg.perception.map_id. False if assets/mcw doesn't have it (every map of the client is there; a new
     one after a patch needs `assets build`). A map without a clean scene loads too (map recognition, platform
     marks, observe recordings), but no hunt starts there (`refuse`)."""
     cfg = rig.cfg
@@ -187,6 +200,7 @@ def _load_map(rig: "Rig", map_id: int, say) -> bool:
             say(f"map {map_id} isn't in assets/mcw (wrong id? new map after a game patch: re-export the client "
                 "and run `assets build`, see assets/README.md)")
             return False
+        _leave_maps(rig)
         mcw = ASSETS / "mcw"
         mj = json.loads((mcw / "maps" / str(map_id) / "map.json").read_text(encoding="utf-8"))
         ids = sorted({int(x["id"]) for x in mj.get("mobs") or []})

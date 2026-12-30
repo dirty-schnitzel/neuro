@@ -41,6 +41,10 @@ class CardDropFinder(DropFinder):
         self.s_bgr = torch.zeros((PLAY_H, SW, 3), device=self.dev)
         self.s_T = torch.ones((PLAY_H, SW, 1), device=self.dev)
 
+    def leave_maps(self):
+        super().leave_maps()
+        self.cscene = None
+
     def set_map(self, map_id: int, scene=None):
         super().set_map(map_id, scene)
         self.cscene = scene

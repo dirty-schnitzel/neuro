@@ -401,8 +401,8 @@ class Panel:
 
 
 class Maps:
-    """What a map needs for the card, each made once: the host's kit (runner._load_map), the card's kit per parity, the
-    drop pass per parity."""
+    """What the map we are on needs for the card, each made once while we stay on it: the host's kit (runner._load_map), the
+    card's kit per parity; and the drop pass per parity, once a program. The maps before it are let go (runner._leave_maps)."""
 
     def __init__(self, cfg, say):
         from ..perception.liedetector import LieDetector
@@ -466,6 +466,10 @@ class Maps:
         from ..runtime.runner import _load_map
         from .drops import CardDropFinder
         from .perceiver import CardPerceiver, card_kit
+        if any(m != map_id for m, _ in self.kits):
+            self.kits = {}
+            for d in self.drops.values():
+                d.leave_maps()
         if not _load_map(self.rig, map_id, self.say):
             return None, "the map is not in assets/mcw"
         kit, loc, card = self.rig.kit, self.rig.locator, self.card(parity)
@@ -575,6 +579,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
         if why:
             panel.wait(s, over)
 
+    per = None
     try:
         maps = maps or Maps(cfg, say)
         prof = getattr(maps, "profile", None)
@@ -611,6 +616,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
             if m.map_id is None:
                 wait(f"which map? {m.why} - the minimap open and uncovered")
                 continue
+            per = None                                              # (the last run's: it would keep its map on the GPU)
             per, why = maps.perceiver(m.map_id, at[0] & 1)
             if per is None:
                 wait(f"map {m.map_id}: {why}: no looks here", s=1.25)

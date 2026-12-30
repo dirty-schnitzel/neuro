@@ -291,6 +291,10 @@ class DropFinder:
                 f"pool, {self.cfg.NF2} slots), built in {self.build_s:.1f} s")
 
     # ---- per map
+    def leave_maps(self):
+        """The maps so far off the GPU (another one is about to be loaded); `set_map` before the next launch."""
+        self.maps, self.map, self.map_id = {}, None, None
+
     def set_map(self, map_id: int, scene=None):
         """The map's footholds and front planes (Scene.layers; None: no front term). Cached per map."""
         if map_id not in self.maps:
