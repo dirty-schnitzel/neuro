@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 13:22
-- **Now:** step 5b, "Safety & exit" (`safety-exit`): BUILT, reviewed, mended; live hunts A and B passed 2026-12-30; waits for the user's C. Step 5c, the pet's food (`pet-feed`): BUILT, fed live, every gate row met or accepted. Then both joined, the big tests once ("The order of 5b's and 5c's ends")
-- **Running:** nobody (5c's session idle, done)
-- **Waiting on the user:** 1. 5b's live hunt C (no recording needed: the log is enough, 2026-12-30). 2. Before step 6: does it still refit Combat's constants (tau, kappa, the reaction delays)? Recommended: no, the long run and the dial only. 3. The Delinquent Rudolph, which the tracker cannot see: a tracker session, or its hits apart (no hurry)
-- **Blocked by:** 5b's and 5c's merge: the live hunts, then the big tests
-- **Needs:** 5b: the game, Beeperz, the user; then a quiet PC
-- **Next:** the big tests (an agent of the manager's session), the merge on the user's word; then steps 6, 7, and step 4 (Loot) last
+- **Updated:** 2026-12-30 13:27
+- **Now:** steps 5b, "Safety & exit" (`safety-exit`), and 5c, the pet's food (`pet-feed`): BUILT, all live hunts passed 2026-12-30. The big tests run once on both joined (`joined-5bc`; "The order of 5b's and 5c's ends")
+- **Running:** the big tests' agent (of the manager's session) in `joined-5bc` since 2026-12-30
+- **Waiting on the user:** 1. Before step 6: does it still refit Combat's constants (tau, kappa, the reaction delays)? Recommended: no, the long run and the dial only. 2. The Delinquent Rudolph, which the tracker cannot see: a tracker session, or its hits apart (no hurry)
+- **Blocked by:** 5b's and 5c's merge: the big tests
+- **Needs:** a quiet PC for the big tests' speed rows (10-15 minutes)
+- **Next:** the merge of `joined-5bc` into `utility-build` on the user's word; then steps 6, 7, and step 4 (Loot) last
 - **Touches other plans:** `docs/refinement.md` (holds all combat and movement refining since 2026-12-30, PLAN-simulator's one-floor rows with it), PLAN-simulator (`tests/old_sim.py`, step 7), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5 (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30
 <!-- /status -->
@@ -1474,6 +1474,8 @@ does anything odd; the hunt folders are in that worktree's `runs\card_hunt\`.
 **Hunt A PASSED (2026-12-30; the user: "A pass"; `safety-exit`, `20261230_122809_card_hunt_1`, `--limit 2`, read by the manager from its log and keys, no recording was made):** the limit at 120.4 s, still at a safe rope 1.2 s later, 19.2 s there (5-30 asked), then Esc, up, Enter, Enter from 140.97 to 142.21 s, the game's window gone at 149.68 s; no alarm, no key left down, late ticks 1 of 4,559.
 **Hunt B PASSED (2026-12-30; the user: "B test passed now"; `safety-exit`, `20261230_125210_card_hunt_1`, 29.6 minutes, read by the manager from log, ticks and keys, not recorded):** the last Meat seen gone at 1306.45 s, the safe end at 1307.86, still at a safe rope at 1311.05, 455 s there (2-10 minutes asked) with HP 902 on every look and no key pressed, then Esc, up, Enter, Enter from 1765.87 to 1767.26 s, the window gone at 1775.09; nothing left down.
 Before it: Meat 96 -> 0 and Lemon 98 -> 15 in 21.8 minutes (4.4 and 3.8 a minute), the bot itself drank 3 Meat, the lowest HP 495 of 1,282, 52,337 EXP an hour, late ticks 3 of 53,327.
+**Hunt C PASSED (2026-12-30; the user: "C test passed"; `20261230_132512_card_hunt_2`, 98 s):** the last Meat gone at 63.3 s, the safe end at 64.56, still at a safe rope at 73.59 (358 s drawn), a key of the user's at about 95 s: "the exit is called off, the game stays open", nothing pressed on the 90 looks after it, no key left down.
+**Two limits for the big tests (the manager, 2026-12-30, after the user: "Yesterday's tests from movement were almost like 12h totals, it's a lot"):** after a mend only what the mend touches is run again; at 90 minutes the agent stops and reports what is done and what is left. No EXP pairs, no 106 hunts, no exam, no further long live hunt.
 **The big tests, for the agent that runs them once after it** (Opus, high; no agent of its kind has run): join `pet-feed` and `safety-exit`, both features whole; a test each for: no food in a safe end's wait, in the siren on the spot, in the exit, on the way to a safe place, at a Lie Detector from its first look; a food's key down when an end begins comes up and is not given twice; the
 search for the cat stops at the ends and delays no look for a key of the user's; no pet food left is no reason for an end; a brain set afresh keeps what the feeding knows. Then the whole suite, the simulator's rows (few HP potions, few MP potions, few stars; three maps; 4 seeds a cell; 6 ordinary hunts the same to the last key as `utility-build`'s), the speed in turn on a quiet PC.
 **Known to fail on `safety-exit`, to be mended there:** `tests/test_sim_true.py`, two tests (green on `utility-build`): `neuro/sim/players/brain.py` asks `self.brain.planned`, and an older hunt's own brain played by the exam has none; nothing live is touched. Timing tests that miss only beside others: `test_dash_play` "hung program", `test_card_hunt` "error after the user's own end".
