@@ -74,6 +74,11 @@ key = "delete"
 use = "hp"
 
 [[item]]
+name = "Meat"                           # +160 HP: what the pet drinks since 2026-12-29, about 5 a minute (the user, 2026-12-30)
+key = "insert"
+use = "hp"
+
+[[item]]
 name = "?"                              # an MP potion (+150 MP seen)
 key = "end"
 use = "mp"
@@ -103,7 +108,8 @@ worn = ["Dark Burgler", "Black Knucklevest", "Black Sneak Pants", "Red Enamel Bo
 stars = ["Wolbi Throwing Stars"]
 
 [potions]                               # by what they give, as seen on the footage, in the client's files: +160 HP is the Meat alone, +150 MP the Lemon; +200 MP the Blue
-delete = "Meat"                         # Potion or the Salad (which: NOT FOUND, the same number)
+delete = "Orange Potion"                # Potion or the Salad (which: NOT FOUND, the same number)
+insert = "Meat"                         # (read off the hotkey bar, 2026-12-30: delete 2000001, insert 2010003)
 end = "Lemon"
 home = "Blue Potion"
 
