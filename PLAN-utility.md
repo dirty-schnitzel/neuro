@@ -3,18 +3,19 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 17:29
-- **Now:** step 7, the switch, written again and APPROVED 2026-12-30 ("Step 7"): 7a waits to start. All before it is closed, step 6 dropped
-- **Running:** nobody
-- **Waiting on the user:** 1. The start of 7a's executor. 2. The simulator's endless loop: its one-line fix, by an agent (recommended; "Decisions in force"; not in 7a or 7b). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
+- **Updated:** 2026-12-30 23:33
+- **Now:** step 7, the switch (APPROVED 2026-12-30, "Step 7"): run whole, 7a to 7d, by the second manager. All before it is closed, step 6 dropped
+- **Running:** a second manager since 2026-12-30, step 7 alone, its executors as agents in `.claude/worktrees/switch-build` (branch `switch-build`, off ca0a8eea)
+- **Waiting on the user:** 1. The simulator's endless loop: its one-line fix, by an agent, after 7b (recommended; "Decisions in force"). 2. The Delinquent Rudolph, which the tracker cannot see (no hurry)
 - **Blocked by:** nothing
 - **Needs:** 7a, 7b: a clean tree, no hunt running, a quiet PC for the speed rows; 7c: the game, Beeperz, the user 5 minutes
-- **Next:** 7a, then 7b (one executor session, Opus, high; the manager looks at 7a's gate between them), 7c and 7d (Opus, medium): prompts in "Session prompts", "Step 7's prompts"; then step 4 (Loot) last
+- **Next:** 7a, 7b, 7c, 7d one after the other in `switch-build` (prompts: "Step 7's prompts"); 7c needs the user live, 7d their word on the list; then step 4 (Loot) last, its prompt written again first
 - **Touches other plans:** `docs/refinement.md` (holds all combat and movement refining since 2026-12-30, PLAN-simulator's one-floor rows with it), PLAN-simulator (`tests/old_sim.py`, step 7; an endless loop: "Decisions in force"), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
 <!-- /status -->
 
 ## Decisions in force
+- **Step 7 is run by a SECOND manager (the user, 2026-12-30: "run the full Step 7 plan by executors one by one via agents in a new (single) worktree you create for them, stopping for questions a minimal amount of times during the execution, preferably keep working while waiting for answers").** The first manager stays "just regular manager". Where step 7's prompts say the branch and worktree `utility-build`, read `switch-build`. Who writes what, so that the two copies of this file merge (the first manager's rule): the second one the section "Step 7", on `switch-build`; the first one everything else, on `utility-build`. The gates, the stop rules, the live check and the line-by-line approval of 7d's list stand as they are.
 - **Step 7 is APPROVED as written again (the user, 2026-12-30: "Approved"; "Step 7" below).** The spearman's old bot stays on the branch `spearman-old-bot` ("can we save an old branch for the spearman?"). **After the switch everything unnecessary goes ("important is to delete any unnecessary asset after the switch"):** part 7d - code, tests, tools, files under `assets/`, styles, docs and prompts that only the old bot used, what lies on disk outside git (generated assets, old run folders, caches, old kept replays), merged worktrees and branches - from a list with each item's size and last user, approved by the user line by line before anything is deleted; `spearman-old-bot`, the recording bank, `profiles/recorded` and the evidence a plan or a test rests on stay. `runs` in this worktree is a junction to the main folder's, as `assets\scene` and `assets\look` are elsewhere: never delete through one.
 - **Step 6 (the long run, the calibration, the dial) is DROPPED (the user, 2026-12-30: "completely drop 6, it was done many times over in movement and latest rounds").** Nothing takes its place; the likeness dial stays as built. Text below that names step 6 as coming is out of date.
 - **`test_window.py`'s wrong-size test, which fails with its file on every branch: "not now" (the user, 2026-12-30).**
