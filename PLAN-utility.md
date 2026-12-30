@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 09:30
-- **Now:** step 5b, "Safety & exit": BUILT, reviewed, mended; then the big tests, the live session, with 5c (`joined-5bc`). Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
-- **Running:** an agent of the manager's session joins 5b and 5c in `joined-5bc` and runs the big tests; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. The live session for 5b and 5c, once the big tests are read. 1b. 5b-2: under Control an error or the like alarms, no exit (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Updated:** 2026-12-30 09:34
+- **Now:** step 5b, "Safety & exit": BUILT, reviewed, mended; then, after 5c is merged, the big tests, the live session. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; left: the live feeding. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
+- **Running:** nobody computes; 5c's executor in `pet-feed`, idle, waiting for the user
+- **Waiting on the user:** 1. 5c's live hunt, 10 minutes, from the `pet-feed` worktree. 1b. 5b-2: under Control an error or the like alarms, no exit (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
 - **Blocked by:** nothing
 - **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
 - **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
@@ -4392,10 +4392,10 @@ On `safety-exit`: 5e2057e5 the window not seen (a hunt waits 15 s, under Control
   earlier still goes out; the character's file re-read within a second of the last potion puts the end off to the critical line; a potion can be pressed in the wait's very first look.
 - **For the big tests:** the brain's p50 in three simulator hunts, two runs side by side: 0.586 / 0.590 / 0.599 ms against 0.584 / 0.588 / 0.594: near the 0.6, to be read on a quiet PC and with 5c in.
 
-### Steps 5b and 5c together: one test copy, the big tests and one live session (the user, 2026-12-30: "5c confirmed", "I mean the combined run")
-Branch `joined-5bc` (worktree `.claude/worktrees/joined-5bc`) off `safety-exit`, `pet-feed` merged into it. On it, once: the whole suite, the simulator's rows of "Step 5b", `bot speed` and the brain's p50 on a quiet PC. Nothing goes into `utility-build` before the user's word.
-**The live session** (Beeperz, The Murky Swamp II, the user watching; live there Beeperz uses 2-3 HP and 3.5-4 MP potions a minute and picks up 0.4-0.8 HP a minute): (1) the limit, `--limit 2`, about 10 HP potions; (2) the long one, begun with the pet under fullness 30 and 25-30 HP potions, 100 MP or more: the food within the first minutes, about 10
-minutes of play for the late ticks, the last HP potion, the safe place, the wait, the exit; (3) begun with about 5 HP potions: once it hangs still, a key of the user's calls the exit off.
+### The order of 5b's and 5c's ends (the user, 2026-12-30: "unjoin I will do the pet run alone")
+1. 5c's live hunt alone, from `.claude/worktrees/pet-feed`; then, on the user's word, `pet-feed` into `utility-build`. 2. `utility-build` into `safety-exit` (two files conflict; no food in a safe end's wait, on the way to a safe place, nor at a Lie Detector); on that, once: the whole suite, the simulator's rows of "Step 5b", `bot speed` and the brain's p50 on a quiet PC.
+3. 5b's live session (Beeperz, The Murky Swamp II, the user watching; he uses 2-3 HP and 3.5-4 MP potions a minute there and picks up 0.4-0.8 HP a minute): the limit, `--limit 2`; a hunt begun with 25-30 HP potions, to the safe place, the wait and the exit; one with about 5, called off by a key of the user's.
+Branch `joined-5bc` (its worktree beside the others; f92acc18 with a first, untested merge of `pet-feed`, ba9a4f67, not pushed) is parked, not used.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
