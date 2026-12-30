@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 11:26
-- **Now:** step 5b, "Safety & exit": BUILT, reviewed, mended; the user's live hunts, then the big tests once, with 5c. Step 5c (the pet's food, by sight) BUILT on `pet-feed`, `utility-build` merged into it; its live hunts are in, to be read. Step 3 = PLAN-movement: DONE, merged here (ec73c278)
-- **Running:** nobody computes; 5c's executor in `pet-feed`, idle, waiting for the user
-- **Waiting on the user:** 1. Meat on `insert` into Beeperz's file (recommended), then 5b's recorded live hunts A, B, C. 1b. 5b-2: under Control an error or the like alarms, no exit (recommended). 2. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop instead of steps of their own (recommended), or as planned. 3. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 4. The Delinquent Rudolph: a tracker session, or its hits apart. 5. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
-- **Blocked by:** nothing
-- **Needs:** 5c: a quiet PC, then the game, Beeperz's pet under fullness 30, the user watching. 5b, after both parts: one live hunt
-- **Next:** 5b's and 5c's ends; then the live 2b-2 (Opus, high; step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
+- **Updated:** 2026-12-30 11:37
+- **Now:** step 5b, "Safety & exit" (`safety-exit`): BUILT, reviewed, mended; waits for the user's live hunts A, B, C. Step 5c, the pet's food (`pet-feed`): BUILT, fed live 2026-12-30. Then both joined, the big tests once ("The order of 5b's and 5c's ends")
+- **Running:** nobody (5c's session idle, done)
+- **Waiting on the user:** 1. 5b's recorded live hunts A, B, C. 2. 5c's late ticks, 3 of 17,686 against 1 of 17,689, not after its looks: accept (recommended). 3. 5b under Control: an error alarms, no exit (recommended); `--limit 2` exits too (recommended). 4. The live 2b-2 and 2c: their list into `docs/refinement.md`'s loop (recommended), or steps of their own. 5. The offline pass's six small decisions (the stub "Step 2b-2, the offline pass"). 6. The Delinquent Rudolph: a tracker session, or its hits apart. 7. Three one-floor rows on the new engine (early jump keys, waits beside a mob, the rhythm): new limits, or the brain mended
+- **Blocked by:** 5b's and 5c's merge: the live hunts, then the big tests
+- **Needs:** 5b: the game, Beeperz, the user; then a quiet PC
+- **Next:** the big tests (an agent of the manager's session), the merge on the user's word; then the live 2b-2 (step 2's open-loop rows graded at its start) and 2c, 6, 7, and step 4 (Loot) last
 - **Touches other plans:** `docs/refinement.md` (the same brain code), PLAN-simulator (`tests/old_sim.py`, step 7), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2, 2a, 2b-1, 2b-0, 2b-1b, 2b-1c (reports: still in this file - "Step 1", "Step 2", "Steps 2a-2c"); 2b-2's offline pass, 3a, 5 (reports: `docs/plans/utility/`)
 <!-- /status -->
@@ -4398,8 +4398,16 @@ On `safety-exit`: 5e2057e5 the window not seen (a hunt waits 15 s, under Control
 2. Then, once, on both joined (`pet-feed` and `safety-exit`; two files conflict; no food in a safe end's wait, on the way to a safe place, nor at a Lie Detector): the whole suite, the simulator's rows of "Step 5b", `bot speed` and the brain's p50 on a quiet PC. 3. The merge into `utility-build` on the user's word.
 **The pet's hunts are IN (2026-12-30, `pet-feed`, The Murky Swamp II):** `20261230_093554_card_hunt_1`, 61 s: sad seen at 0.7 s, fed 3 by 18.4 s, the count 20 -> 17, late ticks 1 of 1,825; `20261230_111353_card_hunt_1`, 12 minutes, the cat looked for the whole time: no food given, 17 -> 17 (its `rate:` line: at its end). 5c's executor reads its two rows from them.
 **Recordings of these sessions are deleted once they are obsolete (the user, 2026-12-30: "make sure you delete them when they are obsolete"):** a recording is, when its step's rows are read, the big tests are passed and the step is merged. So far, `maps\The Murky Swamp II (10003111)\`: `2026-12-30_0935_bot_0m59s_s00` (0.7 GB), `2026-12-30_1113_bot_10m15s_s00` (6.4 GB).
-**Found, for the user's word: the pet drinks Meat off the key `insert` (4.7-5.1 a minute in the last two hunts), and `profiles/Beeperz.toml` does not know that key:** the bot counts only the Orange Potions on `delete` (0.1 a minute, more picked up than used). So "the last HP potion" would mean the last Orange Potion, with 160 Meat still there. Proposed: `insert` = Meat, `use = "hp"`; B and C are then
-begun with that many HP potions on BOTH keys together. (The 2-3 a minute above is of 2026-12-28, when the pet drank the Orange Potions.)
+**Meat on `insert` is in Beeperz's file (the user, 2026-12-30: "yes, add Meat on Insert to Beeperz's file"; 1325c577, on `safety-exit` alone until the merge):** the pet drinks it, 4.7-5.1 a minute; the Orange Potions on `delete` are hardly used. "The last HP potion" = both keys at 0. (The 2-3 a minute above is of 2026-12-28, Orange Potions.) Not changed, for the user: `[potions]` there says `end` =
+Lemon and `home` = Blue Potion, the hotkey bar shows them the other way round; only the simulator reads it.
+**5b's live session, as given to the user** (elevated console; F5 before F7; the pet fed by hand first; 100+ MP potions; HP potions counted on both keys together): `cd ...\.claude\worktrees\safety-exit`, then `...\neuro\.venv\Scripts\python.exe -m neuro play --character Beeperz [--limit 2]`.
+A: `--limit 2`, 20 or more HP potions: after 2 minutes the safe place, 5-30 s, the exit, no alarm. B: without the flag, about 40 (8 minutes): the alarm at the last one, the safe place, 2-10 minutes, the exit; no key or button touched meanwhile. C: the same program, about 5: still, then any key: the alarm stops, the game stays open. To be read: "Step 5b", the gate; whether the first Esc
+does anything odd; the hunt folders are in that worktree's `runs\card_hunt\`.
+**The big tests, for the agent that runs them once after it** (Opus, high; no agent of its kind has run): join `pet-feed` and `safety-exit`, both features whole; a test each for: no food in a safe end's wait, in the siren on the spot, in the exit, on the way to a safe place, at a Lie Detector from its first look; a food's key down when an end begins comes up and is not given twice; the
+search for the cat stops at the ends and delays no look for a key of the user's; no pet food left is no reason for an end; a brain set afresh keeps what the feeding knows. Then the whole suite, the simulator's rows (few HP potions, few MP potions, few stars; three maps; 4 seeds a cell; 6 ordinary hunts the same to the last key as `utility-build`'s), the speed in turn on a quiet PC.
+**Known to fail on `safety-exit`, to be mended there:** `tests/test_sim_true.py`, two tests (green on `utility-build`): `neuro/sim/players/brain.py` asks `self.brain.planned`, and an older hunt's own brain played by the exam has none; nothing live is touched. Timing tests that miss only beside others: `test_dash_play` "hung program", `test_card_hunt` "error after the user's own end".
+**The brain live on the Swamp:** p50 0.80-0.95 ms, with and without the feeding, beside a recording or not (2026-12-28 to 30); the 0.6 ms is the offline test's.
+Every worktree with `assets\scene` and `assets\look` as junctions (`pet-feed`, `safety-exit`, `joined-5bc`): both junctions are taken away before it is deleted. `assets/look` is kept out of git in the main folder by `.git/info/exclude` until `dev` has the line.
 Branch `joined-5bc` (its worktree beside the others; f92acc18 with a first, untested merge of `pet-feed`, ba9a4f67, not pushed) is parked, not used.
 
 ## Stop rules
