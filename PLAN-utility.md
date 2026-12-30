@@ -729,7 +729,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **5b** | **Safety & exit** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5b.md` | high |
 | **5c** | **The pet's food, by sight** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5c.md` | medium |
 | **6** | **The long run, the calibration, the dial** - **DROPPED by the user 2026-12-30** (done many times over in the movement work) | - | - |
-| **7** | **The switch - written again 2026-12-30, PROPOSED ("Step 7" below):** 7a the new bot uses nothing old; 7b the old bot deleted by a list; 7c 5 minutes live, `dev` and `main` replaced by pull requests; 7d the clean-up by an approved list. `run` and `serve` stay on this PC with this brain (the user) | 12 simulated hunts the same to the last key; 0 looks differ on recorded footage; a look cheaper on three maps; the suite; live: Beeperz through the card, no death, no key left down, late looks at most 0.1 % | high (7c, 7d: medium) |
+| **7** | **The switch - written again and APPROVED 2026-12-30 ("Step 7" below):** 7a the new bot uses nothing old; 7b the old bot deleted by a list; 7c 5 minutes live, `dev` and `main` replaced by pull requests; 7d the clean-up by an approved list. `run` and `serve` stay on this PC with this brain (the user) | 12 simulated hunts the same to the last key; 0 looks differ on recorded footage; a look cheaper on three maps; the suite; live: Beeperz through the card, no death, no key left down, late looks at most 0.1 % | high (7c, 7d: medium) |
 
 Each live gate needs the game, one at a time, through the card. Step 4 is last ("Decisions in force", the order from 2026-12-23). PLAN-motor M2 ran beside step 1.
 
@@ -1344,7 +1344,7 @@ Filed 2026-12-30: moved word for word to `docs/plans/utility/step-5c.md` (71 lin
 Filed 2026-12-30: moved word for word to `docs/plans/utility/step-5b.md` (89 lines, sha256 9e56ae8edd5d).
 **The gate: MET.** Live on Beeperz (2026-12-30): A the limit, B the Meat out (455 s in the safe place, then the exit), C called off by a key. 36 simulated hunts begun short of Meat, Lemon or stars all hang still at the first place, no death; 6 ordinary hunts the same to the last key; the suite but one test that fails without it too; the brain's p50 0.565 ms (before 0.569), `bot speed` 68.0 fps (67.1).
 
-## Step 7 (written again 2026-12-30 by a review session): the switch - PROPOSED, for the user's OK
+## Step 7 (written again 2026-12-30 by a review session): the switch - APPROVED by the user the same day ("Approved")
 It replaces the text of 2026-11-29. **The aim:** one brain, the old bot gone, nothing the new bot needs lost.
 **The user's answers (2026-12-30):** `run` and `serve` without the card stay on this PC as the fallback, always with this brain ("Keep both"); "delete everything on
 dev and main" means their replacement by pull requests ("Replace by pull request"); the commands `goto` and `livemap` are deleted ("Delete both").
@@ -1644,7 +1644,7 @@ fitted on that capture and graded on another (JenkinsJob2's or the reference's: 
 open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
 ```
 **The prompts of steps 5b, 5c and 6: deleted 2026-12-30 (closed; dropped).**
-**Step 7's prompts (written 2026-12-30; PROPOSED until the user's OK).** One session can run 7a and 7b, with the manager's look at 7a's gate between them.
+**Step 7's prompts (written and APPROVED 2026-12-30).** One session can run 7a and 7b, with the manager's look at 7a's gate between them.
 ```text
 Utility brain, step 7a (the new bot uses nothing old; Opus, high). Read PLAN-utility.md - the status block, "Step 7" whole, the stop
 rules - and in the code perception/perceiver.py, runtime/runner.py, __main__.py, brain/reach.py, tools/perf/bench.py. The review's
