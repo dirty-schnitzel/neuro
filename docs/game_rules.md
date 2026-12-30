@@ -1087,6 +1087,12 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
   Swamp and Ant Tunnel IV (the highest that drank 0.695, the lowest that did not 0.70). It comes with the hit's own number: 270 of 277 in one look, the others 0.2 s later. Nothing else makes it drink: not a
   buff's HP cost, not time. **MP: one potion 0.30 to 0.63 s after a cast that the game has taken and that leaves him under its share** (50 %: 324 drinks in three hunts; the key -> its step 0.34 / 0.52 / 0.66 s
   at 5 / 50 / 95 %). Used by: `neuro/sim/world.py` `_pet_looks`; the shares and the items: the profile's `[pet]` `seen`.
+- **A pet's hunger** (PLAN-utility step 5c; Beeperz's Black Kitty). **Under fullness 30 it looks sad until it is fed, but only while it stands:** the client's `hungry` pose; walking and jumping it looks as
+  always (the user, 2026-12-29; seen on `20261229_174959_card`, fullness 30 -> 14: sad on 84 of 288 looks, 28 s without one at most). **At 0 it disappears** (the user, the same day, in the game; v83's 5 is
+  replaced). **One point goes every 37.5 s of play, every 75 s AFK** (the user; the pet menu filmed: 38.8 and 74.3 s, two bot hunts 40.5 and 40.6): from 100 to 30 it is 44 minutes of play, from 30 to 0
+  19. **Its food:** the client's file gives +30 (`assets/mcw/slots/pack.json`, Pet Food); the count on the hotkey bar falls 0.42 to 0.83 s after the key (13 of the user's), and presses that follow faster
+  than that are not all taken (10 in 1.9 s: 3 foods). That it stops at 100 and that food at 100 costs closeness is v83's and meowdb's, not checked. Used by: `neuro/perception/pet.py`,
+  `neuro/brain/utility/feed.py`.
 - **Natural recovery:** it is computed by the client, which reports "I healed N" to the server; CO only limits
   it: not more often than every 1.5 s, and HP at most 77 x the map's `recovery` x 1.5 per report
   (`net/server/channel/handlers/HealOvertimeHandler.java:46-72`). HC does not implement it.

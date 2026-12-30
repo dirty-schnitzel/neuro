@@ -461,6 +461,8 @@ class Maps:
 
     def perceiver(self, map_id: int, parity: int):
         """-> (CardPerceiver, None), or (None, why) when the map has no clean scene model."""
+        from ..perception import pet
+        from ..profile import active
         from ..runtime.runner import _load_map
         from .drops import CardDropFinder
         from .perceiver import CardPerceiver, card_kit
@@ -476,6 +478,7 @@ class Maps:
                 self.drops[parity].warm()
             self.kits[key] = card_kit(kit, card, self.drops.get(parity))
             self.kits[key].fitter.warm()
+        pet.give(self.kits[key], active(), say=self.say)            # (made once a map, as the kit is)
         loc.origin = None                                           # the minimap window is measured afresh, as a hunt does
         return CardPerceiver(self.cfg, self.rig.self_tag, self.kits[key], card, lie_detector=self.rig.lie, locator=loc), None
 

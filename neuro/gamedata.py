@@ -25,6 +25,8 @@
                                 Etc / Use / Setup item and equip + the 16 meso frames), BGRA, packed (`load_items`)
     items/items.json            id -> name, kind, w, h, origin, `g` (its picture in items.npz), `same` (the picture
                                 class's id: the meso's if a meso frame shows it, else the lowest id), `weak`, `link`
+    pets/pets.json              every pet by id: name, frames: pose -> [{file, origin = its feet in the PNG}], the seven poses a pet out with its
+                                master shows (PLAN-utility step 5c; `load_pets`): pets/<id>/<pose>_<n>.png
     slots/pack.npz, pack.json   the hotkey reader's pictures (perception/slots.py, PLAN-tracker step 7): the
                                 quickslot bar, its key labels and digits, every item / skill / action picture as a
                                 cell shows it, with their ids, names and specs (the export's Slots\\)
@@ -431,6 +433,38 @@ def build_mob(img: dict, mob_id: int, name: str | None, png_dir: Path, out_dir: 
             "frames": sum(books.values()), "link": m["link"]}
 
 
+# ------------------------------------------------------------------ pets (perception/pet.py; PLAN-utility step 5c)
+PET_POSES = ("hungry", "stand0", "stand1", "move", "rest0", "jump", "cry")      # the sad one first: a picture two poses share is its
+
+
+def build_pets(export: Path, out: Path) -> dict:
+    """Pet/<id>.img.xml + png -> out/<id>/<pose>_<n>.png and out/pets.json {id: {name (the item's, Slots/item/items.json), frames}}: each different picture of a
+    pet once. -> what pets.json holds."""
+    export, out, pets = Path(export), Path(out), {}
+    names = {int(i): e.get("name") for i, e in json.loads((export / "Slots" / "item" / "items.json").read_text(encoding="utf-8-sig")).items() if e.get("kind") == "Pet"}
+    for p in sorted((export / "Pet").glob("*.img.xml")):
+        i, anims, had, frames = int(p.name.split(".")[0]), _anims(load_xml(p)), set(), {}
+        (out / str(i)).mkdir(parents=True, exist_ok=True)
+        for pose in PET_POSES:
+            for _, of, n, c in anims.get(pose, ()):
+                src = export / "Pet" / "png" / str(i) / of / f"{n}.png"
+                if src.exists() and (pic := src.read_bytes()) not in had:
+                    had.add(pic)
+                    fs = frames.setdefault(pose, [])
+                    (out / str(i) / f"{pose}_{len(fs)}.png").write_bytes(pic)
+                    fs.append({"file": f"{pose}_{len(fs)}.png", "origin": c.get("origin")})
+        pets[str(i)] = {"name": names.get(i), "frames": frames}
+    (out / "pets.json").write_text("{\n" + ",\n".join(f"{json.dumps(i)}: {json.dumps(p, ensure_ascii=False)}" for i, p in pets.items()) + "\n}\n",
+                                    encoding="utf-8", newline="\n")
+    return pets
+
+
+def load_pets(root: Path | None = None) -> dict:
+    """{pet id (text): {name, frames}} from assets/mcw/pets ({}: not built)."""
+    p = (Path(root) if root else ROOT) / "pets" / "pets.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
 # ------------------------------------------------------------------ items (what a drop shows; PLAN-loot.md)
 MESO_NAMES = {9000000: "Meso (bronze)", 9000001: "Meso (gold)", 9000002: "Meso (bundle)", 9000003: "Meso (sack)"}
 WEAK_FEATURES = 16      # a picture with fewer usable features than this cannot reach the vote's candidate bar
@@ -687,6 +721,12 @@ def build(export: Path = EXPORT, root: Path = ROOT, log=print) -> dict:
         log(f"equips: {len(eq['equips'])} with the stars, {len(eq['potions'])} potions")
     else:
         log("no Character/equips.json in the export (old export.ps1?): equips.json not built - the simulator's characters need it")
+    if (export / "Pet").exists() and (export / "Slots" / "item" / "items.json").exists():
+        pets = build_pets(export, new / "pets")
+        man["pets"] = {i: p["name"] for i, p in pets.items()}
+        log(f"pets: {len(pets)}, {sum(len(f) for p in pets.values() for f in p['frames'].values())} pictures")
+    else:
+        log("no Pet or no Slots in the export (old export.ps1?): pets not built - the bot cannot see whether the pet is hungry")
     if (export / "Item" / "items.json").exists():
         s = build_items(export, new / "items", log)
         man["items"] = {**{k: s[k] for k in ("ids", "linked", "pictures", "distinct", "cash", "searched")},
@@ -773,7 +813,18 @@ def changes(old: Path, new: Path) -> list[str]:
     out += _item_changes(old, new)
     out += _slot_changes(old, new)
     out += _skill_changes(old, new)
+    out += _pet_changes(old, new)
     return out or ["no changes"]
+
+
+def _pet_changes(old: Path, new: Path) -> list[str]:
+    """One line: pets added / removed, those whose name, poses or pictures changed."""
+    a, b = load_pets(old), load_pets(new)
+    if not a:
+        return ["pets: first build"] if b else []
+    diff = [i for i in a if i in b and (a[i] != b[i] or any(_differs(old / "pets" / i / f["file"], new / "pets" / i / f["file"]) for fs in b[i]["frames"].values() for f in fs))]
+    parts = [f"{lbl} {' '.join(sorted(ids, key=int))}" for lbl, ids in (("added", set(b) - set(a)), ("removed", set(a) - set(b)), ("changed", diff)) if ids]
+    return [f"pets: {'; '.join(parts)}"] if parts else []
 
 
 def _skill_changes(old: Path, new: Path) -> list[str]:

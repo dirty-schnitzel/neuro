@@ -83,8 +83,14 @@ name = "?"                              # an MP potion (+200 MP seen)
 key = "home"
 use = "mp"
 
+[[item]]
+name = "Pet Food"                       # three when the pet looks sad (the user, 2026-12-29)
+key = "pagedown"
+use = "pet"
+
 [pet]                                   # it is out on every hunt (the user, 2026-12-23): it takes the loot and drinks
 loots = true                            # both potions by itself
+name = "Black Kitty"                    # which pet: its pictures (the user, 2026-12-29)
 hp = 40                                 # % of the max it drinks at, as set in the game's menu (the user, 2026-12-23:
 mp = 10                                 # "10% MP, 40% HP") - change them here when they are changed there
 # What it DID in the bot's hunts of 2026-12-26 and 27, for the simulator alone (PLAN-simulator 7e; the live bot reads hp and mp above): Meat +160 HP right with a touch,

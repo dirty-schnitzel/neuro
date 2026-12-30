@@ -91,7 +91,7 @@ def family(role: str) -> str | None:
     if role in UPDOWN:
         return "updown"
     return {"attack": "attack", "basic": "attack", "skill": "attack", "jump": "jump", "loot": "loot", "hp": "pot",
-            "mp": "pot", "buff": "buff", "hide": "buff"}.get(head)
+            "mp": "pot", "pet": "pot", "buff": "buff", "hide": "buff"}.get(head)
 
 
 @dataclass(frozen=True)

@@ -10,7 +10,7 @@
                           believed of them, and the choice -, mover.py - the way there: the links of nav/links.py as gestures of the Motor -
                           and model.py - our body by our own keys, beside the tracker).
                           buff.py (foreground, short; step 3a: the buffs kept up), rest.py (foreground; step 5: the rests
-                          and the hunt's last one, with safe.py: where a rest is safe). Loot: step 4
+                          and the hunt's last one, with safe.py: where a rest is safe), feed.py (background; step 5c: the pet's food). Loot: step 4
         -> intents        what to do, by role - runtime/hunt_utility.py hands them to the Motor
     style.py              the player's numbers (styles/<name>.brain.json): none of them is in this code
 
@@ -31,6 +31,7 @@ from collections import Counter
 from . import value
 from .buff import Buff
 from .combat import Combat
+from .feed import Feed
 from .potion import Potion, Stock
 from .rest import Rest
 from .situation import Look
@@ -69,7 +70,8 @@ class Utility:
         self.rest, self.rested, self.t = None, 0.0, None        # (`rested`: the seconds the Rest goal had the body, out of rho's clock)
         if style.rest is not None and self.combat is not None and self.combat.where is not None:
             self.rest = Rest(style, self.cfg, hz, registry, graph, self.combat, self.likeness, profile)
-        goals = list(self.potions.values()) + [g for g in (self.combat, self.buff, self.rest) if g is not None]
+        self.feed = Feed(self.cfg, hz, profile) if profile.feeds else None         # (a pet written into the file in a hunt: from the next one on)
+        goals = list(self.potions.values()) + [g for g in (self.combat, self.buff, self.rest, self.feed) if g is not None]
         self.tiers = Tiers(goals, style, hz, self.likeness)
         self.situation = None
         self.died = False                       # the stop is our death: nothing follows it, the game stays open
@@ -96,13 +98,15 @@ class Utility:
             self.buff.set_profile(profile)
         if self.rest is not None:
             self.rest.set_profile(profile)
+        if self.feed is not None:
+            self.feed.set_profile(profile)
 
     def reset(self) -> None:
         """After a pause (the focus lost, the user's keyboard, the scene camera found again, a look over a second late, the guard's loss between two looks): nothing is waited for, and no key of
         ours is down - the Motor let go of them all with no step of ours."""
         for p in self.potions.values():
             p.asked_t = p.down_t = p.again_t = None
-        for g in (self.combat, self.buff, self.rest):
+        for g in (self.combat, self.buff, self.rest, self.feed):
             if g is not None:
                 g.reset()
         if self.combat is not None and self.combat.where is not None:
@@ -160,6 +164,7 @@ class Utility:
                 + ("" if self.rest is None else "; rests: " + ("OFF" if self.rest.bank.L <= 0 else "ON" + (" (--rest-test)" if self.cfg.rest_test else ""))
                    + f", {sum(p.kind == 'safe' for p in self.rest.places)} safe places and {sum(p.kind == 'hop' for p in self.rest.places)} that hops reach"
                    + ("" if self.rest.hide is None else f"; {self.rest.hide[0]} where there is none"))
+                + ("" if self.feed is None else f"; the pet {self.feed.pet}: {self.cfg.pet_foods} foods when it looks sad")
                 + f"; the clearing loop's switches on: {', '.join(self.loop) or 'none'}")
 
     def _stop(self, s, slots) -> str | None:

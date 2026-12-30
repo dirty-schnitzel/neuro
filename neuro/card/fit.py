@@ -191,10 +191,10 @@ class CardFitter(Fitter):
     N_EXP = 7                   # card(B) unclipped, B (BGR), 1 - the clouds' alpha
     N_META = 4                  # + the box's parity (first)
 
-    def __init__(self, scene, map_id: int, assets, cfg: CardFitConfig | None = None, types=None):
+    def __init__(self, scene, map_id: int, assets, cfg: CardFitConfig | None = None, types=None, pets=()):
         """`scene`: the map's CardScene."""
         self.card = scene.card
-        super().__init__(scene, map_id, assets, cfg or CardFitConfig(), types)
+        super().__init__(scene, map_id, assets, cfg or CardFitConfig(), types, pets)
         torch = self.torch
         pad = torch.zeros((*self.sa.shape[:2], self.EX, 4), device=self.dev)
         self.sa = torch.cat([pad, self.sa, pad], 2)

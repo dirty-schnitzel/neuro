@@ -48,7 +48,7 @@ def card_kit(kit: MapKit, card, drops=None, assets=None) -> MapKit:
     from .fit import CardFitter
     from .scene import CardScene
     cs = CardScene(kit.scene, card)
-    return replace(kit, scene=cs, fitter=CardFitter(cs, kit.map_id, assets or ROOT), drops=drops)
+    return replace(kit, scene=cs, fitter=CardFitter(cs, kit.map_id, assets or ROOT), drops=drops, pet=None)
 
 
 class _Bar:

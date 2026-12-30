@@ -387,3 +387,39 @@ def test_real_skills_hold_what_the_profiles_need():
     haste = sk["4101001"]
     assert haste["name"] == "Haste" and (haste["levels"]["1"]["indieSpeed"], haste["levels"]["1"]["time"]) == (10, 100)
     assert sk["4101000"]["name"] == "Claw Booster" and sk["1000000"]["levels"]["3"]["y"] == 24
+
+
+# ------------------------------------------------------------------ the pets (PLAN-utility step 5c)
+KITTY = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<imgdir name="5000004.img"><imgdir name="info"><int name="hungry" value="3"/></imgdir>
+ <imgdir name="stand0">{canvas(0, 9, 8, 4, 8)}{canvas(1, 9, 8, 4, 8)}</imgdir>
+ <imgdir name="cry">{canvas(0, 8, 8, 4, 8)}<uol name="1" value="0"/></imgdir>
+ <imgdir name="hungry">{canvas(0, 8, 8, 5, 8)}</imgdir>
+ <imgdir name="alert">{canvas(0, 7, 7, 3, 7)}</imgdir>
+</imgdir>
+"""
+
+
+def test_a_pets_seven_poses_are_built_each_picture_once(export, tmp_path):
+    (export / "Pet").mkdir()
+    (export / "Pet/5000004.img.xml").write_text(KITTY, encoding="utf-8")
+    for name, w, h, c in (("stand0/0", 9, 8, (0, 0, 250)), ("stand0/1", 9, 8, (0, 0, 250)), ("hungry/0", 8, 8, (0, 9, 9)), ("cry/0", 8, 8, (0, 9, 9)),
+                          ("alert/0", 7, 7, (1, 1, 1))):
+        png(export / f"Pet/png/5000004/{name}.png", w, h, c)
+    (export / "Slots/item").mkdir(parents=True)
+    (export / "Slots/item/items.json").write_text(json.dumps({"05000004": {"kind": "Pet", "name": "Black Kitty"}, "02120000": {"kind": "Consume", "name": "Pet Food"}}),
+                                                  encoding="utf-8")
+    root = tmp_path / "pets_only"
+    gamedata.build_pets(export, root / "pets")
+    pets = gamedata.load_pets(root)
+    assert list(pets) == ["5000004"] and pets["5000004"]["name"] == "Black Kitty"
+    # `stand0` twice the same picture: once; `cry` is the sad picture: it counts as sad; `alert` is none of the seven
+    assert pets["5000004"]["frames"] == {"hungry": [{"file": "hungry_0.png", "origin": [5, 8]}], "stand0": [{"file": "stand0_0.png", "origin": [4, 8]}]}
+    assert (root / "pets/5000004/hungry_0.png").read_bytes() == (export / "Pet/png/5000004/hungry/0.png").read_bytes()
+    assert gamedata.load_pets(tmp_path / "nothing") == {}
+
+
+def test_every_pet_of_the_client_has_a_sad_picture_and_a_name():
+    pets = gamedata.load_pets()
+    assert len(pets) >= 36 and pets["5000004"]["name"] == "Black Kitty"
+    assert all(p["name"] and p["frames"].get("hungry") and p["frames"].get("move") for p in pets.values())
