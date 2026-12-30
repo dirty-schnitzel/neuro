@@ -264,13 +264,13 @@ def test_what_the_pet_drank_is_a_count_that_fell_with_no_key_of_ours():
     hp, mp = (next(i.key for i in prof.items if i.use == u) for u in ("hp", "mp"))
     p = PetSlots(prof, {f"item.{hp}.gives": 250})
     look = lambda t, slots, downs=(): p.update(t, slots, downs)         # noqa: E731
-    assert look(1.0, {"insert": slot(50), hp: slot(20, 7), mp: slot(9, 8)}) == []
-    assert look(1.1, {"insert": slot(49), hp: slot(20, 7), mp: slot(8, 8)}) == [(2010003, 1, None)]     # (an MP potion hides no hit)
-    assert look(2.0, {"insert": slot(49), hp: slot(20, 7)}, [(1.95, hp)]) == []
-    assert look(2.4, {"insert": slot(49), hp: slot(19, 7)}) == []                                       # our own key's
-    assert look(9.0, {"insert": slot(49), hp: slot(17, 7)}) == [(7, 2, 250)]                            # the registry knows what it gives
-    assert look(9.1, {"insert": slot(12), hp: slot(16, 5)}) == []                                       # bought or moved; another item
-    assert PetSlots(profile.load("Neuralz"), {}).update(1.0, {"insert": slot(50)}, []) is None          # no pet: as before
+    assert look(1.0, {"delete": slot(50), hp: slot(20, 7), mp: slot(9, 8)}) == []
+    assert look(1.1, {"delete": slot(49), hp: slot(20, 7), mp: slot(8, 8)}) == [(2010003, 1, None)]     # (an MP potion hides no hit)
+    assert look(2.0, {"delete": slot(49), hp: slot(20, 7)}, [(1.95, hp)]) == []
+    assert look(2.4, {"delete": slot(49), hp: slot(19, 7)}) == []                                       # our own key's
+    assert look(9.0, {"delete": slot(49), hp: slot(17, 7)}) == [(7, 2, 250)]                            # the registry knows what it gives
+    assert look(9.1, {"delete": slot(12), hp: slot(16, 5)}) == []                                       # bought or moved; another item
+    assert PetSlots(profile.load("Neuralz"), {}).update(1.0, {"delete": slot(50)}, []) is None          # no pet: as before
 
 
 def test_a_hit_healed_at_once_by_the_pet_is_no_misread():
