@@ -236,7 +236,7 @@ def test_an_error_on_the_way_out_of_the_game_ends_in_the_siren(tmp_path, monkeyp
 class Goal:
     """The Rest goal's stand-in: it is told the limit, and at it the hunt is over (the goal's own way there: tests/test_utility_rest.py)."""
     name, bank = "rest", type("B", (), {"L": 1.0})()
-    places, state, hide, wants_icon, icon, at = [], "idle", None, False, None, None
+    places, state, hide, wants_icon, icon, at, last, limit_t = [], "idle", None, False, None, None, False, None
 
     def limit_at(self, t):
         self.at = t
