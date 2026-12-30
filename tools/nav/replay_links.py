@@ -490,7 +490,7 @@ def tick(passes: int = 40) -> dict:
     from neuro.brain.utility.places import Places
     from neuro.capture import normalize
     from neuro.config import Config
-    from old_sim import SimDriver
+    from neuro import profile
     from neuro.procperf import prefer_performance
     from neuro.track.graph import Graph
     print(prefer_performance())
@@ -499,9 +499,10 @@ def tick(passes: int = 40) -> dict:
     p.cut(400.0)
     who = list(characters().values())
     ns = Nets(Terrain(g), who[0], hand(), list(zip(p.point_node.tolist(), p.px.tolist())))
-    per, me, brain, rig = bench.build(bench.ANT4)
+    profile.set_active(bench.PLAYER)
+    per, rig = bench.build(bench.ANT4)
     imgs = [cv2.imread(str(f)) for f in bench.fixture_frames()]
-    big, drv, t, rows, built = cv2.resize(imgs[0], bench.SCREEN), SimDriver(), 0.0, {False: [], True: []}, 0
+    big, play, t, rows, built = cv2.resize(imgs[0], bench.SCREEN), bench.Play(per, rig), 0.0, {False: [], True: []}, 0
     for n in range(passes):
         on = n % 2 == 1
         for i, img in enumerate(imgs):
@@ -512,9 +513,8 @@ def tick(passes: int = 40) -> dict:
             t += 0.06
             t0 = time.perf_counter()
             normalize(big)
-            obs = per.observe(img, t)
-            drv.keys(t)
-            brain.step(t, obs, me.update(t, obs.me_map, obs.map_pos, drv.want), drv)
+            keys = play.keys(t)
+            play.step(t, per.observe(img, t, keys=keys), keys)
             if n > 1 and i:
                 rows[on].append(1000 * (time.perf_counter() - t0))
         ns.wait()

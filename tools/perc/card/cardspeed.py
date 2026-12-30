@@ -4,7 +4,7 @@ question 5). Nothing else may use the GPU meanwhile.
     python tools/perc/card/cardspeed.py sim CAP T0 SECONDS [--self-tag NPY] [--exact]     a bank capture (card model)
     python tools/perc/card/cardspeed.py card farm2 T0 SECONDS --map ID [--self-tag NPY]   a real recording
 --exact: today's Perceiver on the native frames (the baseline; sim only). --free: no pacing.
-The tick = the raw 1920 x 1080 YUY2 frame's window cut and split, perception + trackers (observe), SelfTracker, brain v2.
+The tick = the raw 1920 x 1080 YUY2 frame's window cut and split, perception + trackers (observe) with our keys, the utility brain (bench.Play).
 The card's own delivery runs on another thread and is not in it. Frames every 1/30 s; the first 60 ticks are not counted."""
 import argparse
 import sys
@@ -32,8 +32,7 @@ def main():
     a = ap.parse_args()
     import frames as rec
     import run as replay
-    sys.path.append(str(Path(__file__).resolve().parents[3] / "tests"))
-    from old_sim import SimDriver
+    from neuro import profile
     from neuro.procperf import prefer_performance
     print(prefer_performance())
     tag = None if a.self_tag is None else np.load(a.self_tag)
@@ -59,10 +58,12 @@ def main():
             w[:, e, 1], w[:, e + 1, 1] = K[..., 1], K[..., 2]
             raws.append((t, w))
         pics = raws
-    per, me, brain, rig = replay.bench_module().build(mid, self_tag=tag)
+    bench = replay.bench_module()
+    profile.set_active(bench.PLAYER)
+    per, rig = bench.build(mid, self_tag=tag)
     if not a.exact:
         per = cardperc.build(mid, a.x0, tag)
-    drv = SimDriver()
+    play = bench.Play(per, rig)
     rows, parts = [], []
     nxt = time.perf_counter()
     x0 = a.x0 & ~1
@@ -74,11 +75,10 @@ def main():
                 pass
             nxt = max(nxt + 1 / 30, time.perf_counter())
         a0 = time.perf_counter()
-        obs = per.observe(f if a.exact else np.ascontiguousarray(f[:, x0:x0 + 1368]), t)
+        keys = play.keys(t)
+        obs = per.observe(f if a.exact else np.ascontiguousarray(f[:, x0:x0 + 1368]), t, keys=keys)
         a1 = time.perf_counter()
-        drv.keys(t)
-        s = me.update(t, obs.me_map, obs.map_pos, drv.want)
-        brain.step(t, obs, s, drv)
+        play.step(t, obs, keys)
         a2 = time.perf_counter()
         if i >= 60:
             rows.append((1000 * (a1 - a0), 1000 * (a2 - a1), 1000 * (a2 - a0)))

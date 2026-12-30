@@ -1,4 +1,4 @@
-"""Bot speed regression: the brain-v2 tick replayed on tests/fixtures/perf_ant4 (tools/perf/bench.py) must not get
+"""Bot speed regression: a look of the live bot (the Perceiver with our keys, the utility brain) replayed on tests/fixtures/perf_ant4 (tools/perf/bench.py) must not get
 slower than this machine's baseline (tests/perf_baseline.json). Every pytest run ends with the numbers (conftest.py).
 
 Fails when the tick median is > 25 % (+2 ms) over the baseline, or one part's median > 50 % (+3 ms) over it. The bench
@@ -54,6 +54,7 @@ def test_bot_speed_has_not_dropped():
         r2 = _bench()                                 # once more: the game / another program may have had the GPU
         r = min(r, r2, key=lambda x: x["tick"]["p50"])
     RESULT.update(r=r, base=base)
+    assert r["p.ours"]["p90"] > 0 and r["brain"]["p50"] > 0, "the tracker was handed no keys of ours, or no brain ran: this is not a look of the live bot"
     if base is None or base.get("machine") != r["machine"]:
         pytest.skip(f"no baseline for this machine ({r['machine']}): python tools/perf/bench.py --baseline")
     bad = _slower(r, base)

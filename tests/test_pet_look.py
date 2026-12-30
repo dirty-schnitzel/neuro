@@ -38,7 +38,7 @@ def character(name="Black Kitty"):
 @pytest.fixture(scope="module", params=[HOST, CARD])
 def rig(request):
     """(make() -> a fresh Perceiver, feed(a BGR frame) -> what `observe` takes, the frames, the kit with the pet's look)"""
-    per, _, _, r = bench.build(bench.ANT4)
+    per, r = bench.build(bench.ANT4)
     frames = [cv2.imread(str(p)) for p in bench.fixture_frames()[:12]]
     if request.param == HOST:
         kit = dataclasses.replace(per.kit)

@@ -46,7 +46,7 @@ def main():
         fr = rec.Clip(run, run, mid).frames(t0, t1)
         fr = fr[:a.n]                                   # consecutive saved frames: the tag / camera / minimap hold
         imgs = [(rec.read(run, f), t) for _, f, t in fr]
-        per0, _, _, rig = bench.build(mid)
+        per0, rig = bench.build(mid)
         cfg = per0.cfg
         res = {False: [], True: []}
         parts = {False: {}, True: {}}

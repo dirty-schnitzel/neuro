@@ -26,7 +26,7 @@ if not Scene.have(bench.ANT4) or not bench.FIXTURE.exists():
 
 @pytest.fixture(scope="module")
 def host():
-    per, _, _, rig = bench.build(bench.ANT4)
+    per, rig = bench.build(bench.ANT4)
     frames = [cv2.imread(str(p)) for p in bench.fixture_frames()[:40]]
     looks = []
     for i, f in enumerate(frames):

@@ -12,8 +12,8 @@ at most 5 minutes; every key is released at the end. Every recorded key is typed
 program reacts to: the capture's own keys would type text and open menus), with the recording's times and holds.
 
 What runs, as in a hunt:
-- the main thread: the hunt loop's part - `tools/perf/bench.py`'s replay (the Perceiver, the self state and brain
-  v2 on the fixture's frames, back to back: `--load perception`; needs `assets/scene`, so run it in the main
+- the main thread: the hunt loop's part - `tools/perf/bench.py`'s replay (the Perceiver with our keys and the
+  utility brain on the fixture's frames, back to back: `--load perception`; needs `assets/scene`, so run it in the main
   folder or a worktree with it linked in), once a tick `motor.tick()` (the board's heartbeat) and the presses that
   begin within the next `LOOK` s, each asked with the driver's own verb: `tap(key, hold, after)`. Humanizing is
   off (no reaction pause, no variation), so each key event has one exact due time: down at the call + after, up
@@ -249,20 +249,19 @@ def make_load(kind: str):
     import cv2
     import bench as perf
     import frames as rec
-    sys.path.append(str(ROOT / "tests"))
-    from old_sim import SimDriver
+    from neuro import profile
     files = perf.fixture_frames()
-    per, me, brain, _ = perf.build(perf.ANT4)
+    profile.set_active(perf.PLAYER)
+    per, rig = perf.build(perf.ANT4)
     shift = rec.xshift(Path(files[0]).parent)
     imgs = [rec.unshift(cv2.imread(str(p)), shift) for p in files]
-    drv, st = SimDriver(), {"i": 0, "t": 0.0}
+    play, st = perf.Play(per, rig), {"i": 0, "t": 0.0}
 
     def tick():
         st["i"] += 1
         st["t"] += 0.06
-        obs = per.observe(imgs[st["i"] % len(imgs)], st["t"])
-        drv.keys(st["t"])
-        brain.step(st["t"], obs, me.update(st["t"], obs.me_map, obs.map_pos, drv.want), drv)
+        keys = play.keys(st["t"])
+        play.step(st["t"], per.observe(imgs[st["i"] % len(imgs)], st["t"], keys=keys), keys)
     for _ in range(12):                                  # the first CUDA calls are not a hunt's tick
         tick()
     return tick, f"perception (tools/perf/bench.py's replay, {len(imgs)} frames in a loop, back to back)"

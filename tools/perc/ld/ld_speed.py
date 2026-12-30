@@ -1,7 +1,7 @@
 """The hunt's tick with the Lie Detector looked at in different ways (PLAN-perception.md step 2.8, part 3).
 
 Each setting = the hunt's own look (CPU thread / GPU on the uploaded frame) x a `neuro watch` process beside
-it (off / every 0.3 s / every 1 s, CPU or GPU). The tick is bench.py's (the live Perceiver + brain v2 on the perf
+it (off / every 0.3 s / every 1 s, CPU or GPU). The tick is bench.py's (the live Perceiver + the utility brain on the perf
 fixture), played forth and back `--reps` times in one build, so a run has ~45 x 2 x reps ticks. The watch processes
 end by themselves (--seconds): nothing is killed. The game must be running (the GPU idles slow without it) and
 visible (watch grabs the screen). Settings run in turn, the whole cycle `--cycles` times (drift shows).
@@ -33,6 +33,8 @@ def run_ticks(lie_gpu: bool, frames, reps: int) -> list:
     import neuro.config as C
     sys.path.insert(0, str(ROOT / "tools" / "perc"))
     import frames as rec
+    from neuro import profile
+    profile.set_active(bench.PLAYER)
     orig = C.Config
 
     class Cfg(orig):
@@ -41,12 +43,10 @@ def run_ticks(lie_gpu: bool, frames, reps: int) -> list:
             self.perception.lie_gpu = lie_gpu
     C.Config = Cfg
     try:
-        per, me, brain, rig = bench.build(bench.ANT4, scene_tol=30)
+        per, rig = bench.build(bench.ANT4, scene_tol=30)
     finally:
         C.Config = orig
-    sys.path.append(str(ROOT / "tests"))
-    from old_sim import SimDriver
-    drv = SimDriver()
+    play = bench.Play(per, rig)
     shift = rec.xshift(Path(frames[0]).parent)
     imgs = [rec.unshift(cv2.imread(str(p)), shift) for p in frames]
     seq = (imgs + imgs[::-1]) * reps
@@ -54,10 +54,9 @@ def run_ticks(lie_gpu: bool, frames, reps: int) -> list:
     for i, img in enumerate(seq):
         t += 0.06
         t0 = time.perf_counter()
-        obs = per.observe(img, t)
-        drv.keys(t)
-        s = me.update(t, obs.me_map, obs.map_pos, drv.want)
-        brain.step(t, obs, s, drv)
+        keys = play.keys(t)
+        obs = per.observe(img, t, keys=keys)
+        play.step(t, obs, keys)
         if i >= bench.WARMUP:
             ticks.append(1000 * (time.perf_counter() - t0))
             lie_ms.append((per.parts or {}).get("lie", 0.0))

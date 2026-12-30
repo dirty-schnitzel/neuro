@@ -24,7 +24,7 @@ _drops = {}
 
 def build(map_id: int, x0: int = 263, self_tag=None, drops: bool = True):
     import run as replay
-    host, _, _, rig = replay.bench_module().build(map_id, self_tag=self_tag)
+    host, rig = replay.bench_module().build(map_id, self_tag=self_tag)
     card = Card(x0)
     if drops and x0 & 1 not in _drops:
         _drops[x0 & 1] = CardDropFinder(card)
