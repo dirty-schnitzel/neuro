@@ -729,7 +729,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **5b** | **Safety & exit** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5b.md` | high |
 | **5c** | **The pet's food, by sight** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5c.md` | medium |
 | **6** | **The long run, the calibration, the dial** - **DROPPED by the user 2026-12-30** (done many times over in the movement work) | - | - |
-| **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes, through the card, on Beeperz | high |
+| **7** | **The switch - written again 2026-12-30, PROPOSED ("Step 7" below):** 7a the new bot uses nothing old; 7b the old bot deleted by a list; 7c 5 minutes live, `dev` and `main` replaced by pull requests; 7d the clean-up by an approved list. `run` and `serve` stay on this PC with this brain (the user) | 12 simulated hunts the same to the last key; 0 looks differ on recorded footage; a look cheaper on three maps; the suite; live: Beeperz through the card, no death, no key left down, late looks at most 0.1 % | high (7c, 7d: medium) |
 
 Each live gate needs the game, one at a time, through the card. Step 4 is last ("Decisions in force", the order from 2026-12-23). PLAN-motor M2 ran beside step 1.
 
@@ -1344,6 +1344,101 @@ Filed 2026-12-30: moved word for word to `docs/plans/utility/step-5c.md` (71 lin
 Filed 2026-12-30: moved word for word to `docs/plans/utility/step-5b.md` (89 lines, sha256 9e56ae8edd5d).
 **The gate: MET.** Live on Beeperz (2026-12-30): A the limit, B the Meat out (455 s in the safe place, then the exit), C called off by a key. 36 simulated hunts begun short of Meat, Lemon or stars all hang still at the first place, no death; 6 ordinary hunts the same to the last key; the suite but one test that fails without it too; the brain's p50 0.565 ms (before 0.569), `bot speed` 68.0 fps (67.1).
 
+## Step 7 (written again 2026-12-30 by a review session): the switch - PROPOSED, for the user's OK
+It replaces the text of 2026-11-29. **The aim:** one brain, the old bot gone, nothing the new bot needs lost.
+**The user's answers (2026-12-30):** `run` and `serve` without the card stay on this PC as the fallback, always with this brain ("Keep both"); "delete everything on
+dev and main" means their replacement by pull requests ("Replace by pull request"); the commands `goto` and `livemap` are deleted ("Delete both").
+
+### What the review measured (on 619fc6b2; b3ceb45d, the maps that leave the GPU, came after it)
+The whole cut was made in a scratch copy outside the repo - 26 old items deleted, the seams mended in about 20 places - and held against today's code. Scripts and outputs:
+`F:\dev\maple-corpus\work\utility-plan\step7\` (`noworld.py` the replay, `compare.py`, `speed.py`, `simdig.py` the simulated hunts, `cutit.py` the trial cut: every seam, a sketch, not the code to commit).
+| Question | Answer |
+|---|---|
+| Does the new bot see the same without `world.py`? | **Yes, in every look.** Five card stays of 30 s with their own keys (Swamp II, Ant Tunnel IV, Line 1, Henesys Hunting Ground II, The Burnt Land I): 4,501 looks, 0 differences in us, the mob and player records, all events, spawn points, facts, the fit, drops, HP meters, the camera, the hotkeys. The same code played twice is identical too (checked on the Swamp and Ant Tunnel IV), so a difference would be real |
+| Does it play the same? | **Yes, to the last key.** Three simulated hunts of 300 s (Beeperz on the Swamp and Ant Tunnel IV, Neuralz on Henesys Hunting Ground II): the same digest over every event and key, about 10 s a hunt |
+| What does a look cost without it? | **0.5 to 0.8 ms less on average,** the whole look, paired, each look's fastest of three rounds, 540 looks a map: Swamp -0.71 ms (p50 16.7 -> 15.9), The Burnt Land I -0.76 (23.2 -> 22.5), Henesys Hunting Ground II -0.52 (17.9 -> 17.4). The slowest looks (p99) do not change: it does not cure the late looks of The Burnt Land I |
+| What does the live bot lose? | Nothing it reads. Of `world.py`'s output it used the camera alone, which is the scene camera's own number passed on |
+| Which tests break at the seams? | 26 of those run: `test_runner` 9, `test_dash_serve` 6, `test_record` 3, `test_card_fit` 2, `test_fit_path` 2, and 1 each in `test_motor`, `test_fit`, `test_mapascii`, `test_profile`. The whole suite was not run on the copy |
+
+### Found, and not in the old text
+1. **`obs.mobs` in a hunt's record is `world.py`'s, and the simulator's exam reads it** (`neuro/sim/hunt.py`), as do dozens of tools. So the field stays, in the same layout, filled
+   from the tracker's confirmed records. By the exam's own rule the mobs a look come out at 0.96 to 0.99 of today's on its four maps, and 1.07 on The Burnt Land I. Stored hunts do not change.
+2. **`tools/perf/bench.py` builds brain v2, and every replay tool and four test files stand on its rig.** It is changed first, or nothing can be measured afterwards.
+3. **The bench's baseline is of 2026-11-16: 18.4 ms.** Today is 14.9, so its test would let the bot get 10 ms slower. It is taken anew before the cut and after it.
+4. **`tools/perc/replay/gate.py` compares `world.py`'s tracks, on this PC's footage of November.** The bot plays through the card: the gate becomes the card replay above.
+5. **`serve` and `run` take options that do nothing with this brain:** `--attack`, `--basic-attack`, `--jump`, `--hp-stop`, `--weapon`, `--attack-speed` (its keys come from the profile). They go.
+6. **The default character is the spearman, whom this brain cannot play:** his weapon throws nothing. A hunt with him must be refused in one sentence that names the branch `spearman-old-bot`.
+7. **`fit.py`'s look at lost tracks (`look`, `hints`, `seen`, `hit`) and `sighting.py` serve `world.py` alone.** One thing in them is needed: a fit mob's box, which the drops read.
+8. **The plain attack while out of MP goes with brain v2.** This brain ends the hunt safely instead (step 5b), as decided.
+9. **Of dev's 48 commits only four files are not in `utility-build` by content:** HANDOFF.md, HISTORY.md, `docs/challenge-server-bans.md`, `docs/prompts/damage-plan.md`.
+10. **The pull requests must be merge commits, never squashed:** the exam plays each stored hunt with that hunt's own commit (six of them in `neuro/sim/data/hunts.json`), and the plans name hundreds.
+11. **README.md is the public front page and describes the old bot** (brain v2, the KeyDriver, `livemap`): written again before `main` gets the code.
+
+### The list: old code by file
+**Moved (7a):**
+| From | What | To | Used by |
+|---|---|---|---|
+| `brain/reach.py` | `Box`, `body`, `boxes_vs`, `stance_ms`, `plain_stances`, the weapon's boxes, the swing's length | `track/reach.py` | `track/facts.py`, `track/events.py`; `proto_events.py`, `replay_swing.py` |
+| `brain/moves.py` | `DRAG` = 800 | `track/facts.py` | the registry's `game.drag` |
+| `runtime/hunt_v2.py` | `speed_line` | `runtime/pace.py` | `hunt_utility.py`, `motor_card.py`, `motor_check.py` |
+| `perception/fit.py` `hit` | the box of a fit mob | `Fitter.box` | the drop pass |
+| `perception/world.py` | `obs.mobs`' rows; `obs.cam` | the tracker's `Mob` (`state.py`); the scene camera | the record, the exam, the tools |
+| `tests/test_brain_v2.py` | its tests of the moved functions (the boxes, `stance_ms`, `body`) | a test file of `track/reach.py` | - |
+
+**Deleted (7b), 24 files of `neuro/`, 3,799 lines:** `brain/brain_v2.py`, `moves.py`, `reach.py`, `travel.py`, `brain/v2/` (8 files), `brain/v3/` (5), `runtime/hunt_v2.py`, `runtime/keys.py`,
+`runtime/goto.py`, `perception/world.py`, `perception/sighting.py`, `nav/selfstate.py`, `livemap.py`. With them: `motor/__init__.py`'s `make_driver`; `Fitter.look`, `hints`, `seen`, `hit`;
+`runner.py`'s old branch, `describe_platform` and the loading of `Cover`; in config `Combat`, `Motor.use`, `Utility.use`, `Track.shadow`.
+**Deleted tests, 11 files, 1,858 lines:** `old_sim.py`, `test_brain_v2.py`, `test_travel.py`, `test_v3_area.py`, `test_v3_gate.py`, `test_v3_model.py`, `test_v3_planner.py`, `test_keys.py`, `test_world.py`,
+`test_world_look.py`, `test_selfstate.py`; and `test_mapascii.py`'s one test of `livemap`, `test_fit.py`'s and `test_card_fit.py`'s of the look.
+**Tests that change:** `test_runner.py`, `test_dash_serve.py`, `test_record.py`, `test_motor.py` play brain v2's loop: they play `hunt_utility` instead, none is dropped without its counterpart named.
+`test_fit_path.py`, `test_perf.py`, `test_card_perceiver.py`, `test_hidden_tag.py`, `test_pet_look.py` (the rig); `test_hunt_limit.py`, `test_hunt_utility.py`, `test_dash_play.py`, `test_profile.py` (the options).
+| Tool | What happens |
+|---|---|
+| `combat/agree.py`, `nav/sim_tour.py`, `v3/gate.py`, `brain/keydriver_timing.py` | deleted: they measure the old bot alone |
+| `perf/bench.py`, `perc/replay/gate.py`, `run.py`, `compare.py`, `camera_back.py`, `perc/track/dump.py`, `perc/card/cardperc.py`, `cardspeed.py`, `perc/ld/ld_speed.py`, `loot/bench_drops.py`, `drops_replay.py`, `nav/replay_links.py` | on the new rig |
+| `hw/motor_bench.py`, `brain/resynth.py` | lose `--driver old`; `m2_gate.py`'s KeyDriver rows are read from its stored streams |
+| `brain/mv_h_lib.py`, `perc/fps/renumber.py`, `perc/track/replay_players.py` | lose their branch on `selfstate.py` |
+| `readme/make_images.py` | loses the `livemap` picture |
+
+**Commands:** `run`, `serve`, `watch`, `record`, `motor-check`, `forward`, `play`, `dash`, `sim`, `assets` stay. `goto`, `livemap`, `--brain`, `--motor` and the six dead options go. `serve --card --arduino PORT` hunts; with `--observe` it only looks and forwards.
+**Kept though it looks old:** `perception/drops.py` and `track/drops.py` (step 4, Loot), `nav/navmap.py` (the graph is built on it), `runtime/motor_check.py` and `motor_card.py` (the card's hunt uses their guard and view), config `Safety` (`motor-check`), `profiles/JenkinsJob.toml` (old recordings are read with its keys), `mapascii.py`.
+**Left to 7d:** `cover.py` with its 764 pictures in `assets/mcw` (12.9 MB): its builder is in `gamedata.py`, one of the files the exam's stored forecasts are stamped with.
+
+### The parts
+**7a, the new bot uses nothing old; nothing is deleted but options.** One commit each, in this order, each proven before the next:
+1. The measuring tools, on the unchanged bot: the bench's rig without brain v2, its tick = the Perceiver with keys + this brain's step; the card replay as `tools/perc/replay/card_same.py` (from `noworld.py`); the "before" replays and digests stored; the baseline taken anew.
+2. The moves of the first three rows of the table. Proof: K.
+3. The Perceiver without `world.py`; `obs.mobs` and `obs.cam` from their new places. Proof: P, S, K.
+4. The command line: this brain and the Motor always; the dead options gone; the spearman refused; `play` no longer passes `--brain`. Proof: the tests.
+5. The old loop's tests on the new loop.
+
+**7b, the deletion, by the list.** One commit for `neuro/` and its tests, one for the tools, one for the texts: CLAUDE.md's code map and commands, `.claude/rules/brain.md` (it sends the reader to `v2/combat.py`), `perception.md`, `nav.md`, `docs/game_rules.md`'s lines "Ours: `tests/old_sim.py`", `docs/arduino.md`, README.md. Proof: K, P, the whole suite.
+**7c, live and the merge.** `dev` is merged into `utility-build` (HANDOFF.md: dev's text; HISTORY.md: both sides' blocks), the suite, the user's 5 minutes live, a pull request into `dev`, then one from `dev` into `main`: both as merge commits, both merged by the user.
+**7d, the clean-up,** from a list the user approves line by line. It starts with `cover.py` and its pictures, the scripts of the first weeks in `tools\` itself (`hunt.py` to `hunt6.py` and their like), config fields nobody reads, `navmap.py`'s routes. **Not to be deleted unread:** `clear-r3` (code that is on no other branch), `card-hunt-build`, `wide-view-plan` and `dashboard-plan` (documents). A worktree's junctions (`assets\scene`, `assets\look`, `runs`) are taken away before the worktree.
+
+### The gates
+| Row | How | Pass |
+|---|---|---|
+| **K** the same keys | 12 simulated hunts of 300 s: Beeperz, Neuralz, JenkinsJob2 on the Swamp, Ant Tunnel IV, Line 1, Henesys Hunting Ground II, three with rests; before against after; never on map 10005070 (the simulator's endless loop) | 12 of 12 digests equal |
+| **P** the same sight | `card_same.py` on the review's five stays, one stretch where the camera is lost, one stretch of this PC's own capture | 0 looks differ |
+| **S** a look's cost | quiet PC, one job at a time, three rounds in turns, paired, on the Swamp, The Burnt Land I, Henesys Hunting Ground II | the mean below today's on all three (the review: -0.71, -0.76, -0.52 ms); this replaces "p50 not above today's + 0.3 ms" |
+| **B** the bench and the brain | `bench.py` before and after; the brain's test | not slower than the new "before"; p50 0.6 ms at most |
+| **T** the tests | the area's own after each commit; the whole suite once at the end of 7a and of 7b, in four parts beside each other | green but for the known `test_window.py` one; the tests that are run alone, alone |
+| **N** nothing old | 7a: the programs' modules imported with the old ones blocked; 7b: a search for their names in `neuro/`, `tests/`, `tools/`, `.claude/`, CLAUDE.md, README.md | nothing found |
+| **L** live (7c) | Beeperz, The Murky Swamp II, `neuro play`, a program started fresh, 5 minutes, the user watching; no recording: the log answers | no death, no key left down, no stop the user did not ask for; a look's work p50 at most 23.5 ms (23.1 and 23.4 on 2026-12-29 and 30), late looks at most 0.1 % (0.01 and 0.03); the user: it plays as before |
+
+EXP and kills of the 5 minutes are reported, not judged. `run` and `serve` on this PC have no live row (live tests run through the card): the tests alone stand for them.
+
+### Stop rules of this step (with the plan's own)
+1. One key or one look differs: stop with the first differing event or look. No "explained" difference, no lowered gate.
+2. A look is not cheaper on one of the three maps: stop with the parts' times.
+3. Something outside the list turns out to use old code: stop and add it to the list with the manager.
+4. A test of the old loop has no counterpart on the new one: the user is asked before it is deleted.
+5. Another session has changes in this worktree that are in no commit: wait for them. Nothing heavy runs beside a live hunt.
+
+**The way back:** a tag `before-switch` on the commit 7a starts from, pushed. Every commit can be taken back alone; after the merges, by reverting the merge commit. `spearman-old-bot` (02d3ea32) holds both bots as they were on 2026-12-30.
+**Owed by others:** `neuro sim exam whole` (PLAN-simulator; about an hour) runs once, after 7d has changed `gamedata.py`, not before.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
@@ -1549,13 +1644,42 @@ fitted on that capture and graded on another (JenkinsJob2's or the reference's: 
 open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
 ```
 **The prompts of steps 5b, 5c and 6: deleted 2026-12-30 (closed; dropped).**
+**Step 7's prompts (written 2026-12-30; PROPOSED until the user's OK).** One session can run 7a and 7b, with the manager's look at 7a's gate between them.
 ```text
-Utility brain, step 7 (the switch). Needs the user's answer 7. Read PLAN-utility.md - step 7 - and PLAN-tracker.md's
-step 9 row. Branch utility-build. Make `--brain utility` and `--motor new` the defaults; remove world.py and what
-only it needs (Fitter.look with it; brain v2 / v3 and runtime/keys.py deleted: question 7); re-base
-tools/perc/replay/gate.py and the bench in that commit; update CLAUDE.md's code map. The whole pytest, the bench, the
-whole frame's p50 against today's + 0.3 ms (PLAN-tracker step 3's carry-over 3), the user's 5-minute live check.
-Numbers into the plan under "Step 7".
+Utility brain, step 7a (the new bot uses nothing old; Opus, high). Read PLAN-utility.md - the status block, "Step 7" whole, the stop
+rules - and in the code perception/perceiver.py, runtime/runner.py, __main__.py, brain/reach.py, tools/perf/bench.py. The review's
+scripts are in F:\dev\maple-corpus\work\utility-plan\step7\. Branch utility-build, in its worktree; the tree must be clean and no hunt
+running (no ticks.jsonl being written). Push the tag before-switch first. Then the five commits of 7a in their order, tests first, each
+with its proof (K, P, S as the table says) before the next. Delete no file. At most 4 processes at idle priority; the speed rows alone on
+a quiet PC. After a mend run only what it touches again; report at 90 minutes. Never start neuro play or serve, never press a key. The
+gates' numbers go into the plan under "Step 7"; a stop rule met: stop with the numbers, no workaround. End: 7a's rows, what surprised
+you, then wait for the manager.
+```
+```text
+Utility brain, step 7b (the deletion; Opus, high). Needs 7a's gate met. Read PLAN-utility.md - the status block, "Step 7" whole. Branch
+utility-build, clean, no hunt running. Delete exactly what the list names: one commit for neuro/ and its tests, one for the tools, one
+for the texts (CLAUDE.md, .claude/rules, docs/game_rules.md, docs/arduino.md, README.md). For each test of the old loop name its
+counterpart on the new one in the report. Leave neuro/gamedata.py, profile.py, facing.py, nav/body.py and nav/camera.py untouched: the
+exam's stored forecasts are stamped with them. Then K, P, N, the bench and the whole suite in four parts. No branch and no worktree is
+deleted. Anything outside the list that uses old code: stop. Numbers into the plan under "Step 7".
+```
+```text
+Utility brain, step 7c (live and the merge; Opus, medium). Needs 7b's gate met. Read PLAN-utility.md - the status block, "Step 7" whole.
+1. git fetch; merge origin/dev into utility-build: HANDOFF.md takes dev's text, HISTORY.md keeps both sides' blocks; check that
+docs/challenge-server-bans.md and docs/prompts/damage-plan.md are there. The whole suite in four parts. Push.
+2. Ask the user for the live check: Beeperz on The Murky Swamp II, 5 minutes, neuro play started fresh, hands off the Claude window. The
+user starts it. The run-analyst agent reads the run against row L.
+3. Met, and the user content: a pull request utility-build -> dev, its text the list of what went. The user merges it as a MERGE COMMIT,
+never a squash. Then one dev -> main, the same way. Check afterwards: git diff between the three is empty, and the six commits named in
+neuro/sim/data/hunts.json are ancestors of main. No force push, no branch deleted.
+4. Tell the manager and the director: "functional" is reached (Decisions in force), the main folder needs a git pull once no session runs there.
+```
+```text
+Utility brain, step 7d (the clean-up; Opus, medium). Needs 7c merged. Read PLAN-utility.md - "Decisions in force", its first entry,
+and "Step 7", the paragraph 7d. First only a list, nothing deleted: every file, asset, tool, document, branch and worktree that nothing
+needs any more, with its size, its last user and how that was checked; for a branch also what it holds that is on no other. The user
+approves it line by line. Then delete what was approved, on a side branch, one commit a kind; the suite; K and P once more; a pull
+request. A worktree's junctions are taken away before the worktree. After gamedata.py has changed: neuro sim exam whole, once, on a quiet PC.
 ```
 
 ## Commands (from the repo root, `.venv\Scripts\python`; no GPU, nothing pressed, safe while the user records)
