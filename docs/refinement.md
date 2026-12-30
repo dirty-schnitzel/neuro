@@ -3,6 +3,8 @@
 The user, 2026-12-29: "good work, let's transition you into a permanent area of the project for future refinement". It goes on where PLAN-movement.md ended: small changes to a bot that already plays, one at a time, each
 proven in the simulator, seen live by the user, kept or thrown away. A change too big for one round (a new goal, a new map kind, perception) becomes a plan of its own.
 
+**Since 2026-12-30 all combat and movement refining is here, none in PLAN-utility.md, and it is of lower priority (the user: "movement and combat have been refined to a good state via the movement plan and are now lower priority until something comes up").** A round starts when the user brings something.
+
 **To start or go on:** a session on the current bot's branch (the last section says which) reads this file, then the last rounds of the log. The user brings what they saw live, an idea, or "find the next"; a wish is enough.
 
 ## The loop, one change a round (the user's order of 2026-12-29, with what it taught)
@@ -33,7 +35,11 @@ Two `run`s begun in the same second on a new commit get in each other's way: sta
 | A step back as a hop, turned in the air, as the user does in 23 of 62 | for looks; round 2's builder |
 | A hold that goes on while its mob lives | for looks; the cause is known, 0.15 % of the time |
 | Fewer moments with a mob too close for a shot | the bot gets into them three times as often; MV-4d's twelve changes brought little |
-| A jump key just before a landing on a slope | 7 in 4,465 jumps; PLAN-damage D-3 |
+| A jump key just before a landing | on a slope 7 in 4,465 jumps (PLAN-damage D-3); on flat ground up to 19 ms early, the landing known only to half a frame: three ways out in `docs/plans/utility/step-2b-2-offline.md`, item 2 |
+| Waits beside a mob (from PLAN-utility) | no second step away without a cast between (`stepped`), so a mob born beside us after a step leaves only "wait"; and "wait" costs nothing in the sums though a touch is coming. Up to 4.0 s on one floor, 1.57 at most with the mover. Also when pinned at a floor's very end with a mob behind. Reproduction: PLAN-simulator's `step-11-four-points.md`, 2 (branch `sim-build`) |
+| The rhythm on one floor (from PLAN-utility) | over its 0.03 s in 3 of 60 simulated runs of the reference and 14 of 60 of the final state (worst 0.044), measured 2026-12-28 on the bot of 3aeaed7d; the cause not traced |
+| A stand after a moving jump-shot begun while a potion key is down (from PLAN-utility) | it jumps without its walk key and Combat believes the key down: 10 s still, once, in the old arena (JenkinsJob2, seed 16, 2026-12-21). Not looked for on today's bot: do that first |
+| The Buff goal gives its key 0.5 s to go down, a landing can take as long (from PLAN-utility) | the log then says "never went down" and "a cast nobody asked for" (the simulator, 2026-12-28) |
 | A held key's second cast after the arrow changed; the side kept on a rope; an arrow dropped in a knock-back | the cases the wrong-way shots' repair does not cover |
 | `utility.walk_on_joined`, built, off (pull request 5's review) | the walk through the last kill over a joined floor's seam: 128 of 1,465 ways on the Swamp; `Combat._walk_blocked` still stops 35 of them. Needs its round |
 | `utility.where_forget_old`, built, off (the same) | mobs lost and seen again under new ids pile up in the memory (live, 16 minutes: 5 -> 69 remembered). Needs its round; the floor's choice rests on that memory |
