@@ -35,7 +35,7 @@ from .feed import Feed
 from .potion import Potion, Stock
 from .rest import Rest
 from .situation import Look
-from .tiers import Tiers
+from .tiers import TakeBack, Tiers
 from .where import Where
 
 # the changes of the clearing loop (docs/plans/movement/clear-loop.md): the log's start names the ones that are on
@@ -220,6 +220,12 @@ class Utility:
         return True
 
     @property
+    def leaving(self) -> bool:
+        """An end of the hunt has begun: a safe end, the limit (its last rest begins in this very look), the way to a safe place at a Lie Detector. The pet is not fed any more (feed.py)."""
+        r = self.rest
+        return self.reason is not None or self.fleeing is not None or r is not None and (r.last or r.limit_t is not None and self.situation.now >= r.limit_t)
+
+    @property
     def spot(self) -> bool:
         """`planned`, and no safe place was reached: the hunt ends where we stand."""
         return self.rest.spot
@@ -250,8 +256,12 @@ class Utility:
             self.rest.flee(s, self.fleeing)
         if self.ending is not None:
             self.potions["hp"].hushed = self.potions["mp"].hushed = self.hanging is not None
+        food = self.feed.end() if self.feed is not None and not self.feed.ended and self.leaving else None
         acts = self.tiers.step(s)
         self.log = self.tiers.log
+        if food is not None:
+            acts.insert(0, TakeBack(food, "the hunt is ending", self.feed.name))
+            self.log["acts"].insert(0, acts[0].as_dict())
         for a in acts:
             self.stats[f"{a.goal} {type(a).__name__.lower()}s"] += 1
         ms = 1000 * (time.perf_counter() - t0)

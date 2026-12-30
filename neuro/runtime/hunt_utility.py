@@ -369,6 +369,8 @@ class HuntBody:
             acts, stop = brain.step(t, perceiver.us.state(), perceiver.mob_tracker.records, keys,
                                     perceiver.our_events, None if buffs is None else buffs.until, self.expected,
                                     picture_of(obs, perceiver))
+            if brain.leaving:                    # (from the next look on: the end may have begun in this one)
+                perceiver.pet_from = None
             planned = brain.planned
             if brain.ending is not None:
                 spot = planned is not None and brain.spot

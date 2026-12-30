@@ -12,6 +12,8 @@ NO FALL within `pet_step_s` of the key, or no key-down at all: tried again, `pet
 again `pet_again_s` later. NO FOOD LEFT: one line, no look and no press until the bar shows some again; the hunt goes on. A bar not read yet proves nothing: no press.
 THE SLEEP: after a feeding no look for `pet_sleep_s`: three foods take it from under 30 to 90 at least, and from there to 30 it is 37 minutes of play at the
 fastest. It is not kept: a new hunt just looks.
+AN END OF THE HUNT HAS BEGUN (`end`; the brain's `leaving`: a safe end, the limit's last rest, a Lie Detector): from that look on, to the hunt's end, no food and no look for the
+pet, whatever is still owed. A food handed to the Motor whose key is not down yet is taken back; one that is down comes up by itself.
 
 `look_from`: from when on the pet is to be looked for, on the Situation's clock (None: not at all) - the hunt's body hands it to the Perceiver."""
 import math
@@ -31,6 +33,7 @@ class Feed(Goal):
         self.was = None                 # the foods left on the tick before (None: not read yet)
         self.told_out = False           # "no food left" is said
         self.look_from = -math.inf
+        self.ended = False              # the hunt is ending
         self._end()
         self.set_profile(profile)
 
@@ -46,6 +49,8 @@ class Feed(Goal):
     def set_profile(self, profile) -> None:
         on = profile.feeds
         self.pet = profile.pet.name if on else None
+        if self.ended:
+            return
         if not on:
             self._end()
             self.look_from = self.was = None
@@ -58,6 +63,15 @@ class Feed(Goal):
         if self.asked_t is not None:
             self.at = max(self.at, (self.asked_t if self.down_t is None else self.down_t) + self.cfg.pet_step_s)
         self._no_press()
+
+    def end(self) -> Tap | None:
+        """The hunt is ending (the module's text) -> the food on its way, for the Motor to take back."""
+        tap = self.tap if self.asked_t is not None and self.down_t is None else None
+        if self.sad:
+            self.events.append(f"{self.pet} is not fed any more: the hunt is ending ({self.eaten} eaten)")
+        self._end()
+        self.ended, self.look_from = True, None
+        return tap
 
     def _no_press(self) -> None:
         self.key = self.asked_t = self.down_t = self.tap = None
@@ -116,7 +130,7 @@ class Feed(Goal):
     # ---- the goal ---------------------------------------------------------------------------------------------------
     def options(self, s) -> list:
         row = s.items.get("pet", ())
-        if self.pet is None or not row or any(left is None for _, left in row):
+        if self.ended or self.pet is None or not row or any(left is None for _, left in row):
             return []
         self._count(s, sum(left for _, left in row))
         if not self.sad:

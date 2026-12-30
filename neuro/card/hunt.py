@@ -688,6 +688,7 @@ class Hunt:
         from .live import NoFrame
         from .perceiver import cut
         per, L, n = self.per, getattr(self.motor, "lateness", 0.0) or 0.0, 0
+        per.pet_from = None                                 # (nobody feeds the pet any more)
         end = time.perf_counter() + secs
         try:
             while time.perf_counter() < end:
