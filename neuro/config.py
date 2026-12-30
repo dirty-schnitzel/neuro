@@ -72,6 +72,7 @@ class Perception:
     bot_fps: int = 30               # the live bot looks this many times a second (the user, 2026-12-10; --bot-fps;
                                     # runtime/pace.py): a divisor of the game's 60 - only 30 is gated, any other
                                     # is an experiment. Recordings stay at 60; no rule counts frames
+    pet_every_s: float = 2.0        # the look for our pet this often, while the Feed goal wants it (perception/pet.py): +0.5 ms on that look
     self_min_score: float = 0.66    # own name tag (high-passed), full-frame search; others <= 0.59
     self_wide_every_s: float = 0.25 # own tag lost: the full-frame search this often (the minimap meanwhile; runs/kd2: every
                                     # frame cost 120-155 ms while hidden on ladders - the loop's 2nd-worst stall)
@@ -531,6 +532,15 @@ class Utility:
                                     # the reference show it 0.06-0.44 s after the key)
     buff_clear: bool = False        # THE SWITCH of MV-4d b, NOT KEPT (still 1.7 casts a run beside a mob): no buff is begun while a mob can touch us during its cast (brain/utility/buff.py, BESIDE A
                                     # MOB); one that ran out waits for it no longer than the style's longest lead (off: at its end, whoever stands there)
+    # ---- Feed (PLAN-utility step 5c; brain/utility/feed.py) ----
+    pet_foods: int = 3              # a sad pet gets this many foods (the user, 2026-12-29: "always 3")
+    pet_delay_s: tuple = (2.0, 10.0)  # ... the first this long after it was seen sad, in the next lull (chosen: from under 30 to 0 it is 19 minutes)
+    pet_wait_s: tuple = (150.0, 210.0)  # ... and with no lull this long after it was seen sad the foods still owed are given without one (the user, 2026-12-29: about 3 minutes)
+    pet_gap_s: tuple = (0.3, 1.0)   # ... the next this long after the count fell for the last one (the user's: 0.31-0.62 s)
+    pet_step_s: float = 1.5         # the count's fall is awaited this long after the key (seen 0.42-0.83 s after it: 13 of the user's)
+    pet_tries: int = 3              # presses running with no fall before it is given up and said
+    pet_again_s: float = 300.0      # ... and then the pet is not looked at for this long (chosen)
+    pet_sleep_s: float = 2100.0     # nor for this long after a feeding: 35 min; from 90 to 30 it takes 37 at 37.5 s a point
     rho_window_s: float = 120.0     # rho = our EXP a second over this long (PLAN-utility B3)
     round_s: float = 7.1            # the spawn round, s (docs/game_rules.md E2: the server's 10 s round, 7.1 s
                                     # measured on Classic World) - a map's platform rate with no style value
@@ -714,11 +724,24 @@ class Utility:
     limit: object = None            # `--limit`: None = drawn at each hunt's start, "off", or minutes (HuntBody.limit)
     limit_min: tuple = (150.0, 180.0)   # one hunt's limit, minutes from its start (the user, 2026-12-24: "a changing number
                                     # between 150-180 mins")
-    limit_camera_s: float = 120.0   # a lost scene camera holds the limit back this long at most, and so does our hidden name tag
-    exit_game: bool = False         # `--exit-game`: at the limit, and at an end nobody is there for, the game is exited by the
-                                    # user's recorded keys (runtime/exit_game.py); off - until it has been seen live - the siren
-    exit_siren_s: tuple = (20.0, 40.0)  # an end that is not the user's: the siren this long, then the exit (the user,
-                                    # 2026-12-24: "yes after 20-40 secs")
+    limit_camera_s: float = 120.0   # our place not known for this long - the scene camera lost, our name tag hidden - ends a hunt where we stand (the user,
+                                    # 2026-12-29); it holds the limit back this long at most
+    window_wait_s: float = 15.0     # a card hunt: the game's window not seen in the bot's own play is waited for this long, every key up, then the
+                                    # alarm (the user, 2026-12-29; it came back after 0.27-14.0 s, 9 of 9); under Control with no end
+    exit_game: bool = True          # at the limit, and at an end nobody is there for, the game is exited by the user's recorded keys
+                                    # (runtime/exit_game.py); `--no-exit-game`: never - the alarm, the game stays open
+    exit_siren_s: tuple = (10.0, 30.0)  # an end on the spot (no safe place reached, or none to go to; an error, the tracker, ...): the siren this long
+                                    # where we stand, then the exit (PLAN-utility step 5b)
+    safe_end: bool = True           # an end that is not the user's goes to a safe place first (PLAN-utility step 5b; brain/utility/rest.py,
+                                    # THE SAFE END); off - the simulator's own runs - the hunt stops where we stand
+    safe_casts: int = 10            # ... with no MP potion left it begins when the MP is for fewer casts than this (the user: "about 10")
+    gone_s: float = 1.0             # ... a last potion, or that little MP, counts once it was read so for this long: a misread moment does not
+    safe_wait_s: tuple = (120.0, 600.0)     # ... and waits there this long before the exit (the user, 2026-12-29: "within 10 minutes")
+    safe_way_s: float = 180.0       # ... no still hang this long since it began, or since the last one ended: where we stand (two
+                                    # places of `rest_tries` tries each fit in it)
+    lie_go_s: tuple = (5.0, 8.0)    # a Lie Detector is announced: this long at most on the way to a safe place, then the bot stops where it is (the
+                                    # announcement lasts about 10 s; the user reached his spot 3.2, 4.5 and 6.6 s after it came)
+    flee_floor_s: float = 1.0       # ... a floor counts as so much further than a rope: on one we may be pushed on
     limit_late_s: float = 60.0      # the hunt's limit has come and no lull this long: the last rest at the next yield point
     limit_way_s: float = 20.0       # the last rest: the cheapest safe place within this
     limit_still_s: tuple = (5.0, 30.0)  # ... still for this long, then the game is exited (the user, 2026-12-24: "5-30 secs")
@@ -736,6 +759,8 @@ class Motor:
     deadman_s: float = 1.0          # a tick this long after the last one releases everything first (the firmware's
                                     # own dead-man: 1 s without a command)
     beat_s: float = 0.1             # the board's heartbeat from `motor.tick`: at most this often
+    link_retry_s: float = 0.5       # a board that does not answer is asked again for this long before its link is lost (leonardo.py; the
+                                    # user, 2026-12-29: "about 0.5 s"; the one real fault answered 0.10 s after it was asked)
     spin_s: float = 0.0015          # the clock sleeps until this long before an event, then spins
     late_s: float = 0.0005          # a write this long after its due time is marked `late` in keys.jsonl
     switch_s: float = 0.0           # Python's thread switch interval while the Motor runs (0 = left as it is, 5 ms):

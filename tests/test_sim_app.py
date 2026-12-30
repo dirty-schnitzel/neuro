@@ -71,7 +71,7 @@ def lines(f):
 def a_session(tmp_path, seconds=20.0, **kw):
     s = session(LINE1, "Beeperz", 3, tmp_path, **kw)
     ks = [(0.51234567891, "right", 1), (1.3, "space", 1), (3.7, "space", 0), (4.0, "1", 1), (4.1, "1", 0), (5.0, "shift", 1), (5.02, "space", 1), (5.1, "shift", 0), (9.0, "space", 0),
-          (9.5, "right", 0), (10.0, "delete", 1), (10.1, "delete", 0), (11.0, "left", 1), (12.0, "space", 1)]
+          (9.5, "right", 0), (10.0, "insert", 1), (10.1, "insert", 0), (11.0, "left", 1), (12.0, "space", 1)]
     for i in range(1, int(seconds * 60)):
         while ks and ks[0][0] <= i / 60:
             t, k, d = ks.pop(0)

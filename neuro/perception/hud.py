@@ -221,9 +221,13 @@ class HudText:
         self._last[name] = (crop.copy(), v)
         return v
 
+    def hp(self, frame) -> tuple | None:
+        """The HP alone, as read_pair(HP_TEXT) would read this frame."""
+        return self._get(frame, "hp", lambda: read_pair(frame, HP_TEXT))
+
     def read(self, frame) -> tuple:
         """(hp, mp, exp_points) as read_pair(HP_TEXT), read_pair(MP_TEXT), exp_points would read this frame."""
-        return (self._get(frame, "hp", lambda: read_pair(frame, HP_TEXT)),
+        return (self.hp(frame),
                 self._get(frame, "mp", lambda: read_pair(frame, MP_TEXT)),
                 self._get(frame, "exp", lambda: exp_points(frame)))
 

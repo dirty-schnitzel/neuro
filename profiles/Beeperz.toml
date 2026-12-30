@@ -69,22 +69,23 @@ name = "loot"
 key = "z"
 
 [[item]]
-name = "?"                              # an HP potion (+160 HP seen)
-key = "delete"
+name = "Meat"                           # +160 HP: what the pet drinks since 2026-12-29, about 5 a minute (the user, 2026-12-30)
+key = "insert"
 use = "hp"
 
 [[item]]
-name = "?"                              # an MP potion (+150 MP seen)
-key = "end"
-use = "mp"
-
-[[item]]
-name = "?"                              # an MP potion (+200 MP seen)
+name = "Lemon"                          # +150 MP: the pet drinks it too (the user, 2026-12-30; the Orange and Blue Potions on delete and end: taken off)
 key = "home"
 use = "mp"
 
+[[item]]
+name = "Pet Food"                       # three when the pet looks sad (the user, 2026-12-29)
+key = "pagedown"
+use = "pet"
+
 [pet]                                   # it is out on every hunt (the user, 2026-12-23): it takes the loot and drinks
 loots = true                            # both potions by itself
+name = "Black Kitty"                    # which pet: its pictures (the user, 2026-12-29)
 hp = 40                                 # % of the max it drinks at, as set in the game's menu (the user, 2026-12-23:
 mp = 10                                 # "10% MP, 40% HP") - change them here when they are changed there
 # What it DID in the bot's hunts of 2026-12-26 and 27, for the simulator alone (PLAN-simulator 7e; the live bot reads hp and mp above): Meat +160 HP right with a touch,
@@ -102,10 +103,9 @@ luk = 157
 worn = ["Dark Burgler", "Black Knucklevest", "Black Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]
 stars = ["Wolbi Throwing Stars"]
 
-[potions]                               # by what they give, as seen on the footage, in the client's files: +160 HP is the Meat alone, +150 MP the Lemon; +200 MP the Blue
-delete = "Meat"                         # Potion or the Salad (which: NOT FOUND, the same number)
-end = "Lemon"
-home = "Blue Potion"
+[potions]                               # by what they give, as seen on the footage, in the client's files: +160 HP is the Meat alone, +150 MP the Lemon
+insert = "Meat"                         # (read off the hotkey bar, 2026-12-30: insert 2010003, home 2010005)
+home = "Lemon"
 
 [look]                                  # read off the recordings of 2026-12 (tools/sim/p_gear.py, p_wear.py): cash covers over the cap and the clothes
 ids = ["00002000", "00012000", "00020000", "00030000", "01057037", "01007102", "01072038", "01082037", "01472013"]

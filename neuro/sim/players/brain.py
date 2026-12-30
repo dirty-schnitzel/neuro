@@ -64,6 +64,7 @@ class Options:
     def config(self) -> Config:
         cfg = Config()
         cfg.utility.rest = self.rests
+        cfg.utility.safe_end = False                            # (a run ends at the brain's own stop; `tune` "utility.safe_end": it goes to a safe place first)
         for k, v in self.tune.items():
             part, _, name = k.lower().partition(".")
             if not hasattr(getattr(cfg, part, None), name):
@@ -286,6 +287,7 @@ class Brain:
         if r is not None:
             r.before(seen)
         acts, self.stop = self.brain.step(seen.t, seen.us, seen.mobs, keys, seen.news, None if self.buffs is None else self.buffs.until, self.expected, seen.view)
+        self.stop = self.stop or getattr(self.brain, "planned", None)           # (a safe end is over: the hunt's loop would exit the game; an older hunt's own brain has none, exam.py)
         if r is not None:
             r.after(seen, acts)
         if self.stop is not None:

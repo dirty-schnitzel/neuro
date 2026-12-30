@@ -719,6 +719,7 @@ def test_the_stops_of_step_1():
     b = brain()
     none_left = dict(US, hp=[100, 510], slots={"delete": {"kind": "empty", "id": None, "amount": None},
                                                "end": {"kind": "item", "id": 2000003, "amount": 17}})
+    assert b.step(0.0, none_left, [], [], [])[1] is None                # (one look: it may be misread; config `gone_s`)
     acts, stop = b.step(1.0, none_left, [], [], [])
     assert acts == [] and "no HP potion" in stop
     acts, stop = brain().step(1.0, dict(US, hp=[100, 510]), [], [], [])
@@ -727,7 +728,9 @@ def test_the_stops_of_step_1():
     assert "died" in stop
     no_mp = dict(US, mp=[7, 414], slots={"delete": US["slots"]["delete"],
                                          "end": {"kind": "empty", "id": None, "amount": None}})
-    acts, stop = brain().step(1.0, no_mp, [], [], [])
+    b = brain()
+    assert b.step(0.0, no_mp, [], [], [])[1] is None
+    acts, stop = b.step(1.0, no_mp, [], [], [])
     assert "MP" in stop                                                 # under one cast (8) and no MP potion
     acts, stop = brain().step(1.0, dict(no_mp, mp=[8, 414]), [], [], [])
     assert stop is None
@@ -740,7 +743,7 @@ def test_a_reread_profile_moves_the_potions_to_its_keys():
     b.set_profile(other)
     us = dict(US, mp=[5, 1004], slots={})
     acts, stop = b.step(1.0, us, [], [], [])
-    assert b.situation.items["mp"] == (("end", None), ("home", None)) and b.situation.f.cast_mp == 16
+    assert b.situation.items["mp"] == (("home", None),) and b.situation.f.cast_mp == 16
     assert [a.role for a in acts] == ["mp"]
 
 

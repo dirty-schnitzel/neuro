@@ -105,6 +105,21 @@ def load_poses(map_id: int, assets: Path, types=None) -> list:
     return out
 
 
+def load_pet_poses(pet_id: int, assets: Path) -> list:
+    """The poses of a pet (assets/mcw/pets, `assets build`), as `load_poses` has a mob's."""
+    d = Path(assets) / "pets"
+    out = []
+    for pose, fs in json.loads((d / "pets.json").read_text(encoding="utf-8"))[str(pet_id)]["frames"].items():
+        for i, f in enumerate(fs):
+            im = _pic(d / str(pet_id), f, {}, None)
+            if im is None or (im[..., 3] > 0).sum() < 60:
+                continue
+            (ox, oy), w = f["origin"], im.shape[1]
+            out.append(Pose(pet_id, f"{pose}_{i}", "left", int(ox), int(oy), im))
+            out.append(Pose(pet_id, f"{pose}_{i}", "right", int(w - ox), int(oy), np.ascontiguousarray(im[:, ::-1])))
+    return out
+
+
 def _key24(bgr):
     return bgr[..., 0].astype(np.int64) | (bgr[..., 1].astype(np.int64) << 8) | (bgr[..., 2].astype(np.int64) << 16)
 

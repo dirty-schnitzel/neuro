@@ -299,7 +299,8 @@ def test_record_in_observing_across_a_hunt_control_the_window_lost_and_found_unt
         if k == 60:
             made[0].put(None)                                               # the window lost: the guard ends the hunt
             threading.Timer(0.5, lambda: made[0].put(Finder.where)).start()  # ... and found again
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), watch=watch, window=Win, seconds=3.0)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), watch=watch, window=Win, seconds=3.0,
+                                        tweak=lambda cfg: setattr(cfg.utility, "window_wait_s", 0.2))
     h = ctx.hunts[0]
     assert h.status.startswith("stopped by the guard: the game window is not seen"), h.status
     assert check_board(board)["ok"]

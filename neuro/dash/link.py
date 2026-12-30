@@ -95,6 +95,7 @@ class Link:
         self._spent, self._owed = 0.0, []
         self.where = {}                 # the hunt's part of every snapshot
         self.flagged = 0                # FLAGs so far in this program
+        self.offered = 0                # the dashboard's buttons pressed so far, whoever takes them (an exit is called off by any: runtime/exit_game.py)
 
     @property
     def on(self) -> bool:
@@ -178,6 +179,7 @@ class Link:
         for _ in range(k):
             self._drop(self._queue.popleft(), "an abort came after it")
         self._offer = self._queue.popleft() if self._queue else None
+        self.offered += self._offer is not None
 
     def settle(self) -> None:
         """The pass is over: a command none of its branches took is dropped (a hunt says so at once; elsewhere the next

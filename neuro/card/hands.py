@@ -28,6 +28,9 @@ the second PC), let through otherwise; a key's
 key-up goes where its key-down went. Print Screen is swallowed always, as `neuro forward` does (this PC's Snipping Tool).
 A held key's auto-repeat is one press. Outside a hunt, Control switches `user` <-> `pc1` (`neuro forward`'s switch).
 
+A BOARD THAT DOES NOT ANSWER is asked again first (leonardo.py; 0.5 s): every key goes up, whose ever, the owner stays, no
+key-down is written; board.jsonl says "asked again".
+
 A LOST BOARD (a failed write, no answer): the forwarder lets every key through (forward.py's rule), the owner becomes
 `pc1`, the program says so once; it is started again to use the board (no reconnect, decision 6).
 """
@@ -144,6 +147,10 @@ class ProgramKeys:
             self._n[name] += 1
 
     inject = note
+
+    def waiting(self, name: str) -> bool:
+        """Has this key been pressed and nobody asked yet (any thread)."""
+        return self._n[name] > 0
 
     def pressed(self, name: str) -> bool:
         with self._lock:
@@ -284,8 +291,10 @@ class Hands:
         self.bot = BotKeys(self)
         self.hook = KeyHook(self.fwd, say=say, program=self._program_key)
         self._down, self._swallowed = set(), set()
-        reset, drop = leo.on_reset, leo.on_drop                     # (the forwarder's: the board's news logged too)
+        self.typed = 0                                               # the key-downs of this PC's keyboard that are no program key's of a hunt's: F5 / F6 count
+        reset, drop, doubt = leo.on_reset, leo.on_drop, leo.on_doubt            # (the forwarder's: the board's news logged too)
         leo.on_reset = lambda: (reset(), log.note({"board": "deadman"}))
+        leo.on_doubt = lambda: (doubt(), log.note({"board": "asked again"}))
         leo.on_drop = lambda code, up: (drop(code, up), log.note({"board": "refused", "a": code, "up": up}))
         leo.on_write = self._wrote
         log.note({"t0": clock(), "epoch": time.time(), "port": getattr(leo, "port", ""), "owner": owner})
@@ -331,6 +340,7 @@ class Hands:
         """KeyHook's `program`: True / False = swallow / let through, None = not the program's key."""
         name = PROGRAM_VK.get(vk)
         if name is None:
+            self.typed += not up
             return None
         if up:
             self._down.discard(name)
@@ -341,6 +351,7 @@ class Hands:
         if name not in self._down:                                   # (a held key's auto-repeat is no new press)
             self._down.add(name)
             self.keys.note(name)
+            self.typed += name in ("f5", "f6")
             if name == "printscreen" or self.owner == "user":
                 self._swallowed.add(name)
             else:

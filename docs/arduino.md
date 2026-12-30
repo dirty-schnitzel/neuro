@@ -180,10 +180,14 @@ Seen by the user: after F8 the character walked right for a few seconds and the 
   dead-man's answer forgets every echo and what the user held (their next repeat is a new press); and an echo is
   the first of its direction in the queue, the older ones dropped. Serve's line at Ctrl+C counts "refused by the
   board, echoes skipped, dead-man".
+- **Asked again first (2026-12-29, PLAN-utility step 5b):** a hunt was ended by 322 ms of silence, its answers 217-401 ms late. No
+  answer for `answer_s` now means "unsure": every key is let go of (`R`, again every 0.1 s), no key-down goes out, and only an
+  answer to one of these `R` makes the link good again; none for 0.5 s (config Motor `link_retry_s`) = lost, as above.
 - Tests: `tests/test_leonardo.py` (the start, the silence, a refusal, the reader thread) and `tests/test_forward.py`
   (the review's cases 1, 2a, 2b; each fails on the old code).
 - **Not checked on the board:** the start against the real board (and a wrong port), and pulling the Leonardo's USB
-  plug during serve with `--forward-keys`: the keyboard must come back within ~0.3 s.
+  plug during serve with `--forward-keys`: the keyboard must come back within ~0.3 s (a letter pressed then reaches this PC; the
+  hunt pauses then and does not end before 0.8 s).
 
 ## A lost link says what kind of loss it was (2026-12-08)
 `neuro forward` lost the link twice on 2026-12-08 ("no answer from the board for 316 / 325 ms"; 985 of 987 and

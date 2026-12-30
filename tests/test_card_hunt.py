@@ -316,6 +316,11 @@ def test_the_bots_jumps_in_play_correct_L_and_the_next_hunt_starts_there(tmp_pat
     assert LATE.start(Config().check)[0] == h.numbers["L"]                   # the next hunt's start
 
 
+def _stays(cfg):
+    """The game stays open: the alarm is the end (the exit after it: tests/test_end_on_the_spot.py)."""
+    cfg.utility.exit_game = False
+
+
 def test_two_jump_keys_with_no_effect_end_the_hunt_and_its_L_is_not_kept(tmp_path, monkeypatch):
     from neuro.motor import gestures as G
 
@@ -323,7 +328,7 @@ def test_two_jump_keys_with_no_effect_end_the_hunt_and_its_L_is_not_kept(tmp_pat
         c.game.deaf_jumps = {1, 2, 3, 4}                                   # (an open chat box)
         if k in (10, 40, 70):
             c.hunts[-1].motor.play(G.Jump(None, False))
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), L0=0.07, seconds=1.0)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), L0=0.07, seconds=1.0, tweak=_stays)
     h = ctx.hunts[0]
     assert "two jump keys in a row showed no take-off" in h.status and hands.owner == "user"
     assert len(h.late.jumps) == 2 and not bot_after(board, switch_t(board, "the hunt ended")[0])
@@ -373,7 +378,8 @@ def test_the_alarm_of_a_lost_window_holds_up_neither_the_switch_nor_the_looks_af
     def beeps():
         time.sleep(1.5)
         played.append(time.perf_counter())
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps,
+                                        tweak=lambda cfg: setattr(cfg.utility, "window_wait_s", 0.0))    # (its wait: test_card_window.py)
     h = ctx.hunts[0]
     assert h.status.startswith("stopped by the guard: the game window is not seen"), h.status
     assert switch_t(board, "the hunt ended")[0] - lost[0] < 0.3 and hands.owner == "pc1"
@@ -385,7 +391,8 @@ def test_the_brains_own_stop_gives_the_keys_back_as_they_were(tmp_path, monkeypa
         if k == 20:                             # the brain's own stop (out of potions, HP critical: its reason)
             brain = c.hunts[-1].body.brain
             brain.step = lambda *a, **kw: ([], "a test: the brain stops")
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1")
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1",
+                                        tweak=lambda cfg: setattr(cfg.utility, "exit_game", False))     # (the exit: test_card_limit.py)
     h = ctx.hunts[0]
     assert h.status == "STOPPED: a test: the brain stops", h.status
     assert hands.owner == "pc1" and check_board(board)["ok"]
@@ -541,7 +548,7 @@ def test_an_error_in_the_hunt_lets_go_of_every_key_and_sounds_the_alarm_once(tmp
     def act(c, k):
         beeps.ctx = c
         _walks_then(25, lambda c, h: setattr(h.body.brain, "step", _breaks))(c, k)
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps.now)
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), beeps=beeps.now, tweak=_stays)
     assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and ctx.held == ["left"]
     assert beeps == [([], [])], beeps
     assert hands.owner == "user" and check_board(board)["ok"]

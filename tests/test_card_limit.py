@@ -77,8 +77,7 @@ def test_at_the_limit_the_game_is_exited_by_the_keys_with_no_alarm(tmp_path, mon
             m.watch(c)
             sirens(c, horn)
         on["on"] = k >= 20
-    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1", beeps=lambda: beeps.append(1),
-                                        tweak=lambda cfg: setattr(cfg.utility, "exit_game", True))
+    rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), owner="pc1", beeps=lambda: beeps.append(1))     # (with no flag)
     h = ctx.hunts[0]
     assert h.status == "ended: the hunt's limit: a test -> the game is exited" and m.names == ["esc", "up", "enter", "enter"]
     assert beeps == [] and horn == [] and hands.owner == "pc1" and check_board(board)["ok"]
@@ -117,7 +116,7 @@ def test_with_the_exit_off_the_limit_ends_in_the_siren_and_no_key(tmp_path, monk
             m.watch(c)
             sirens(c, horn)
         on["on"] = k >= 20
-    _, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act))
+    _, ctx, said, board, hands = serve(tmp_path, monkeypatch, in_hunt(act), tweak=lambda cfg: setattr(cfg.utility, "exit_game", False))
     assert ctx.hunts[0].status == "ended: the hunt's limit: a test" and m.names == [] and [x for _, x in horn] == [True, False]
 
 
@@ -190,10 +189,29 @@ def test_with_the_exit_off_the_brains_own_stop_is_as_it_was(tmp_path, monkeypatc
     assert m.names == [] and horn == [] and h.status == "STOPPED: a test: the potions are gone"
 
 
+@pytest.mark.parametrize("what, status", [("a death", "STOPPED: we died"), ("the guard", "stopped by the guard: the game window is not seen")])
+def test_after_a_death_or_the_guards_stop_the_alarm_alone_and_the_game_stays_open(tmp_path, monkeypatch, short, what, status):
+    m, horn, beeps = Menu(monkeypatch), [], []
+
+    def act(c, k):
+        if k == 1:
+            m.watch(c)
+            sirens(c, horn)
+        if k == 20 and what == "a death":
+            c.hp = lambda t: 0
+        elif k == 20:
+            f = c.hunts[-1].finder
+            f.where = None
+            threading.Timer(0.5, lambda: setattr(f, "where", Finder.where)).start()
+    _, ctx, *_ = serve(tmp_path, monkeypatch, in_hunt(act), beeps=lambda: beeps.append(1), seconds=1.0,
+                       tweak=lambda cfg: (setattr(cfg.utility, "exit_siren_s", (0.3, 0.3)), setattr(cfg.utility, "window_wait_s", 0.2)))
+    assert ctx.hunts[0].status.startswith(status) and beeps == [1] and horn == [] and m.names == []
+
+
 @pytest.mark.parametrize("end, user, sounds", [("the limit", False, 1), ("the limit", True, 0), ("own", False, 1)])
-def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch, short, end, user, sounds):
-    """The limit's end made no sound and the game is still open: the alarm, unless a key of the user's came. The brain's own stop has sounded its alarm."""
-    on, beeps = planned(monkeypatch), []
+def test_an_error_on_the_way_out_of_the_game_ends_in_the_siren(tmp_path, monkeypatch, short, end, user, sounds):
+    """The game is still open: the siren (the limit's for `SIREN_S`), unless a key of the user's came. The brain's own stop has sounded its alarm too. Until a key: test_end_on_the_spot.py."""
+    on, beeps, horn = planned(monkeypatch), [], []
 
     def leave(was_planned, cfg, hz, ways, say):
         ways.stopped = user
@@ -201,19 +219,24 @@ def test_an_error_on_the_way_out_of_the_game_is_heard_once(tmp_path, monkeypatch
     monkeypatch.setattr(exit_game, "leave", leave)
 
     def act(c, k):
+        if k == 1:
+            sirens(c, horn)
         if end == "own" and k == 20:
             c.hunts[-1].body.brain.step = lambda *a, **kw: ([], "a test: the potions are gone")
+            threading.Timer(1.5, lambda: c.hands.keys.inject("f8")).start()
         on["on"] = end != "own" and k >= 20
     _, ctx, *_ = serve(tmp_path, monkeypatch, in_hunt(act), beeps=lambda: beeps.append(1), seconds=0.5,
                        tweak=lambda cfg: setattr(cfg.utility, "exit_game", True))
-    assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and len(beeps) == sounds
+    assert ctx.hunts[0].status == "aborted: RuntimeError: a test" and len(beeps) == (end == "own")
+    assert [t for t in horn if t[1]] == horn[:sounds] and not horn[-1][1] and not ctx.hunts[0].siren.on
+    assert not sounds or horn[-1][0] - horn[0][0] > (1.0 if end == "own" else 0.7)
 
 
 # ---- one hunt's limit ------------------------------------------------------------------------------------------------------------------------
 class Goal:
     """The Rest goal's stand-in: it is told the limit, and at it the hunt is over (the goal's own way there: tests/test_utility_rest.py)."""
     name, bank = "rest", type("B", (), {"L": 1.0})()
-    places, state, hide, wants_icon, icon, at = [], "idle", None, False, None, None
+    places, state, hide, wants_icon, icon, at, last, limit_t = [], "idle", None, False, None, None, False, None
 
     def limit_at(self, t):
         self.at = t

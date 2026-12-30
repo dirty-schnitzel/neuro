@@ -117,7 +117,7 @@ class Play:
 
 @dataclass
 class TakeBack:
-    """An intent: the shot `play`, handed over ahead of its moment, is not made after all (what it was chosen for has changed): none
+    """An intent: the shot `play` (or the pet's food, a Tap), handed over ahead of its moment, is not made after all (what it was chosen for has changed): none
     of its keys has gone out, and none goes."""
     play: Play
     why: str = ""

@@ -117,8 +117,8 @@ class Keyboard:
         self.hz = hz or Humanizer(self.hcfg.jitter, self.hcfg.seed)
 
     def focused(self) -> bool:
-        if _sender is not None and not _sender.ok:       # the Arduino's link is gone: as a lost window
-            return False
+        if _sender is not None and (not _sender.ok or getattr(_sender, "unsure", False)):     # the Arduino's link is gone, or the board is asked
+            return False                                                                    # again (leonardo.py): as a lost window
         return user32.GetForegroundWindow() == self.hwnd
 
     def _guard(self):

@@ -30,10 +30,11 @@ its box's top-left, the green share or None, the frame columns seen, the `fit` m
 Older records: None (not read).
 v9 (2026-12-26, PLAN-tracker "The hidden name tag"): + `tag_part` = our tag's place while it is not read whole
 (perception/ourselves.py). Older records: None.
+v10 (2026-12-29, PLAN-utility step 5c): + `pet` = our pet as the look for it showed it (perception/pet.py). Older records: None.
 """
 from dataclasses import asdict, dataclass, field, fields
 
-VERSION = 9
+VERSION = 10
 
 
 @dataclass
@@ -84,20 +85,22 @@ class FrameFacts:
                                           # all), the indexes into `fit` of the mobs whose expected box it is at; None:
                                           # not read (no camera / no fit / perception.meters off)
     meters_ms: float | None = None        # ... MeterReader.read's ms
+    pet: list | None = None               # [[pose, dx, dy, ours]] the pets of our pet's kind, their feet from our tag (perception/pet.py);
+                                          # None: not looked for on this frame
 
     def as_dict(self) -> dict:
         return asdict(self)
 
     @classmethod
     def from_dict(cls, d: dict) -> "FrameFacts":
-        if d.get("v") not in (1, 2, 3, 4, 5, 6, 7, 8, VERSION):
+        if d.get("v") not in range(1, VERSION + 1):
             raise ValueError(f"FrameFacts v{d.get('v')} (this code reads v1-v{VERSION})")
 
         def tup(v):
             return None if v is None else tuple(tup(x) if isinstance(x, list) else x for x in v)
 
         kw = {f.name: d[f.name] for f in fields(cls) if f.name in d}
-        if d.get("v") not in (7, 8, VERSION):
+        if d.get("v") not in range(7, VERSION + 1):
             kw.pop("slots", None)                       # v1-v6: the two potion keys' "holds something", not this
         for k in ("tag", "tag_part", "hp", "mp", "dot", "map_pos", "scene_cam", "lie"):
             kw[k] = tup(kw.get(k))

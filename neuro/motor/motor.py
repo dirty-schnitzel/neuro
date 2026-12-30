@@ -23,6 +23,9 @@ the hold ended.)
   down has to look there (the utility brain's hunt: runtime/hunt_utility.py).
 - the focus guard (the clock asks it before every send too): not focused, or the link lost -> every key up. It may be
   over by the next tick (the card's frames late, the focus gone for a moment): counted in `dropped`, to be looked at as `hung` is.
+- THE BOARD ASKED AGAIN (leonardo.py: no answer for a while, so everything was let go of): whoever asks the guard next - the clock before
+  each key it writes, `tick` - finds `link.doubts` changed and lets go of all this side believes down or planned, once, also when
+  the board is sure again by then (`_may`); counted in `dropped`.
 - THE HEARTBEAT of the board (`link.beat()`, at most every `beat_s`): while the Motor has keys to send the link's
   own free-running heartbeat is off (`link.own_beat`), so a hunt loop that hangs stops feeding the board, which
   lets go of every key 1 s later - as when the bot dies or the cable is out. `release_all` gives the heartbeat
@@ -279,7 +282,8 @@ class Motor:
         self.missed: list = []                 # expectations unseen in their window: {"what", "t", "until"}
         self.tick_own = 0.0                    # the tick's own time: a frame -> the brain's call (a running mean)
         self.lateness = 0.0                    # s: L, a frame's arrival less its time handed on (the card; 0: the host)
-        self.keys = KeyClock(send, focused, clock, repeat=None if link is not None else windows_repeat(
+        self._focused, self._doubts = focused, getattr(link, "doubts", 0)
+        self.keys = KeyClock(send, focused if link is None else self._may, clock, repeat=None if link is not None else windows_repeat(
             (self.hcfg.repeat_delay_s, self.hcfg.repeat_s)), spin_s=self.cfg.spin_s, on_lost=self._forget)
         self.lock = self.keys.lock
         self.want: set = set()                 # the brain's held set
@@ -386,6 +390,14 @@ class Motor:
     @property
     def dropped(self) -> int:
         return self.keys.dropped
+
+    def _may(self) -> bool:
+        """The guard behind a board (THE BOARD ASKED AGAIN; under the clock's lock)."""
+        may, n = self._focused(), getattr(self.link, "doubts", 0)
+        if n != self._doubts:
+            self._doubts = n
+            self.keys.let_go()
+        return may and not getattr(self.link, "unsure", False)
 
     # ---- once a tick -----------------------------------------------------------------------------------------
     def tick(self, t: float | None = None) -> list:

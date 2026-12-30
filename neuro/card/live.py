@@ -236,7 +236,9 @@ class Collections:
 
 
 class Siren:
-    """The Lie Detector's siren beside the looks: `see(on)` per look."""
+    """The Lie Detector's siren beside the looks: `see(on)` per look. It sounds 120 s at most (runner.lie_alarm); `endless` set before `see(True)`: until
+    `see(False)` (the end of a hunt nobody may be there for: runtime/hunt_utility.py `HuntBody.sound`)."""
+    endless = False
 
     def __init__(self, alarm=None):
         if alarm is None:
@@ -248,9 +250,15 @@ class Siren:
         self.on = bool(on)
         if not self.on or (self.thread is not None and self.thread.is_alive()):
             return False
-        self.thread = threading.Thread(target=lambda: self.alarm(lambda: self.on), name="lie-siren", daemon=True)
+        self.thread = threading.Thread(target=self._run, name="lie-siren", daemon=True)
         self.thread.start()
         return True
+
+    def _run(self) -> None:
+        self.alarm(lambda: self.on)
+        while self.on and self.endless:
+            threading.Event().wait(0.02)
+            self.alarm(lambda: self.on)
 
 
 class Panel:
@@ -409,7 +417,7 @@ class Maps:
                 + ("acts" if u.body_acts else "ONLY LOGS (--body-logs)") + "; rests: "
                 + ("OFF (--no-rest)" if not u.rest else "on, short and often (--rest-test)" if u.rest_test else "on")
                 + f"; the hunt's limit: {'drawn at its start' if u.limit is None else u.limit}, then "
-                + ("the exit from the game (--exit-game)" if u.exit_game else "the siren (the exit is off: --exit-game)"))
+                + ("the exit from the game" if u.exit_game else "the siren (the exit is off: --no-exit-game)"))
         self.cfg, self.say, self.profile = cfg, say, prof
         self.rig = Rig(cfg, None, None, None, None, LieDetector.load(ASSETS), prof.self_tag())
         self.rig.drops = False                                      # (not None: runner builds no drop pass of the host's)
@@ -453,6 +461,8 @@ class Maps:
 
     def perceiver(self, map_id: int, parity: int):
         """-> (CardPerceiver, None), or (None, why) when the map has no clean scene model."""
+        from ..perception import pet
+        from ..profile import active
         from ..runtime.runner import _load_map
         from .drops import CardDropFinder
         from .perceiver import CardPerceiver, card_kit
@@ -468,6 +478,7 @@ class Maps:
                 self.drops[parity].warm()
             self.kits[key] = card_kit(kit, card, self.drops.get(parity))
             self.kits[key].fitter.warm()
+        pet.give(self.kits[key], active(), say=self.say)            # (made once a map, as the kit is)
         loc.origin = None                                           # the minimap window is measured afresh, as a hunt does
         return CardPerceiver(self.cfg, self.rig.self_tag, self.kits[key], card, lie_detector=self.rig.lie, locator=loc), None
 

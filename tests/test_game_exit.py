@@ -125,11 +125,30 @@ def test_still_there_after_two_tries_it_has_failed():
         assert len(g.keys) == n
 
 
-def test_a_window_that_is_gone_before_the_first_key_is_the_end_too():
+def test_a_window_not_seen_before_the_first_key_is_waited_for_and_never_called_exited():
+    """The game closed by itself, or another window lies over it: nobody can tell (the review of 2026-12-30, finding 6)."""
     g = Game()
     g.gone_at = 0.0
+    e, t = play(g)
+    assert e.status == "failed" and "not seen" in e.why and g.keys == [] and t == pytest.approx(X.UNSEEN_S, abs=0.1)
+    g = Game(blink=((0.0, 9.0),))
     e, _ = play(g)
-    assert e.status == "gone" and g.keys == []
+    assert e.status == "gone" and len(g.keys) == 4 and g.keys[0][0] >= 9.0
+
+
+def test_a_window_that_goes_before_the_last_enter_is_not_exited_by_us():
+    """After Esc: the try ends by its own rule, the next one has nothing to begin with."""
+    g = Game()
+    look = g.look
+    g.look = lambda t: look(t) if t < 0.2 else (g.back, False)
+    e, t = play(g)
+    assert e.status == "failed" and "not seen" in e.why and [k for _, k, _ in g.keys] == ["esc"] and t < 20.0
+
+
+def test_unseen_since_before_the_last_enter_it_is_gone_only_two_seconds_after_it():
+    g = Game(blink=((0.9, 60.0),))                                      # (its picture is looked at where it was: held_picture)
+    e, t = play(g)
+    assert e.status == "gone" and len(g.keys) == 4 and t - g.keys[-1][0] >= X.GONE_S
 
 
 def test_the_windows_are_read_off_the_users_own_pictures_and_off_nothing_else():

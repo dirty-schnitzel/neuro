@@ -1207,7 +1207,7 @@ def test_neuralz_has_no_pet():
 
 # ---- potions and buffs ------------------------------------------------------------------------------------------------------
 def test_a_potion_gives_its_points_half_a_second_later_up_to_the_most():
-    w = world(LINE1, "Beeperz", fill=0)
+    w = world(LINE1, "recorded/Beeperz-2026-12-27", fill=0)             # (as he was with two MP potions on his bar)
     w.hp, w.mp = 300, w.mp_max - 50
     for role in ("hp", "mp:2"):
         w.key(1.0, role, True), w.key(1.05, role, False)

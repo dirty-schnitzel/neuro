@@ -13,6 +13,8 @@ Moving scenery (PLAN-moving-scenery.md): the moving backgrounds followed (scene.
 scene; on a weather-cloud map the clouds followed (perception/clouds.py) and taken out of the frame before D, the fit
 and the drops (a cloud too thick to undo: those pixels not valid) -> FrameFacts.movers / clouds, the fit's cloud
 numbers per sighting and look.
+Our pet (PLAN-utility step 5c, perception/pet.py): while it is wanted (`pet_from`), one fit every 2 s has it among its types ->
+FrameFacts.pet; never among the mobs.
 The HP meters (PLAN-tracker step 5a, perception/meters.py): right after the fit, in a band around each fit mob's
 expected meter -> FrameFacts.meters (box, green share, the mobs it may belong to), part `meters`; the mob tracker ties
 them to its tracks (the record's `hp`).
@@ -78,6 +80,7 @@ class MapKit:
     cover: object = None                    # cover.Cover (world.py's `hidden` state; until step 4)
     drops: object = None                    # drops.DropFinder: ONE per process, shared by every map's kit (None: off)
     graph: object = None                    # track.graph.Graph (nodes and placement, no edges): the mob tracker's
+    pet: object = None                      # pet.PetLook: the look for our pet (pet.give); None: none is looked for
     why: str = ""                           # no scene camera on this map: why (the hunt refuses to start)
 
     @property
@@ -158,6 +161,8 @@ class Perceiver:
             if kit.drops is not None:                   # drops (PLAN-loot.md, in shadow): this map's footholds and
                 self.drops = kit.drops                  # front planes
                 self.drops.set_map(kit.map_id, kit.scene)
+        self.pet_from = None                            # the look for our pet (pet.py; kit.pet): from this time on, None: not wanted
+        self._pet_t = -1e9                              # ... the last one
         self.meters = None                              # the HP meters over the mobs we hit (PLAN-tracker step 5a)
         if self.fitter is not None and cfg.perception.meters:
             self.meters = self._new_meters(kit)
@@ -663,13 +668,22 @@ class Perceiver:
         feet = ([me_s] if me_s is not None else []) + [(x + w / 2, y) for x, y, w, h in tags or []]
         return self.drops.fetch(mob, [(cx - 42, fy - 90, cx + 42, fy + 22) for cx, fy in feet], mob_boxes)
 
+    def _pet_due(self, t, me_s) -> bool:
+        return (self.kit.pet is not None and self.pet_from is not None and t >= self.pet_from and me_s is not None
+                and not 0 <= t - self._pet_t < self.cfg.perception.pet_every_s)
+
     def _fit_mobs(self, frame_u8, C, ek, me_s, shape, cloud=None) -> list:
         """The fit (perception/fit.py) on the uploaded frame (on a cloud map: undone, `cloud` = (alpha, too thick))
         with this tick's expected scene `ek` (D's), ui = `_world_ui`, our body box kept out of the fade search ->
         [FitMob], facts.fit / fit_ms. Part `fit`."""
         f, fz = self.facts, self.fitter
         me = None if me_s is None else (me_s[0] - 40, me_s[1] - 85, me_s[0] + 40, me_s[1] + 30)
-        mobs = fz.fit(frame_u8, C, ek[0], ek[1], self._world_ui(shape), me, cloud=cloud)
+        look = (frame_u8, C, ek[0], ek[1], self._world_ui(shape), me)
+        if self._pet_due(f.t, me_s):                    # this look with our pet among the types (pet.py)
+            self._pet_t = f.t
+            mobs, f.pet = self.kit.pet.fit(fz, me_s, *look, cloud=cloud)
+        else:
+            mobs = fz.fit(*look, cloud=cloud)
         f.fit, f.fit_ms = [m.to_dict() for m in mobs], round(fz.ms["fit"], 2)
         self._mark("fit")
         return mobs

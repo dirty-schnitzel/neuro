@@ -32,6 +32,19 @@ loop exits the game. No place: at that lull at once. Our name tag hidden: nobody
 left; past the limit and not one look of it for `limit_camera_s`, the hunt is over where we are (a pause between counts nowhere; Combat walks us out of
 hiding meanwhile, and one look of the tag begins the time anew).
 
+THE SAFE END (`begin`; PLAN-utility step 5b; the user, 2026-12-29): the bot can see and move but must not hunt on - its stars or its potions are out, a cast
+costs what the profile does not say (the brain's `_stop`). It is the last rest with a reason and a wait of its own: at the next yield point, a mob in reach or
+not, and no way back to one; the place as the limit's. Still, it waits for a time drawn from `safe_wait_s`, counted from the first still look; no key goes down in
+it, a potion's neither (`hanging`: the brain hushes them). Hit there or not reached: another place, `rest_places` in all, for what is left of the wait. Then `planned`
+says why the hunt is over; `spot`: no place was reached, or none for `safe_way_s`, or our tag was hidden for `limit_camera_s` on the way - the hunt ends where we
+stand. The first end stands: a reason that comes in the limit's last rest only hurries it and gives it these `safe_way_s` too, the limit that comes in a safe end is not looked at; potions picked up
+on the way change nothing. The alarm, the user's keys and the exit are the hunt's (runtime/hunt_utility.py).
+
+AT A LIE DETECTOR (`flee`; the user, 2026-12-29: "go quickly to a safe spot to solve it manually"): the last rest again, with no wait: at the next yield point to the
+place with the shortest way, of either kind, a rope before a floor as near (`flee_floor_s`: on a floor we may be pushed on), every way priced in one look; one that is not
+reached in the seconds the hunt gives it is none. On a rope in such a place already: that is it. A way under way goes on. The hunt stops the bot (runtime/hunt_utility.py, THE LIE
+DETECTOR): still, no place, or one of its own reasons.
+
 DARK SIGHT (config `dark_sight`; a skill of use `hide`, a toggle the game ends at our next attack). On a map with no place of either kind the nearest rope is
 one ("dark"), and it is the last rest's when no safe one is near: hanging still there, ONE press - never a buff's tapped cast - and the rest counts from the
 moment its MP step has come and its icon has held for `HELD_S` (perception/icons.py, read by the hunt while `wants_icon`); else one more try, then the rest is
@@ -160,6 +173,12 @@ class Rest(Goal):
         self.struck = -INF                      # the last hit that the pet's potion hid (runtime/hits.py; the hunt sets it)
         self.limit_t = None                     # the hunt's limit on the run's clock (None: none)
         self.last = False                       # it has come: the rest under way or due is the last one
+        self.reason = None                      # ... a safe end's: why the bot must not hunt on; None: the limit's
+        self.hurry = False                      # ... and it begins at the next yield point
+        self.flee_s = None                      # a Lie Detector: the seconds there are for the way
+        self.end_t = None                       # a reason has come: since when we hang nowhere (None: none, the limit alone); until when we wait, once we have
+        self.until = None
+        self.spot = False                       # `planned`, and no place was reached: the hunt ends where we stand
         self.tag_t = -INF                       # ... and since then our tag was last seen (at first: when it came)
         self.planned = None                     # why the hunt is over (the loop exits the game), None: it is not
         self.told = False
@@ -169,6 +188,54 @@ class Rest(Goal):
     # ---- the loop's side -----------------------------------------------------------------------------------------------
     def limit_at(self, t: float | None) -> None:
         self.limit_t = t
+
+    def begin(self, s, reason: str) -> bool:
+        """THE SAFE END begins now (the module's text) -> False: the limit's last rest is under way already, it only hurries."""
+        self.hurry = self.late = True
+        if self.last:
+            self.end_t = s.t
+            self.events.append(f"{reason}: the last rest at once")
+            return False
+        self.last, self.reason, self.end_t, self.tag_t = True, reason, s.t, s.t
+        self.events.append(f"{reason}: to a safe place, a wait there, then the end")
+        if self.state == "still":
+            self.length = s.t - self.still_t + self._wait(s)
+        elif not self.active:
+            self.state, self.again_t = "idle", -INF
+        return True
+
+    def flee(self, s, secs: float) -> None:
+        """A LIE DETECTOR is announced (the module's text): `secs` for the way to the nearest safe place."""
+        self.hurry = self.late = True
+        self.flee_s = secs
+        if not self.last:
+            self.last, self.reason, self.end_t, self.tag_t = True, "the Lie Detector", s.t, s.t
+        if self.active:
+            return
+        self.state, self.again_t = "idle", -INF
+        if s.seen and s.place == "rope":
+            here = [i for i, p in enumerate(self.places) if p.node == s.node and p.kind != "dark" and p.lo <= s.y <= p.hi and i not in self.barred]
+            if here:
+                self.at, self.way_t = here[0], s.t
+                self._still(s)
+
+    def _wait(self, s) -> float:
+        """How long a safe end's still hang lasts from now: the wait is drawn once, a second place gets what is left of it."""
+        if self.until is None:
+            self.until = s.t + self.hz.between(*self.cfg.safe_wait_s)
+        return max(self.until - s.t, self.hz.between(*self.cfg.limit_still_s))
+
+    def _over_now(self, how: str, spot: bool = True) -> None:
+        """The last rest is over, and the hunt with it."""
+        why = self.reason or "the hunt's limit"
+        self.planned, self.spot = f"{why}: {how}", spot
+        if spot:
+            self.state = "idle"
+
+    @property
+    def hanging(self) -> bool:
+        """A safe end's wait: no key goes down."""
+        return self.reason is not None and self.state == "still"
 
     def reset(self) -> None:
         """After a pause (the user's keyboard, the scene camera): its time counts nowhere; a way under way is asked again from where we are."""
@@ -199,6 +266,7 @@ class Rest(Goal):
             self.paused = False
             for k in ("due_t", "again_t", "back_t", "way_t", "still_t", "icon_t", "tag_t"):
                 setattr(self, k, (getattr(self, k) or 0.0) + dt)
+            self.end_t, self.until = (None if v is None else v + dt for v in (self.end_t, self.until))
             self.hp = self.pots = None
             dt = 0.0
         paid = self.exp is not None and s.exp is not None and s.exp != self.exp
@@ -219,10 +287,10 @@ class Rest(Goal):
         todo = self._open()
         if not todo or s.place not in ("stand", "air") or not s.seen or s.x is None or s.floor not in self.combat.where.ways.map.floors:
             return                              # (the last: in the air off a rope, no floor known below)
-        i = min(todo, key=lambda i: self.secs.get(i, (-INF,))[0])
-        p = self.places[i]
-        at = (p.lo + p.hi) / 2 if p.node < 0 else min(max(s.x, p.lo), p.hi)
-        self.secs[i] = (s.t, self.combat.where.ways.to(int(s.floor), float(s.x), p.node, at)[1])
+        for i in todo if self.flee_s is not None else (min(todo, key=lambda i: self.secs.get(i, (-INF,))[0]),):
+            p = self.places[i]
+            at = (p.lo + p.hi) / 2 if p.node < 0 else min(max(s.x, p.lo), p.hi)
+            self.secs[i] = (s.t, self.combat.where.ways.to(int(s.floor), float(s.x), p.node, at)[1])
 
     def _marked(self, p) -> bool:
         """A rope that touches a marked ground: the floor at its top or the one under its foot."""
@@ -239,6 +307,9 @@ class Rest(Goal):
         if any(s.t - self.secs.get(i, (-INF,))[0] > max(FRESH_S, 1.5 * len(todo) * s.period) for i in todo):
             return False, None
         c = self.cfg
+        if self.flee_s is not None:
+            can = [(self.secs[i][1] + (c.flee_floor_s if self.places[i].node > 0 else 0.0), i) for i in todo if self.places[i].kind != "dark" and self.secs[i][1] <= self.flee_s]
+            return True, min(can)[1] if can else None
         cost = {i: self.secs[i][1] + (c.rest_hop_s if self.places[i].kind == "hop" else 0.0) for i in todo if self.secs[i][1] < INF}
         can = sorted(cost, key=lambda i: (cost[i], i))
         if self.last:
@@ -284,8 +355,11 @@ class Rest(Goal):
         if not self.last and self.limit_t is not None and s.now >= self.limit_t:
             self._limit(s)
         self.tag_t = s.t if s.seen else self.tag_t
-        if self.last and self.planned is None and s.t - self.tag_t >= c.limit_camera_s:
-            self.planned, self.state = f"the hunt's limit: our name tag is not seen for {s.t - self.tag_t:.0f} s", "idle"
+        if self.last and self.planned is None and not self.hanging:
+            if s.t - self.tag_t >= c.limit_camera_s:
+                self._over_now(f"our name tag is not seen for {s.t - self.tag_t:.0f} s")
+            elif self.end_t is not None and self.state != "still" and s.t - self.end_t >= c.safe_way_s:
+                self._over_now(f"no safe place was reached in {s.t - self.end_t:.0f} s")
         if self.active:
             self._watch(s)
             return [self._row()] if self.active else []
@@ -303,7 +377,7 @@ class Rest(Goal):
             self.second = self.hz.jitter > 0 and self.hz.rng.random() >= self.st["cheapest"]
             if not self.last:
                 self.events.append(f"rest due: {self.bank.length:.0f} s, {self.bank.play:.0f} s of play since the last one")
-        self.late = s.t - self.due_t >= (c.limit_late_s if self.last else c.rest_late_s)
+        self.late = self.hurry or s.t - self.due_t >= (c.limit_late_s if self.last else c.rest_late_s)
         self._price(s)
         if not s.seen or s.x is None or s.floor_y is None or not (s.place == "stand" or s.place == "air" and self.late):
             return []
@@ -313,7 +387,8 @@ class Rest(Goal):
         known, i = self._where(s)
         if i is None:
             if known and self.last:
-                self.planned = "the hunt's limit: no place to rest at" if s.place == "stand" else None
+                if s.place == "stand":
+                    self._over_now("no place to rest at")
             elif known and self.late:
                 self._give_up(s, "no way to any place")
             return []
@@ -392,7 +467,8 @@ class Rest(Goal):
 
     def _still(self, s) -> None:
         """The first still look: from here on it counts."""
-        self.state, self.still_t, self.length = "still", s.t, self.hz.between(*self.cfg.limit_still_s) if self.last else self.bank.length
+        self.state, self.still_t = "still", s.t
+        self.length = self._wait(s) if self.reason is not None else self.hz.between(*self.cfg.limit_still_s) if self.last else self.bank.length
         self.hp = self.pots = None
         self.icon_t = s.t
         self.events.append(f"rest: still at {self.title(self.at)}, y {0 if s.y is None else s.y:.0f}, after {s.t - self.way_t:.1f} s (foretold "
@@ -436,7 +512,7 @@ class Rest(Goal):
         self.state = "due"
         if len(self.left) >= self.cfg.rest_places:
             if self.last:
-                self.planned, self.state = "the hunt's limit: no place to rest at was reached", "idle"
+                self._over_now("no place to rest at was reached")
             else:
                 self._give_up(s, f"{len(self.left)} places not reached")
 
@@ -480,9 +556,10 @@ class Rest(Goal):
         self.bank.rested(secs)
         if not self.last:
             self.state = "idle"
-        elif why == "its length":
-            self.planned = f"the hunt's limit: rested {secs:.0f} s"         # (the body stays its own: no key until the game is gone)
+        elif why == "its length":               # (the body stays its own: no key until the game is gone)
+            self._over_now(f"rested {secs:.0f} s", spot=False)
         else:
+            self.end_t = None if self.end_t is None else s.t
             self._another(s)
 
     def _limit(self, s) -> None:
@@ -502,5 +579,6 @@ class Rest(Goal):
         b, r = self.bank, lambda v: None if v is None or abs(v) == INF else round(v, 2)     # noqa: E731
         return {"state": self.state, "have": r(b.have), "need": r(b.need), "length": r(b.length), "share": r(b.share * b.L), "play": r(b.play),
                 "late": self.late, "at": self.title(self.at) if self.active else None, "tries": self.tries,
-                "secs": r(s.t - (self.still_t if self.state == "still" else self.way_t)) if self.active else None, "last": self.last}
+                "secs": r(s.t - (self.still_t if self.state == "still" else self.way_t)) if self.active else None, "last": self.last,
+                **({} if self.reason is None else {"reason": self.reason})}
 
