@@ -4,14 +4,14 @@
 ## Status
 - **Plan:** dashboard - APPROVED 2026-12-16
 - **Home:** `dashboard-build` (`.claude/worktrees/dashboard-build`)
-- **Updated:** 2026-12-28 20:40
-- **Now:** step 12 (no test on the real channel, a refused channel is said, PC View and Control before the bot) waiting to start; step 5's card half DONE and filed. The next manager's first message: the table in "The manager's notes"
+- **Updated:** 2026-12-30 23:45
+- **Now:** step 12 (no test on the real channel, a refused channel is said, PC View and Control before the bot) waiting to start, now on `utility-build`
 - **Running:** nobody
-- **Waiting on the user:** 1. start step 12's executor 2. after it, G12.4: a few minutes on the second PC's sign-in screen 3. the moment of the merge into `movement-build` (steps 5 and 12 together, recommended) 4. a hunt PAUSED, not ended, while the window is not seen (recommended; "Questions for the user", 3) 5. a hung bot: should Exit or a second Stop kill it
+- **Waiting on the user:** 1. start step 12's executor (recommended now, beside PLAN-utility's step 7) 2. after it, G12.4: a few minutes on the second PC's sign-in screen 3. a hung bot: should Exit or a second Stop kill it (recommended: a second Stop)
 - **Blocked by:** nothing; another session's test run can hold the channel and block the dashboard until step 12's part A is in
-- **Needs:** step 12: nothing for A-C; for G12.4 the card and the second PC
-- **Next:** step 7 (the edit mode; Opus, medium; "Session prompts"), then 8, then 9 after PLAN-movement's steps (they replaced PLAN-utility step 3); steps 3, 4 and step 5's local half are not built now
-- **Touches other plans:** steps 5 and 12 are merged into `movement-build` when done (hook lines in `neuro/card/hunt.py`, `live.py`, `neuro/runtime/hunt_utility.py`; new fields in the tick record); a wrong facing found by the overlay is the tracker's and Combat's ("Reported by the user, 2026-12-28, the overlay"): PLAN-movement's branch; live runs publish to the channel unless `--no-dash`
+- **Needs:** step 12: nothing for A-C, but its whole suite not while `switch-build` measures speed or a hunt runs; for G12.4 the card and the second PC
+- **Next:** step 12 merged into `utility-build`; step 7 (the edit mode; Opus, medium; "Session prompts"), then 8, then 9 (no longer blocked: PLAN-movement is DONE; it needs its own plan session); steps 3, 4 and step 5's local half are not built now
+- **Touches other plans:** PLAN-utility step 7 (`switch-build`) edits `tests/test_profile.py`, the dash tests and the command line beside step 12: 12's part A goes to `utility-build` first; live runs publish to the channel unless `--no-dash`
 - **Done:** steps 1, 2, 6a, 6b = the first version, 10, 11 (2026-12-22), 5's card half (2026-12-28) (reports: `docs/plans/dashboard/`)
 <!-- /status -->
 
@@ -26,6 +26,8 @@
 - **The hole holds the game window's last found place** (step 11, 2026-12-22): `source.Window.held` = the last place, `where` = seen now (the looks and the hunt's guard read that one). A lost scene camera is found again by the minimap, only by a sure match. G11.1's 58 frames off (a drag, the quickslot panel's slide) accepted as measured (the user: "accept"; `docs/plans/dashboard/step-11.md`).
 - **Step 5's card half (the user, 2026-12-24: "1. ok 2. yes 3. only floor off 4. now"):** the picture is never held back for its boxes, they trail it a little; one layer more than D5's, the place the bot is heading for; one green Overlay button between Rec stop and Mark opens upwards into the layers' switches, all off at the board's opening (2026-12-25, in place of "only floor off"; the words: "Step 5, the card half"); it starts now, beside the sessions in `movement-build` and `rest-build`. Its base is `movement-build` (all of `utility-build` and the brain that changes floors), not `utility-build`, and it is merged back there by the manager, at a moment the user names.
 - **The throw area is drawn from our feet on the look, for 0.4 s after a throw, in every mode** (the user, 2026-12-28: "it should jump with me dynamically", "shortly when shooting stars, even when not in hunt mode"; `Events.throw_show_s`; `docs/plans/dashboard/step-5-card.md`) - it replaces D5's and the step's "the brain's own box at `x_cast`". The layers sit behind one Overlay button, all off at the board's opening, kept on from hunt to hunt (the user, 2026-12-25).
+- **The window not seen ends no hunt under Control; in the bot's own play it waits up to 15 s, every key up, then the alarm** (the user, 2026-12-29, "accepted"; built in PLAN-utility step 5b, 5e2057e5, in `utility-build`; `docs/plans/utility/step-5b.md` there). It was this plan's question 3.
+- **The base is `utility-build` again** (2026-12-30): PLAN-movement is DONE and `movement-build` is merged into it (pull request 5), with step 5's card half (122a6915). Where a line below or a step says `movement-build`, read `utility-build`.
 - **Each dashboard step starts by merging `utility-build` in** ("The steps"; step 5: `movement-build`, the line above); the brain's decisions stay those of its base, checked by `tools/dash/same_decisions.py` (G1.2's method). **A step that changes the bot's side (step 5, what step 4 adds there) is merged back into `utility-build` when it is done**, by the manager as on 2026-12-19: merged in `dashboard-build`, no decision changed against `utility-build`'s head, the suite, then `utility-build` fast-forwarded (the user, 2026-12-19: "accepted your proposal to merge into utility build"). Steps 2, 3, 6-8 live in `neuro/dash/` and need no merge back in a hurry.
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
@@ -740,7 +742,7 @@ rules out: it is in this step on the user's bug report and needs their OK with t
 **Step 12 - the channel is the bot's alone, and the picture's buttons do not wait for the bot (the user, 2026-12-28; the fix
 session's prompt given on their "ok proceed"; Opus, high; before step 5's live run).** "Reported by the user, 2026-12-28".
 - **A. No test on the real channel:** `test_profile.py`'s `record` start gets a stand-in; a guard in `tests/conftest.py` makes
-  any test that takes a name of `channel.PREFIX` fail with its own name. A commit of its own: it goes to `movement-build` first.
+  any test that takes a name of `channel.PREFIX` fail with its own name. A commit of its own: it goes to `utility-build` first.
 - **B. A refused channel is said:** the bot program started by `neuro play` and refused the channel ends at once, before it
   opens the card or the board, naming the process that holds it; the hole and the log show that, not "is starting".
 - **C. PC View and Control do not wait for the bot:** offered as soon as the card and the board are open, and through the
@@ -949,10 +951,12 @@ rule; its gates."
 
 **Step 12.** "You are the executor of PLAN-dashboard.md step 12. Work in `.claude/worktrees/dashboard-build` (the plan's home).
 Read the status block, 'Decisions in force', 'Reported by the user, 2026-12-28' and step 12 with G12.1-G12.4; not the plan whole.
-First `git fetch` and merge `origin/movement-build` in (over 400 commits; the user's bot runs from there). On 2026-12-28 the
-one conflict was an import line of `neuro/runtime/hunt_utility.py`: keep `drawing_of` and that branch's shorter `tiers` import;
-another conflict in the brain or the simulator: stop and say so. After it, step 5's G5.6 on the new base. Part A first, a commit of its own on top of `origin/movement-build` alone if it
-applies there (branch `dash-test-channel`, pushed), so that branch can take it before the rest. Then B, then C, each test first.
+First `git fetch` and merge `origin/utility-build` in (over 700 commits, this branch's own all among them: no conflict expected; one in
+the brain or the simulator: stop and say so). At the end no decision changed against that base (`tools/dash/same_decisions.py`).
+Part A first, a commit of its own, pushed; say so to the user, so that the manager can take it to `utility-build` before the rest.
+PLAN-utility's step 7 runs beside you in `.claude/worktrees/switch-build` and edits `tests/test_profile.py`, the dash tests and the
+command line: keep your changes there small, touch nothing in its folder, and ask before the whole suite whether it measures speed.
+Then B, then C, each test first.
 Code: `neuro/dash/channel.py` (`owner`, `Taken`, the header's pid), `link.py` (`open_link`), `neuro/card/live.py`
 (`serve_card`'s start, `Panel`), `neuro/dash/app.py` (`face_reason`, `offered`, `POLLED`, `programcare`). For C measure first how
 long each stretch without a poll lasts. The board's keys are handled by one thread today: if C needs a second thread to touch the
@@ -1011,12 +1015,8 @@ on the picture of the replayer without `--card`, nor in local mode.
 ## Questions for the user
 **2. A hung bot (asked 2026-12-24 and 28, not answered; the manager recommends a second press of Stop, so that one press never kills):** with the Abort button gone the board has Stop, Control and Exit, and none of them
 kills a bot that does not answer; in card mode the heartbeat is the reader thread's, so a hung loop still reads "bot ok"
-(step 6b's finding 2). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
-**3. A hunt while the game window is not seen (asked 2026-12-21, not answered):** today the guard ends the hunt after
-0.5-0.75 s without the hotkey bar - a menu, the Cash Shop, a portal's fade - also under Control, where the user's own
-rule is "when toggled off the bot resumes play if it was active" (hunt `151649` was ended so at 135.6 s). The manager
-recommends: every key up and the hunt PAUSED while the window is not seen, going on when it is seen again; never ended
-by it under Control. It is PLAN-card-hunt's guard: on a yes it is a note to that plan's manager.
+(step 6b's finding 2). It has happened: hunt `20261228_235323_card_hunt_3` froze at 1061 s and nothing said so for 55 s and more (an
+alarm for it: "no need", the user, 2026-12-29, PLAN-utility step 5b). Whether Exit, or a second press of Stop, should kill a bot that gives no ack - the user's word.
 
 ## Reported by the user, 2026-12-21 (live, the card hunt's program with the dashboard; "2 bugs that are actually breaking")
 1. **The hole loses the game window.** "Any menu opened in the game (even pressing esc) breaks the scene camera and then
@@ -1089,32 +1089,32 @@ should be independant".
   `F:\dev\maple-corpus\work\side\2026-12-28_facing\`.
 - **In `movement-build`'s own hunts too:** 31 of the 32 stretches, 29 since its new mover (2026-12-25), 22 on 2026-12-27 in 8,653 s. In its
   three longest (5.1, 4.0, 3.0 s) every look with a clear movement went against the believed facing.
-- **Not this plan's:** the tracker and the brain. The fix runs in PLAN-movement's session since 2026-12-28 (branch `facing-fix`).
+- **Not this plan's:** the tracker and the brain. FIXED 2026-12-28 (38943932, `neuro/facing.py`; in `utility-build`): looks moving against
+  the believed facing 199 -> 0 in 63 hunts (PLAN-movement.md, "Decisions in force").
 
-## The manager's notes (2026-12-28, before its session was cleared)
+## The manager's notes (2026-12-28, brought up to date 2026-12-30)
 **The next manager's first message shows this table (the user, 2026-12-28: "show this table in the first message of the next
-manager"), its states brought up to date first (`git fetch`, this plan's step reports, PLAN-movement's status block on
-`movement-build`), then the two open decisions and step 12's start lines.**
+manager"), its states brought up to date first (`git fetch`, this plan's step reports, PLAN-utility's status block on
+`utility-build`), then the open decision and step 12's start lines.**
 
-| Order | Step | What you get | State on 2026-12-28 | Who / what it needs |
+| Order | Step | What you get | State on 2026-12-30 | Who / what it needs |
 |---|---|---|---|---|
 | 1 | 12: channel and buttons | Tests can no longer block the dashboard, a blocked channel says who holds it, PC View and Control work before the bot is ready | Ready to start | Opus, high |
 | 2 | Check of step 12 (G12.4) | Confirms it on the second PC's Windows sign-in screen | After step 12 | The user, a few minutes |
-| 3 | Merge into `movement-build` | The overlay and step 12 where the user runs the new mover | After step 12, at a moment the user picks | The manager; best once the movement session's two agents (MV-4f, the facing fix) are done |
+| 3 | Merge into `utility-build` | Step 12 where the user's bot runs (the overlay is there since 2026-12-28) | Part A as soon as it is committed, the rest after step 12 | The manager, at a moment that suits PLAN-utility's step 7 |
 | 4 | 7: edit mode | Move, resize, hide and add tiles | Ready; best after the merge | Opus, medium; no game |
 | 5 | 8: other screen sizes | Layouts for 2560x1440, 3440x1440, 3840x2160 | Needs step 7 | Opus, medium; no game |
-| 6 | 9: heat map | The map's graph coloured by the brain's scores | Waits for PLAN-movement's steps | Planned then |
+| 6 | 9: heat map | The map's graph coloured by the brain's scores | Free since PLAN-movement closed (2026-12-29); last in the order | A plan session first |
 | - | 3, 4, the rest of 5 | Local mode, the Abort button, boxes over the game on this PC | Parked by the user's decisions | - |
 
-Done: 1, 2, 5 (card mode), 6a, 6b, 10, 11. Open decisions: "Questions for the user" 2 and 3; neither blocks a step.
+Done: 1, 2, 5 (card mode), 6a, 6b, 10, 11. Open decision: "Questions for the user" 2; it blocks no step.
 Step 12's start: an Opus session at high effort in `.claude/worktrees/dashboard-build`, with "You are the executor of
 PLAN-dashboard.md step 12. Read the plan's status block and 'Decisions in force', then follow your prompt: 'Session prompts',
 'Step 12'."
 
-- **The merge (row 3)** is done as on 2026-12-19: `movement-build` into `dashboard-build`, no decision changed against its head
-  (`same_decisions.py`), the suite in parallel parts, then `movement-build` fast-forwarded - only with no uncommitted work of its
-  sessions there. Step 12's part A goes there first, by itself. After it steps 7-9 start from `movement-build`, not from
-  `utility-build` (the manager's reading of the step 5 decision; the user has not been asked).
+- **The merge (row 3)** is done as on 2026-12-19: `utility-build` into `dashboard-build`, no decision changed against its head
+  (`same_decisions.py`), the suite in parallel parts, then `utility-build` fast-forwarded - only with no uncommitted work of its
+  sessions there, and its manager told (`switch-build` takes it in from there).
 - **Not ruled out:** a second test that takes the real channel. The manager's check of the other suspects was cut off at its time
   limit (97 %) before it reported; step 12's guard over the whole suite answers it.
 - D3's Controls, D4, D6's buttons and the mock-up still show Abort: the decision in force ("The Control button takes
