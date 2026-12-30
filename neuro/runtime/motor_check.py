@@ -744,7 +744,7 @@ def _live(rig, rec, t0: float, say) -> str:
     from ..perception.perceiver import Perceiver
     from ..profile import active
     from . import window
-    from .hunt_v2 import speed_line
+    from .pace import speed_line
     from .pace import Pacer, checked_grab
     from .runner import _on_lie, alarm
     cfg, kb, screen, hz = rig.cfg, rig.kb, rig.screen, rig.hz

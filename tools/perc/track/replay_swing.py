@@ -7,7 +7,7 @@ the capture); the plain attack costs no MP and perception reads no pose of ours:
 
 Per hold: the casts, the gaps' p10 / p50 / p90, and two steadier numbers the gate does not use - the mean over the
 whole hold ((last - first) / (n - 1): each MP step's server delay counts only at the two ends) and the least-squares
-slope of step time on cast number. Against the rule (neuro/brain/reach.py stance_ms) per stance of the weapon at
+slope of step time on cast number. Against the rule (neuro/track/reach.py stance_ms) per stance of the weapon at
 the tier now (profile.attack_speed_now: the weapon's attackSpeed + a running Booster's change), FRAME-EXACT and
 ROUNDED UP TO 30 ms. The gate (PLAN-tracker step 6b): each MP skill's median within 17 ms (one frame) of one of the
 two, the same for every skill; the Booster's change = 2 tiers. A buff counts as running from its cast (its MP step
@@ -73,7 +73,7 @@ def fit(value_s, rule: dict) -> tuple:
 
 def tier_of(value_s, frames, rounded) -> tuple:
     """The tier 0..10 whose stance length is nearest the value, and that length (ms)."""
-    from neuro.brain.reach import stance_ms
+    from neuro.track.reach import stance_ms
     best = min(range(11), key=lambda t: abs(1000 * value_s - stance_ms(frames, t, rounded)))
     return best, stance_ms(frames, best, rounded)
 

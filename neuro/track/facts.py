@@ -50,6 +50,7 @@ WALK_PX_S = 1.25        # px/s a point of (Speed + 20): 125 x (Speed + 20) / 100
 CLIMB_PX_S = 1.0        # px/s a point of (Speed + 20): no source has a rule; measured 120.1 / 129.7 px/s
 JUMP_PX_S = 5.485       # px/s of take-off speed a Jump point - MEASURED (the rule: 5.55)
 JUMP_PX_S_RULE = 5.55
+DRAG = 800.0            # px/s^2: a walk's end (Physics.img walkDrag)
 GRAVITY = 1947.0        # px/s^2 - MEASURED (the rule, Physics.img gravityAcc: 2000). The air time and the apex of
                         # 1,624 fitted jumps both agree with 1,947 and 5.485 x Jump
 PART7 = "PLAN-motor part 7 (amend_move_q1.py: 1,624 jumps fitted on five captures)"
@@ -179,7 +180,6 @@ class Facts:
 # ---------------------------------------------------------------------- builders
 def base(cfg: Config | None = None) -> Facts:
     """Ours, the game's and the tracker's measured rules, from config (each with where config got it)."""
-    from ..brain import moves
     cfg = cfg or Config()
     nav, tr = cfg.nav, cfg.track
     f = Facts()
@@ -205,7 +205,7 @@ def base(cfg: Config | None = None) -> Facts:
     f.put("us.takeoff_lag_s", ev.takeoff_lag_s, "s", start)
     f.put("us.cast_lag_s", ev.cast_lag_s, "s", start)
     f.put("game.fall_cap", cfg.body.fall_cap, "px/s", "Physics.img fallSpeed (config.Body)")
-    f.put("game.drag", moves.DRAG, "px/s^2", "Physics.img walkDrag (brain/moves.py)")
+    f.put("game.drag", DRAG, "px/s^2", "Physics.img walkDrag")
     f.put("game.walk_force", cfg.body.walk_force, "px/s^2", "Physics.img walkForce (config.Body): a walk key down pushes "
           "us up to the walk speed")
     f.put("game.walk_start_s", 0.04, "s", "measured: PLAN-damage 5 (a hop's speed at the take-off = the walk force x (the "
@@ -295,24 +295,24 @@ def _attacks(root) -> dict:
 
 def swing_rule(attacks: dict, weapon: str, attack_speed: int) -> float | None:
     """The rule's swing length in s for a weapon type at a tier: the longest plain stance's ms x (10 + attackSpeed) /
-    16 (brain/reach.py swing_s); None for a type attacks.json does not have."""
-    from ..brain.reach import Reach
+    16 (reach.py swing_s); None for a type attacks.json does not have."""
+    from .reach import swing_s
     if weapon not in (attacks.get("weapons") or {}):
         return None
-    return round(Reach(weapon, attacks=attacks, attack_speed=attack_speed).swing_s, 4)
+    return round(swing_s(attacks, weapon, attack_speed), 4)
 
 
 def swing_min_rule(attacks: dict, weapon: str, attack_speed: int) -> float:
     """The rule's SHORTEST swing stance of a weapon type (a polearm's stab: 750 ms x 18 / 16 = 0.844 s)."""
-    from ..brain.reach import plain_stances
+    from .reach import plain_stances
     ms = attacks.get("stance_ms") or {}
     return round(min(ms.get(st, 800) for st in plain_stances(attacks, weapon)) * (10 + attack_speed) / 16 / 1000, 4)
 
 
 def stance_rule(attacks: dict, weapon: str, tier: int) -> dict:
-    """{stance: [ms frame-exact, ms rounded up to 30]} of a weapon type's plain stances at a tier (brain/reach.py
+    """{stance: [ms frame-exact, ms rounded up to 30]} of a weapon type's plain stances at a tier (reach.py
     stance_ms: the rule per frame, docs/game_rules.md F1)."""
-    from ..brain.reach import plain_stances, stance_ms
+    from .reach import plain_stances, stance_ms
     fr = attacks.get("stance_frames") or {}
     return {st: [stance_ms(fr[st], tier), stance_ms(fr[st], tier, rounded=True)]
             for st in plain_stances(attacks, weapon) if st in fr}
@@ -324,7 +324,7 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
     re-read profile, every changed value is a `fact` event. `active`: the buffs running now (their names).
     -> the skills the profile names that the files lack."""
     from ..gamedata import load_skills
-    from ..brain.reach import stance_ms
+    from .reach import stance_ms
     skills = load_skills(root) if skills is None else skills
     attacks = _attacks(root) if attacks is None else attacks
     src = f"profile {prof.path.name if prof.path else prof.name}"

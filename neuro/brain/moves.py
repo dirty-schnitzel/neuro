@@ -10,9 +10,9 @@ A move slower than ~2x its expected time (from the physics) fails ("timeout").
 from dataclasses import dataclass, field
 
 from ..humanize import Humanizer
+from ..track.facts import DRAG
 
 WALK = 125.0
-DRAG = 800.0             # Physics.img walkDrag (px/s^2)
 LAG = 0.1                # s from the picture to the key change (perception ~0.05 + a tick)
 JUMP_TAP = 0.17          # the user's jump tap, median (farming example)
 

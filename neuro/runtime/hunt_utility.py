@@ -91,8 +91,7 @@ from . import exit_game, window
 from .door import SIDE, Door, Expected, Hands  # noqa: F401 (theirs are the names others ask for here)
 from .exp_meter import ExpMeter
 from .hits import HitWatch, PetSlots, buff_cost
-from .hunt_v2 import speed_line
-from .pace import Pacer, checked_grab
+from .pace import Pacer, checked_grab, speed_line
 
 
 PLAY_W = 1366                       # the picture's width, native

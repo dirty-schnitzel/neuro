@@ -27,68 +27,12 @@ Learned: every swing logs (dx, dy) of the mobs in front and whether each reacted
 `learned()` = the hit-rate by distance band. Disagreement with the data is reported (`check()`), not acted on yet.
 """
 import json
-from dataclasses import dataclass
 from pathlib import Path
-from statistics import median
+
+from ..track.reach import Box, body, boxes_vs, plain_stances, stance_ms, weapon_boxes  # noqa: F401 (moved there 2026-12-30)
 
 ROOT = Path(__file__).resolve().parents[2] / "assets" / "mcw"
-FINISHERS = ("F",)                   # stances ending in F (swingPF, stabTF): skill finishers, not a plain swing
 SWING_LAND_S = 0.45                  # press -> the hit lands (the tracker shows it ~0.6 s after the press, farming)
-
-
-@dataclass
-class Box:
-    """Reach against one mob type, in front-positive px: a mob whose feet are at dx (in front > 0), dy (y down,
-    mob feet - our feet) is hit if lo <= dx <= hi and ylo <= dy <= yhi."""
-    lo: float
-    hi: float
-    ylo: float
-    yhi: float
-
-    def has(self, dx: float, dy: float, margin: float = 0.0) -> bool:
-        return self.lo + margin <= dx <= self.hi - margin and self.ylo <= dy <= self.yhi
-
-
-def _stances(boxes: dict) -> list:
-    return [b for st, b in boxes.items() if not st.endswith(FINISHERS) and not st.startswith("prone")]
-
-
-def body(mob: dict) -> tuple:
-    """A mob's body box (lt x, lt y, rb x, rb y), facing left, median over its stand / move frames."""
-    fr = [f for a in ("stand", "move") for f in (mob.get("frames") or {}).get(a, []) if f.get("lt") and f.get("rb")]
-    if not fr:
-        return (-25, -40, 25, 0)
-    return tuple(median(f[k][i] for f in fr) for k, i in (("lt", 0), ("lt", 1), ("rb", 0), ("rb", 1)))
-
-
-def boxes_vs(stances: list, mob_box: tuple) -> tuple:
-    """(sure, maybe) Box of these stance boxes against a mob body. The attack box (facing left) [ltx, rbx] becomes
-    [-rbx, -ltx] in front; the mob's body (symmetric enough: we use its half-widths) widens it on both sides."""
-    hw_l, hw_r = -mob_box[0], mob_box[2]               # the mob's half-widths (facing left); either side may face us
-    hw = (hw_l + hw_r) / 2
-    h = -mob_box[1]                                     # body height above its feet
-    los, his, ylos, yhis = [], [], [], []
-    for ltx, lty, rbx, rby in stances:
-        los.append(-rbx - hw)
-        his.append(-ltx + hw)
-        ylos.append(lty)                                # mob feet above the box top: its body hangs into the box
-        yhis.append(rby + h)                            # mob feet below: its top must still reach the box bottom
-    sure = Box(max(los), min(his), max(ylos), min(yhis))
-    maybe = Box(min(los), max(his), min(ylos), max(yhis))
-    return sure, maybe
-
-
-def stance_ms(delays, tier: int, rounded: bool = False) -> int:
-    """THE RULE: a stance's length in ms at an attack speed tier - each frame trunc(delay x (10 + tier) / 16), the
-    tier held to 0..10, summed; `rounded`: up to a multiple of 30 ms (the time MW shows players, "a model")."""
-    tier = min(10, max(0, int(tier)))
-    ms = sum(int(d) * (10 + tier) // 16 for d in delays)
-    return -(-ms // 30) * 30 if rounded else ms
-
-
-def plain_stances(attacks: dict, weapon: str) -> list:
-    """The stance names of a weapon type's plain attack (attacks.json: no finisher, not lying down)."""
-    return [st for st in attacks["weapons"][weapon] if not st.endswith(FINISHERS) and not st.startswith("prone")]
 
 
 THROWN = "claw"                      # the one ranged class brain v2 plays (its throw's box: config Combat.throw_px)
@@ -142,7 +86,7 @@ class Reach:
             from ..config import Combat
             self.stances = [(-Combat().throw_px, THROW_Y[0], 0, THROW_Y[1])]     # facing left, like a swing's box
         else:
-            self.stances = _stances(weapons[weapon])
+            self.stances = weapon_boxes(att, weapon)
         names = plain_stances(att, timing)
         self.attack_speed = attack_speed
         stance_ms = att.get("stance_ms") or {}

@@ -128,7 +128,7 @@ def skill_rules(profile, skills: dict, stance_ms: dict | None, cfg: EventsCfg, a
     (the swing rule paces it too: v83 HeavenClient's Char::attack(action)). A THROW = an attack skill with no box of
     its own cast with a weapon that throws or shoots (gamedata.RANGED): its box is `throw_box` (the registry's
     `us.throw_box`: PLAN-motor E7), its flight config's for the weapon's class."""
-    from ..brain.reach import stance_ms as rule_ms
+    from .reach import stance_ms as rule_ms
     from ..gamedata import RANGED
     lo_hi = None
     if stance_ms:
@@ -637,11 +637,11 @@ class Events:
 
     # ------------------------------------------------------------------ judging
     def reach_box(self, key, kind):
-        """The skill's reach against a mob kind (brain/reach.py's boxes: the weapon's stances, a skill's `range`
+        """The skill's reach against a mob kind (reach.py's boxes: the weapon's stances, a skill's `range`
         stretching the far edge, a skill's own box replacing them) -> Box (lo, hi in front, ylo, yhi), or None (a throw
         with no box: config ranged_reach)."""
         if (key, kind) not in self._box:
-            from ..brain.reach import Box, Reach, body, boxes_vs
+            from .reach import Box, body, boxes_vs, weapon_boxes
             s = self.rules[key]
             if s.reach is not None:                     # a throw: the mob's BODY inside lo..hi in front (its wider
                 lt, rb = self._body(kind)               # side: its facing at the cast is not kept), its feet dy
@@ -650,8 +650,7 @@ class Events:
             elif s.box is None and self.ranged:
                 self._box[(key, kind)] = None
             else:
-                st = [s.box] if s.box else Reach(self.weapon_type, attacks=self._attacks,
-                                                 attack_speed=self.attack_speed).stances
+                st = [s.box] if s.box else weapon_boxes(self._attacks, self.weapon_type)
                 st = [(ltx * s.range_pct / 100, lty, rbx, rby) for ltx, lty, rbx, rby in st]
                 self._box[(key, kind)] = boxes_vs(st, body(self.mobs_info.get(kind) or {}))[1]
         return self._box[(key, kind)]

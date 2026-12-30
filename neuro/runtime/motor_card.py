@@ -267,7 +267,7 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
     from ..motor.library import Library
     from ..motor.motor import Motor
     from ..profile import active
-    from .hunt_v2 import speed_line
+    from .pace import speed_line
     from .pace import Pacer
     from .runner import alarm
     c = cfg.check

@@ -20,7 +20,7 @@ import traceback
 from ..brain.brain_v2 import BrainV2
 from ..keyboard import FocusLost, foreground_title, sender_mark, sender_stats
 from . import window
-from .pace import Pacer, checked_grab
+from .pace import Pacer, checked_grab, speed_line
 from ..nav.selfstate import SelfTracker
 from ..perception.perceiver import Perceiver
 from .exp_meter import ExpMeter
@@ -156,17 +156,3 @@ def describe_platform(nav, pid) -> str:
     """'273 (y 198, x -305..3185)' - how logs name a platform for the user."""
     p = nav.platforms[pid]
     return f"{pid} (y {p.segs[0].y1:.0f}, x {p.left:.0f}..{p.right:.0f})"
-
-
-def speed_line(speed) -> str:
-    """'speed: tick p50 / p90 ms, parts p50' over the hunt's ticks - a tick's WORK (perceive + brain), without the
-    wait for its frame (the rate: Pacer.line); compare with tools/perf/bench.py (the replay regression test's
-    numbers; live adds the game's own GPU load)."""
-    if not speed:
-        return "speed: no ticks"
-    ticks = sorted(t for t, _ in speed)
-    names = {k for _, p in speed for k in p}
-    med = {k: sorted(p.get(k, 0.0) for _, p in speed)[len(speed) // 2] for k in names}
-    parts = ", ".join(f"{k} {v:.1f}" for k, v in sorted(med.items(), key=lambda kv: -kv[1]) if v >= 0.05)
-    p50, p90 = ticks[len(ticks) // 2], ticks[int(0.9 * (len(ticks) - 1))]
-    return f"speed: tick work p50 {p50:.1f} ms, p90 {p90:.1f} ms; perceive parts p50 [{parts}]"

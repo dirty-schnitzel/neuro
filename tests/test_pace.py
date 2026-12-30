@@ -129,3 +129,10 @@ def test_the_captures_counter_beginning_again_starts_afresh():
     a = p.next()[0]
     scr.t += 0.018
     assert p.next()[0] == a + 2 and p.late == 0
+
+
+def test_the_speed_line_is_the_ticks_work_and_its_parts():
+    from neuro.runtime.pace import speed_line
+    assert speed_line([]) == "speed: no ticks"
+    line = speed_line([(10.0, {"fit": 5.0, "hud": 0.01}), (20.0, {"fit": 7.0}), (30.0, {"fit": 9.0, "hud": 0.02})])
+    assert line == "speed: tick work p50 20.0 ms, p90 20.0 ms; perceive parts p50 [fit 7.0]"

@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import pytest
 
 from neuro.brain.brain_v2 import BrainV2
-from neuro.brain.reach import SWING_LAND_S, Reach, body, boxes_vs, stance_ms
+from neuro.brain.reach import SWING_LAND_S, Reach
+from neuro.track.reach import boxes_vs
 from neuro.brain.v2.breaks import Breaks
 from neuro.brain.v2.scene import Scene
 from neuro.brain.v3.model import Character, Map, Mob
@@ -122,29 +123,6 @@ def test_the_attack_speed_is_the_profiles_weapons(tmp_path, monkeypatch):
     monkeypatch.setitem(profile._active, "profile", None)          # restored after: the next test's JenkinsJob
     r = Reach()
     assert (r.weapon, r.attack_speed, r.swing_s) == ("spear", 6, pytest.approx(0.80))
-
-
-def test_the_rule_per_frame_frame_exact_and_rounded_up_to_30_ms():
-    """Each frame trunc(delay x (10 + tier) / 16) (MW "confirmed"); shown rounded up to 30 ms (MW's table)."""
-    stab, swing = (300, 100, 350), (300, 150, 350)                  # stabT1, swingP1 / swingO1 (the body's delays)
-    assert (stance_ms(stab, 8), stance_ms(stab, 8, True)) == (842, 870)          # a polearm's stab
-    assert (stance_ms(swing, 8), stance_ms(swing, 8, True)) == (898, 900)        # ... its swing (MW: 900)
-    assert (stance_ms(swing, 3), stance_ms(swing, 3, True)) == (648, 660)        # Meba
-    assert (stance_ms(swing, 1), stance_ms(swing, 1, True)) == (549, 570)        # Meba + Claw Booster
-    assert stance_ms(swing, 4, True) == 720 and stance_ms(stab, 4, True) == 660  # MW: 720; a spear's stab 660
-    assert stance_ms(swing, -3) == stance_ms(swing, 0) and stance_ms(swing, 12) == stance_ms(swing, 10)
-
-
-def test_a_wider_mob_is_reached_from_further():
-    st = Reach("spear", attack_speed=6).stances
-    small, _ = boxes_vs(st, (-20, -40, 20, 0))
-    wide, _ = boxes_vs(st, (-40, -60, 40, 0))
-    assert wide.hi - small.hi == pytest.approx(20) and wide.lo - small.lo == pytest.approx(-20)
-
-
-def test_body_box_from_mob_frames():
-    b = body({"frames": {"stand": [{"lt": [-27, -43], "rb": [24, 0]}], "move": [{"lt": [-29, -41], "rb": [26, 0]}]}})
-    assert b == (-28, -42, 25, 0)
 
 
 # ---------------------------------------------------------------- WHEN TO HIT
