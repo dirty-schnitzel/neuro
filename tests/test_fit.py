@@ -110,6 +110,19 @@ def test_frozen_mob_found_with_its_tint(setup):
     assert n >= 8
 
 
+def test_the_box_of_a_mob_the_fit_found_is_its_pictures_on_the_screen(setup):
+    """What the drops leave out (Perceiver._fetch_drops): the pose's picture at the feet."""
+    meta, s, ui_t, fitter = setup
+    f = next(fr for fr in meta["frames"].values() if fr["case"] == "clear" and any(t["opacity"] >= 1 for t in fr["mobs"]))
+    mobs = fit(s, ui_t, fitter, full_frame(s, f), f["C"])
+    assert mobs
+    for m in mobs:
+        x, y, w, h = fitter.box(m)
+        p = next(q for q in fitter.poses if (q.type, q.pose, q.facing) == (m.type, m.pose, m.facing))
+        assert (w, h) == p.pic.shape[1::-1] and (x + p.ox, y + p.oy) == tuple(m.feet)
+        assert (x, y, w, h) == fitter.hit(m.type, m.pose, m.facing, m.feet).box
+
+
 def test_hints_look_once_at_tracks_the_fit_did_not_find(setup):
     """Fitter.hints (3.3): a track the fit found gets no look; one at a mob-free foothold spot reads ABSENT (the scene
     shows where its sprite would be); one at a real mob reads SEEN when nothing else explained those pixels, and

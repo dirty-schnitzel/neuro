@@ -494,6 +494,12 @@ class Fitter:
         h, w = p.pic.shape[:2]
         return Hit(mob_type, (fx - p.ox, fy - p.oy, w, h), (fx, fy), Pose(anim, int(n), facing, p.ox, p.oy), 1.0)
 
+    def box(self, m) -> tuple:
+        """A fit mob's picture on the screen: (x, y, w, h)."""
+        p = self.poses[self.pose_ix[(m.type, m.pose, m.facing)]]
+        h, w = p.pic.shape[:2]
+        return int(m.feet[0]) - p.ox, int(m.feet[1]) - p.oy, w, h
+
     def fit(self, frame, C, exp, known, ui=None, me=None, keep_cands: bool = False, cloud=None):
         """`frame`: uint8 BGR (GPU tensor or array, >= PLAY_H rows); `C`: the scene camera; `exp`, `known`:
         Scene.expected(C) (D's - one per tick); `ui`: optional bool (PLAY_H, SW) tensor, True = may show a mob (the

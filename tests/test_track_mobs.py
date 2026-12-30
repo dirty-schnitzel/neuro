@@ -2,6 +2,8 @@
 frames - memory by evidence (kept while something is drawn over it, gone at once when its places show the scene, the
 4 s limits), the tentative stage, look-alike feet, deaths, blind frames - and the GPU evidence against the bitmaps.
 Its numbers on recorded footage: tools/perc/track/replay_mobs.py (PLAN-tracker step 3's gate)."""
+import dataclasses
+import json
 from types import SimpleNamespace
 
 import numpy as np
@@ -91,6 +93,22 @@ def test_drawn_over_kept_4_s_since_last_seen():
     assert evs == []
     evs, _ = run_unseen(trk, t, 0.2, shows=False, world=True)
     assert [x["ev"] for x in evs] == ["mob_gone"] and evs[0]["how"].startswith("gone: drawn over")
+
+
+def test_the_row_of_a_hunts_record_keeps_its_layout():
+    """`obs.mobs` in ticks.jsonl (Mob.row): the keys every stored hunt has, whoever filled them - dozens of tools and the simulator's exam read it."""
+    trk = a_tracker()
+    trk.update(facts(0.0, [mob(600.0)]), ev(False, True))
+    (m,) = [m for m in trk.records if m.confirmed]
+    row = m.row()
+    assert list(row) == ["id", "mob", "kind", "state", "x", "y", "sx", "sy", "vx", "facing", "anim", "score", "platform", "air", "unseen", "src", "vis"]
+    assert (row["id"], row["mob"], row["kind"], row["state"], row["anim"], row["score"], row["src"]) == (m.id, 1, "mob", "live", "move", 1.0, "acq")
+    assert (row["x"], row["y"], row["sx"], row["sy"]) == (600.0, 500.0, 600, 500) and row["unseen"] == 0 and row["facing"] in ("left", "right")
+    assert row["platform"] == m.from_node and row["air"] is False and json.loads(json.dumps(row)) == row
+    gone = dataclasses.replace(m, seen=False, state="hidden", unseen_s=1.234, facing=1, place="air", x=601.26, vis=0.5)
+    row = gone.row()
+    assert (row["state"], row["unseen"], row["src"], row["facing"], row["air"], row["x"], row["vis"]) == ("hidden", 1.23, "none", "right", True, 601.3, 0.5)
+    assert dataclasses.replace(m, from_node=0).row()["platform"] is None
 
 
 def test_a_faint_sighting_is_tentative_and_dropped_without_a_trace():

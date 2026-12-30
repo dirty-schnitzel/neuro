@@ -34,7 +34,7 @@ LINE_T = re.compile(r"\s*(\d+\.\d+s)\s(.*)", re.S)
 # the Tick widget's groups of `parts` (the mock-up's): label, part names (None = every other one), colour
 GROUPS = (("fit", ("fit",), "blue"), ("clouds", ("clouds",), "cyan"),
           ("scene, movers", ("scene", "scenecam", "movers"), "green"),
-          ("tracker", ("world", "track", "us_players", "ours", "spawns", "hints"), "yellow"),
+          ("tracker", ("tags", "world", "track", "us_players", "ours", "spawns", "hints"), "yellow"),
           ("other", None, "grey"), ("brain", "brain", "accent"))
 
 

@@ -19,7 +19,7 @@ by the working tree's tools/perf/bench.py: a REF whose Rig / _load_map differ to
 out in a worktree and run its own copy) - every ref before the old perception's deletion (58d266e and older) is
 such a ref: its replays are the gate's cache (RUN/replay/fp_*), or a worktree of it.
 
-One line per saved frame: {"n", "frame", "t", "cam", "cam_src", "me", "me_map", "map_pos", "mobs": [Track.as_dict],
+One line per saved frame: {"n", "frame", "t", "cam", "cam_src", "me", "me_map", "map_pos", "mobs": [track/state.Mob.row],
 "scene_cam", "patches", "fit", "fit_ms", "fit_hints" (FrameFacts v3), "drops", "drops_ms" (v5), "ms"}.
 Frames are saved every 3rd tick, so the replay runs at ~1/3 of the live rate: its tracks are close to the live
 run's (compare.py --live), not equal; two replays of the same code are equal row by row.
@@ -110,8 +110,7 @@ def replay(run: Path, map_id: int, frames: list, out: Path) -> dict:
                                 **{k: getattr(getattr(per, "facts", None), k, None)
                                    for k in ("fit", "fit_ms", "fit_hints", "drops", "drops_ms")},
                                 "ms": dict(getattr(per, "parts", None) or {})}) + "\n")
-    return {"frames": len(frames), "seconds": round(time.perf_counter() - t_start, 1),
-            "stats": dict(getattr(per.world, "stats", {}) or {})}
+    return {"frames": len(frames), "seconds": round(time.perf_counter() - t_start, 1)}
 
 
 def main():
@@ -146,7 +145,6 @@ def main():
     code = f"{a.old} ({len(src.served)} modules{' only: ' + a.only if a.only else ''})" if src else "working tree"
     print(f"replay {a.run}: map {map_id}, code {code}; {r['frames']} frames in {r['seconds']} s "
           f"-> {out}")
-    print("tracker stats:", r["stats"])
 
 
 if __name__ == "__main__":

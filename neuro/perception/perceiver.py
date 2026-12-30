@@ -3,26 +3,25 @@ keys and never decides anything.
 
 The mob path (PLAN-perception.md; the old detectors deleted 2026-11-17): the frame goes to the GPU once; the scene
 camera registers it on the map's scene model (scene.SceneCamera, clean maps only) -> the camera, exact; the fit
-(perception/fit.py) explains the frame's mobs -> the tracker's sightings; the fit's look at every track it did not
-find is the tracker's search around tracks (world.py). No scene camera on a tick (not found / no clean scene): no
-camera, no mobs that tick (obs.scene_cam None) - the hunt pauses on it (runtime/hunt_v2.py).
+(perception/fit.py) explains the frame's mobs -> the tracker's sightings. No scene camera on a tick (not found / no
+clean scene): no camera, no mobs that tick (obs.scene_cam None) - the hunt pauses on it (runtime/hunt_utility.py).
 Drops (PLAN-loot.md, in shadow - nothing reads them): with the camera found, the drop pass (perception/drops.py, ONE
 DropFinder per process, MapKit.drops) is launched on its own CUDA stream right after the expected scene and read after
-the fit and the tracker (it needs the fit's explained pixels and the characters' tags) -> FrameFacts.drops.
+the fit (it needs the fit's explained pixels and the characters' tags) -> FrameFacts.drops.
 Moving scenery (PLAN-moving-scenery.md): the moving backgrounds followed (scene.MoverFollow) and drawn into the expected
 scene; on a weather-cloud map the clouds followed (perception/clouds.py) and taken out of the frame before D, the fit
 and the drops (a cloud too thick to undo: those pixels not valid) -> FrameFacts.movers / clouds, the fit's cloud
-numbers per sighting and look.
+numbers per sighting.
 Our pet (PLAN-utility step 5c, perception/pet.py): while it is wanted (`pet_from`), one fit every 2 s has it among its types ->
 FrameFacts.pet; never among the mobs.
 The HP meters (PLAN-tracker step 5a, perception/meters.py): right after the fit, in a band around each fit mob's
 expected meter -> FrameFacts.meters (box, green share, the mobs it may belong to), part `meters`; the mob tracker ties
 them to its tracks (the record's `hp`).
-The mob tracker (PLAN-tracker step 3, track/mobs.py) runs in shadow after the drops and D's patches, after us and the
+The mob tracker (PLAN-tracker step 3, track/mobs.py) runs after the drops and D's patches, after us and the
 other players (step 4b, track/us.py, players.py: the tag list sorted, part `us_players`): the fit's mobs + the GPU
 evidence (track/evidence.Gpu on the fit's own tensors) -> `mob_tracker.records`, `players.records`, `us`,
-`mob_events`, part `track`; then the spawn points (step 3b, track/spawns.py: `spawns.points`, part `spawns`);
-world.py stays the brain's tracker until step 9 (config Track.shadow off: not run).
+`mob_events`, part `track`; then the spawn points (step 3b, track/spawns.py: `spawns.points`, part `spawns`).
+The utility brain reads these; `Observation.mobs`, for a hunt's record, is the confirmed mob records' rows (track/state.Mob.row).
 """
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -61,7 +60,7 @@ class Observation:
     map_pos: tuple | None = None            # our feet in map coordinates (nav.localize; needs the map)
     platform: int | None = None             # the platform we stand on (nav.navmap id); None: air / rope / unknown
     rope: float | None = None               # x of the rope we're on
-    mobs: list = field(default_factory=list)          # the tracker's tracks (world.Track.as_dict)
+    mobs: list = field(default_factory=list)          # the tracker's confirmed mobs, for the record (track/state.Mob.row)
     cam: tuple | None = None                # the camera: map = screen + cam (the scene camera's; None: not found)
     cam_src: str | None = None              # "exact" when the scene camera was found this tick, else None
     me_map: tuple | None = None             # our feet on the map from our tag + cam: exact px (minimap: 16 px steps)
@@ -77,7 +76,7 @@ class MapKit:
     dev: object = None                      # the torch device (the frame's one upload, the GPU looks)
     scene: object = None                    # scene.Scene (clean maps only; None: see `why`)
     fitter: object = None                   # fit.Fitter on that scene
-    cover: object = None                    # cover.Cover (world.py's `hidden` state; until step 4)
+    cover: object = None                    # cover.Cover (nothing reads it since 2026-12-30)
     drops: object = None                    # drops.DropFinder: ONE per process, shared by every map's kit (None: off)
     graph: object = None                    # track.graph.Graph (nodes and placement, no edges): the mob tracker's
     pet: object = None                      # pet.PetLook: the look for our pet (pet.give); None: none is looked for
@@ -142,11 +141,9 @@ class Perceiver:
             self.tag_gpu = GpuTagLook(self_template, self.dev)
             if lie_detector is not None and cfg.perception.lie_gpu:     # its look on the uploaded frame (step 2.8)
                 lie_detector.use_gpu(self.dev)
-        self.world = self.scene_cam = self.fitter = self.drops = self.movers = self.clouds = None
+        self.scene_cam = self.fitter = self.drops = self.movers = self.clouds = None
         self.ourselves = None                           # our place while the tag is not read whole (ourselves.py)
         if kit is not None and kit.perceive and self.dev is not None:
-            from .world import World
-            self.world = World(kit.nav, kit.mobs, cover=kit.cover)
             self.scene_cam = self._new_camera(kit)
             # the moving backgrounds' places (PLAN-moving-scenery.md step 3): None on a map without one
             if any(b.get("mover") is not None for b, _ in kit.scene.backs):
@@ -166,17 +163,16 @@ class Perceiver:
         self.meters = None                              # the HP meters over the mobs we hit (PLAN-tracker step 5a)
         if self.fitter is not None and cfg.perception.meters:
             self.meters = self._new_meters(kit)
-        # the mob tracker in shadow (PLAN-tracker step 3; track/mobs.py): beside world.py, nothing reads it yet
-        # + us and the other players (step 4b; track/us.py, players.py): the tag list sorted, so the mob tracker's
-        # covers name us / players by it
+        # the mob tracker (PLAN-tracker step 3; track/mobs.py) + us and the other players (step 4b; track/us.py,
+        # players.py): the tag list sorted, so the mob tracker's covers name us / players by it
         self.mob_tracker = self.evidence = self.us = self.players = self.spawns = self.registry = None
         self.profile_watch = None
-        self.shadow_error = None                        # the error that switched the shadow off (`_shadow`)
+        self.shadow_error = None                        # the error that stopped the trackers (`_shadow`)
         self.mob_events = []                           # its events of this frame (+ us and the players')
         self.ours = None                                # (track/measure.SelfMeasure, track/events.Events): `_ours`
         self.buffs = None                               # track/facts.Buffs: the buffs running (with `ours`)
         self.our_events = []                            # events.py's events of this frame (with our keys only)
-        if self.world is not None and cfg.track.shadow and kit.graph is not None:
+        if self.scene_cam is not None and cfg.track.shadow and kit.graph is not None:
             from ..track.evidence import Gpu
             from ..track.kinds import kinds
             from ..track.mobs import MobTracker
@@ -200,7 +196,6 @@ class Perceiver:
             from ..track.spawns import Spawns           # spawn points as tracked things (step 3b): after the mobs
             self.spawns = Spawns(kit.graph, self.mob_tracker.kinds, t)
         self._fit_ui = (None, None)                     # (hud.ui_mask array, the fit's GPU mask of it)
-        self._look_ms = 0.0                             # this tick's looks (the search around tracks)
         self.minimap_t = -1e9                           # last minimap read (only ~1 / s while the scene camera holds)
 
     # ---- what depends on the picture the frames are: here the host's BGR; the capture card's: neuro/card/perceiver.py
@@ -348,7 +343,7 @@ class Perceiver:
         mm = self.minimap
         rd_self = self.readers.submit(self._read_self, frame, self.me_near, mm, near_r)
         rd_hud = self.readers.submit(self._read_hud, frame, cursor)
-        tags = self.readers.submit(self._find_tags, frame, mm) if self.world is not None else None
+        tags = self.readers.submit(self._find_tags, frame, mm) if self.scene_cam is not None else None
         self._pending = [x for x in (rd_self, rd_hud, tags) if x is not None]
         self._mark("upload")
         if self.lie_detector is not None:
@@ -392,7 +387,7 @@ class Perceiver:
             self._locate(frame, obs, fresh=t - self.minimap_t > 0.5)   # the minimap: the camera's seed, and our map
             self.minimap_t = t                                         # position without a tag (SelfTracker)
         self._mark("locate")
-        if self.world is not None:
+        if self.scene_cam is not None:
             self._track(frame, obs, me, tags)
         self._pending = []
         if me is not None or f.tag_part is not None:
@@ -464,13 +459,13 @@ class Perceiver:
             self._mark("clouds")
         drops = self.drops is not None and self.cfg.perception.drops
         if drops:                                       # the drop pass starts on its own CUDA stream; read after the
-            t = time.perf_counter()                     # fit and the tracker (part `drops` = its main-thread ms)
+            t = time.perf_counter()                     # fit (part `drops` = its main-thread ms)
             self.drops.launch(fu, exact, ek[0], ek[1], self._world_ui(frame.shape))
             self._aside("drops", t)
         d_list = None
         if self.cfg.perception.scene_diff:
             # D (step 3.1): the unexplained pixels' blobs on the GPU, their list from a reader thread while the
-            # tracker runs -> FrameFacts.patches
+            # fit runs -> FrameFacts.patches
             blob = sc.scene.diff(fu, exact, tol=sc.tol, mask=sc._mask_t(ui), ek=ek)
             d_list = self.readers.submit(_patches, blob)
             self._mark("diff")
@@ -482,22 +477,15 @@ class Perceiver:
             if f.tag_part is not None:
                 me_s = (f.tag_part[0] + f.tag_part[2] / 2, f.tag_part[1])
             self._mark("self_part")
-        # step 3.4: the fit's mobs are the sightings; its look at each unseen track's predicted feet is the search
-        # around tracks
         mobs = self._fit_mobs(fu, exact, ek, me_s, frame.shape, cloud)
         if self.meters is not None:                     # the HP meters around the fit's mobs (step 5a) on the CPU frame
             f.meters = self.meters.read(frame, f.fit)   # as captured (a weather cloud over a meter is not undone for
             f.meters_ms = round(self.meters.ms, 3)      # it: not measured) -> the mob tracker
             self._mark("meters")
-        hits, f.fit_hints = [self.fitter.hit(m.type, m.pose, m.facing, m.feet) for m in mobs], []
-        self._look_ms = 0.0
         f.tags = tags.result()
-        trs = self.world.update(obs.t, hits, exact, me_s, tags=f.tags, look=self._look)
-        self._mark("world")
-        self.parts["world"] = round(self.parts["world"] - self._look_ms, 1)     # the looks: their own part
-        self.parts["hints"] = round(self._look_ms, 1)
+        self._mark("tags")
         if drops:
-            f.drops = self._fetch_drops(me_s, f.tags, [h.box for h in hits])
+            f.drops = self._fetch_drops(me_s, f.tags, [self.fitter.box(m) for m in mobs])
             f.drops_ms = self.drops.ms
             self._mark("drops")
         if d_list is not None:                         # before the shadow trackers: what stands on a name tag
@@ -506,8 +494,9 @@ class Perceiver:
         if own is not None and me is not None and own.due(obs.t, me):      # what we look like, learned on a reader's thread
             self._own(own.learn, self._view(fu, ek, exact, frame.shape), obs.t, me, exact, run=self.readers.submit)
             self._mark("self_learn")
-        obs.mobs = [tr.as_dict(obs.t) for tr in trs]
-        obs.cam = tuple(round(v, 1) for v in self.world.cam.C)
+        if self.mob_tracker is not None:
+            obs.mobs = [m.row() for m in self.mob_tracker.records if m.confirmed]
+        obs.cam = tuple(round(float(v), 1) for v in exact)
         if me_s is not None:                           # our feet on the map, exact px (the tag's screen x + camera)
             obs.me_map = (round(me_s[0] + obs.cam[0], 1), round(me_s[1] + obs.cam[1], 1))
 
@@ -539,17 +528,17 @@ class Perceiver:
         spawn points (track/spawns.py, step 3b: `spawns.points`, its `spawn_seen` events). Parts `us_players`, `track`
         and `spawns`. Our keys are known only with the Motor (`observe`'s `keys`, PLAN-motor M1): Us with them
         (facing, the rope rule, the walk-stuck rule) and `_ours` (part `ours`); without them as before.
-        Nothing reads any of it before PLAN-utility's switch: so an error in it never ends a hunt - it is printed
-        once, kept in `shadow_error`, and the shadow is off for the rest of the run."""
+        An error in it is printed once and kept in `shadow_error`; the trackers are off for the rest of the run, and the
+        hunt ends on it (runtime/hunt_utility.py: the brain has nothing else to act on)."""
         if self.mob_tracker is None:
             return
         try:
             self._shadow_frame(f)
-        except Exception as e:                          # noqa: BLE001 - shadow code must not stop the live hunt
+        except Exception as e:                          # noqa: BLE001 - told, the hunt's loop has the rest
             import sys
             import traceback
             self.shadow_error = f"t {f.t:.2f}: {type(e).__name__}: {e}"
-            print(f"the tracker's shadow stopped ({self.shadow_error}); the hunt goes on without it", file=sys.stderr)
+            print(f"the tracker stopped ({self.shadow_error})", file=sys.stderr)
             traceback.print_exc(file=sys.stderr)
             self.mob_tracker = None
             self.mob_events = []
@@ -596,8 +585,8 @@ class Perceiver:
         """What the tracker needs our keys for (PLAN-motor M1; PLAN-tracker step 9's duty): our walk, climb, jump
         and potions measured (track/measure.SelfMeasure -> the registry) and the events (track/events.Events: casts,
         our hits, a death's credit, the HUD's steps and their causes) on this frame's records and events -> its
-        events of this frame (`our_events`: the tracker's own passed through, a death judged). In the shadow like
-        the rest: nothing reads it yet. Built on the first frame that has keys, from the profile as it is then."""
+        events of this frame (`our_events`: the tracker's own passed through, a death judged). Built on the first
+        frame that has keys, from the profile as it is then."""
         if self.ours is None:
             from ..gamedata import load_skills
             from ..track.events import Events
@@ -627,18 +616,6 @@ class Perceiver:
     def _fact_line(self, line: str) -> None:
         """A calculated fact the run does not show (track/measure.py's 3 % check): one line in the run's log."""
         print(line, flush=True)
-
-    def _look(self, trs) -> list:
-        """The search around tracks (step 3.4; world.update's `look`): the fit's look at each track's predicted
-        feet; SEEN by the fit's own rule -> a Hit there (score 1.0), ABSENT / COVERED -> None (the tracker's
-        timeouts stay until step 4). The rows -> facts.fit_hints."""
-        t0, fz = time.perf_counter(), self.fitter
-        rows = fz.look(trs)
-        self.facts.fit_hints += [r for r in rows if r is not None]
-        out = [fz.hit(r["mob"], r["pose"], r["facing"], (r["sx"], r["sy"])) if r is not None and fz.seen(r) else None
-               for r in rows]
-        self._look_ms += 1000 * (time.perf_counter() - t0)
-        return out
 
     def _aside(self, name, t):
         """The time since `t` -> part `name`, left out of the next `_mark`'s part."""

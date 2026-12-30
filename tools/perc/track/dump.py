@@ -218,8 +218,7 @@ def dump(cap, t0: float, t1: float, force: bool) -> None:
          "t": [fr[0][2], fr[-1][2]] if fr else None, "observe_s": round(gpu_s, 1), "decode_s": round(dec_s, 1),
          "wall_s": round(time.perf_counter() - t_start, 1), "bytes": nbytes, "code": commit,
          "neuro_dirty": bool(dirty), "made": time.strftime("%Y-%m-%dT%H:%M:%S"), "kept": KEPT,
-         "self_tag": SELF_TAG,
-         "tracker_stats": dict(getattr(per.world, "stats", {}) or {})}
+         "self_tag": SELF_TAG}
     (out / "meta.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
     print(f"{cap}: map {c.map_id}, {n_done} frames ({no_cam} without a camera); observe {gpu_s:.0f} s, decode "
           f"{dec_s:.0f} s, {nbytes / 1e9:.2f} GB -> {out}", flush=True)

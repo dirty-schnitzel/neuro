@@ -35,10 +35,6 @@ def build(s, map_id, x0):
     per._fit_mobs = lambda *a, **k: []
     per._find_tags = lambda frame, minimap: []
 
-    def world(t, hits, C, *a, **k):
-        per.world.cam.C = C
-        return []
-    per.world.update = world
     sc = per.scene_cam
 
     def update(frame, seed=None, mask=None, dot=None):              # the kept replay's camera

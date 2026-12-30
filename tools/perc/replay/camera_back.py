@@ -94,7 +94,7 @@ def run_cap(cap, n, far, seed):
     for k, (a, b) in enumerate(splices(rows, n, far, rng)):
         kind = ("hole", "black", "menu")[k % 3]
         per.scene_cam.C, per.scene_cam.misses, per.scene_cam.step = true(rows[a]), 0, (0, 0)      # (each case begins on it)
-        per.scene_cam.share, per.world.cam.C = 0.9, tuple(map(float, true(rows[a])))
+        per.scene_cam.share = 0.9
         for i in range(a - 4 * STEP, a + 1, STEP):
             img = c.read(rows[i]["frame"])
             at, _ = look(img)
