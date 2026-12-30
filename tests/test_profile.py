@@ -54,10 +54,10 @@ def test_another_character_gives_its_own_keys_and_tag(monkeypatch):
     profile.set_active("Beeperz")
     k = Keys()
     assert (k.attack, k.basic_attack, k.jump, k.pickup, k.hp_potion, k.mp_potion) == \
-        ("space", "c", "shift", "z", "delete", "end")
+        ("space", "c", "shift", "z", "insert", "home")
     p = profile.active()
     assert p.key_map()["1"] == ("skill", "Haste") and p.key_map()["2"] == ("skill", "Claw Booster")
-    assert p.key_map()["home"] == ("item", None)
+    assert p.key_map()["home"] == ("item", "Lemon")
     assert p.self_tag().shape == (17, 56)
     monkeypatch.setitem(profile._active, "name", None)
     monkeypatch.setenv("MAPLE_CHARACTER", "Beeperz")

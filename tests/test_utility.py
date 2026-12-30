@@ -743,7 +743,7 @@ def test_a_reread_profile_moves_the_potions_to_its_keys():
     b.set_profile(other)
     us = dict(US, mp=[5, 1004], slots={})
     acts, stop = b.step(1.0, us, [], [], [])
-    assert b.situation.items["mp"] == (("end", None), ("home", None)) and b.situation.f.cast_mp == 16
+    assert b.situation.items["mp"] == (("home", None),) and b.situation.f.cast_mp == 16
     assert [a.role for a in acts] == ["mp"]
 
 
