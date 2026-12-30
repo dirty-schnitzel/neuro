@@ -287,7 +287,7 @@ class Brain:
         if r is not None:
             r.before(seen)
         acts, self.stop = self.brain.step(seen.t, seen.us, seen.mobs, keys, seen.news, None if self.buffs is None else self.buffs.until, self.expected, seen.view)
-        self.stop = self.stop or self.brain.planned                             # (a safe end is over: the hunt's loop would exit the game)
+        self.stop = self.stop or getattr(self.brain, "planned", None)           # (a safe end is over: the hunt's loop would exit the game; an older hunt's own brain has none, exam.py)
         if r is not None:
             r.after(seen, acts)
         if self.stop is not None:
