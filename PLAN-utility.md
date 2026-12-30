@@ -3,19 +3,20 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 15:26
-- **Now:** 5b, "Safety & exit", and 5c, the pet's food, are CLOSED and merged into `utility-build` (2026-12-30). Step 6 (the long run, the dial) waits to start
+- **Updated:** 2026-12-30 15:28
+- **Now:** 5b, "Safety & exit", and 5c, the pet's food, are CLOSED and merged into `utility-build` (2026-12-30). Step 6 is dropped; step 7 (the switch) waits to start
 - **Running:** an agent of the manager's session looks for the endless loop's cause (map 10005070), since 2026-12-30
-- **Waiting on the user:** 1. The Delinquent Rudolph, which the tracker cannot see: a tracker session, or its hits apart (no hurry). 2. The start of step 6
+- **Waiting on the user:** 1. The Delinquent Rudolph, which the tracker cannot see: a tracker session, or its hits apart (no hurry). 2. The start of step 7
 - **Blocked by:** nothing
-- **Needs:** step 6: the game, Beeperz, the user (60 minutes, then 15)
-- **Next:** step 6 (Opus, high; its prompt, rewritten for the card and Beeperz at its start), then 7, and step 4 (Loot) last
+- **Needs:** step 7: a quiet PC for its speed rows; the user, 5 minutes live
+- **Next:** step 7 (the switch; Opus, high; its prompt: "Session prompts"), then step 4 (Loot) last
 - **Touches other plans:** `docs/refinement.md` (holds all combat and movement refining since 2026-12-30, PLAN-simulator's one-floor rows with it), PLAN-simulator (`tests/old_sim.py`, step 7; an endless loop: "Decisions in force"), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
-- **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30
+- **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
 <!-- /status -->
 
 ## Decisions in force
-- **Step 6 refits nothing (the user, 2026-12-30: "drop"):** no reaction delays, no tau, kappa or constants fitted again; it is the 60 minutes at likeness 1, the 15 at 0 and the user's look. **`test_window.py`'s wrong-size test, which fails with its file on every branch: "not now".**
+- **Step 6 (the long run, the calibration, the dial) is DROPPED (the user, 2026-12-30: "completely drop 6, it was done many times over in movement and latest rounds").** Nothing takes its place; the likeness dial stays as built. Text below that names step 6 as coming is out of date.
+- **`test_window.py`'s wrong-size test, which fails with its file on every branch: "not now" (the user, 2026-12-30).**
 - **5b and 5c are CLOSED and merged (2026-12-30, the user: "merge"); reports: `docs/plans/utility/step-5b.md`, `step-5c.md`.** What binds later: an end of the hunt (a safe end, the limit's last rest, a Lie Detector) feeds no pet; Beeperz's file holds Meat (`insert`) and Lemon (`home`) alone, the bot's own presses stay as the pet's backup ("I'll keep them as backup"); on the Swamp he uses 4.4 Meat and 3.8 Lemon a minute. Never seen live: the Lie Detector's part, the exit after two safe places. `test_card_safe`, `test_end_on_the_spot`, `test_exit_called_off` are run alone, not beside others. Before the worktrees `pet-feed`, `safety-exit`, `joined-5bc` are deleted, their junctions `assets\scene` and `assets\look` are taken away first.
 - **A step's tests are kept short (2026-12-30, after the user's "Yesterday's tests from movement were almost like 12h totals, it's a lot"; the limits are the manager's):** after a mend only what it touches is run again, and an agent reports at 90 minutes. A live test needs no recording when the log answers its rows.
 - **Open, seen 2026-12-30: an endless loop.** Two simulated hunts, map 10005070, seeds 3 and 8 (Beeperz at level 37; results `F:\dev\maple-corpus\work\sim\maps37_lv37\`, made by the session "Meowdb assassin farming spots 37+"), used 96 minutes of CPU each, others 37 s at most; stopped on the user's word, no stack taken. Not known whether the simulator or the bot's own code loops: until it is, no live hunt on that map.
@@ -36,8 +37,8 @@
 - **The hits a kill are measured, not calculated: step 2b-1c, run before PLAN-damage's D-6** (the user, 2026-12-20: "accepted your proposal, measure only on existing recordings no new recordings for this"; "full damage formula can wait"). It replaces the two notes of 2026-12-20 under 2b-2's first item (the calculation from the character file: dropped for now, "the character file would need manual upkeep at every level"). The style's casts-a-kill table stays only the fallback before a kind's first number.
 - **A mob's HP meter is drawn only for mobs we hit ourselves** (the user's game knowledge, 2026-12-20: "No - HP meters are only my own mobs"): another player's damage on a mob cannot be seen before our first hit.
 - **The references from 2026-12-21, after 2b-2's offline pass (the user: "yes" to "fast-forward utility-build to 2b2-offline with all six commits and take the numbers above as the new references"):** the arena on 20 seeds, touches a kill 0.848 / 0.195 / 0.189 (JenkinsJob2 / the reference / the final state), falls 0, early jump keys 0, `stuck` 1 of 60 runs (JenkinsJob2, seed 16: the potion hole, now in `docs/refinement.md`); the open loop 426 / 455 / 325 (a shot or a step 471); the suite 1,417 passed; `bot speed` tick 14.8 ms. They replace D-6's (0.863 / 0.210 / 0.202; 426 / 455 / 330). The arena's game knows the lip (d8af8ce). Report: `docs/plans/utility/step-2b-2-offline.md`.
-- **PLAN-movement is DONE and merged into `utility-build` (pull request 5, ec73c278, 2026-12-29); its MV-5 was dropped by the user, "The final test" stood in its place.** Left of the order below: 5b and 5c, 6, 7, Loot last. The bot is refined further without a plan, one change a round, by `docs/refinement.md`; what the review mended: `docs/plans/movement/review-5.md`. The bot of before the merge is not compared with later ones. For step 6: live it drinks about 160 HP potions an hour (115 lasted 42 minutes), and the brain's p50 is 0.593 of the 0.6 ms on the Swamp.
-- **The order from 2026-12-23 (the user, with PLAN-movement's approval; its "Steps", the last paragraph):** MV-1; MV-2 and MV-3, with step 5 (Rest) beside MV-2's second session, merged before MV-3 (the user, 2026-12-24); MV-4; MV-5; then steps 6 and 7 (the live by-eye 2b-2 and 2c stood before them: dropped 2026-12-30); **step 4 (Loot) last**. It replaces the order of 2026-12-21 (3, 4, 5, then 2b-2: "Do 3-4-5 asap so there is a full gameplay loop").
+- **PLAN-movement is DONE and merged into `utility-build` (pull request 5, ec73c278, 2026-12-29); its MV-5 was dropped by the user, "The final test" stood in its place.** Left of the order below: 7, Loot last. The bot is refined further without a plan, one change a round, by `docs/refinement.md`; what the review mended: `docs/plans/movement/review-5.md`. The bot of before the merge is not compared with later ones. For step 6: live it drinks about 160 HP potions an hour (115 lasted 42 minutes), and the brain's p50 is 0.593 of the 0.6 ms on the Swamp.
+- **The order from 2026-12-23 (the user, with PLAN-movement's approval; its "Steps", the last paragraph):** MV-1; MV-2 and MV-3, with step 5 (Rest) beside MV-2's second session, merged before MV-3 (the user, 2026-12-24); MV-4; MV-5; then step 7 (the live by-eye 2b-2 and 2c, and step 6, stood before it: dropped 2026-12-30); **step 4 (Loot) last**. It replaces the order of 2026-12-21 (3, 4, 5, then 2b-2: "Do 3-4-5 asap so there is a full gameplay loop").
 - **2b-2's offline pass is MERGED into `utility-build` (the user, 2026-12-21, after playing it: "did a little gameplay (no record), the behavior seems improved and very good on perion street corner"; "yes"):** all six commits kept - d8af8ce the arena's lip, c64e692 the landing forecast, 1994207 the gap at a floor's end, c1eb286 the approach chosen again, 5a5266b a star counted until its effect is seen (`Utility.flight_seen_s` 0.122 s), 76d5630 the approach's pool from walks begun beyond the reach. Judged by the user's eye on Perion Street Corner, not recorded; no gate was run live. What it left open: "Steps 2a-2c".
 - **How an offline pass is run (the user, 2026-12-21; it worked, and can be used again for a list of items that each have a recorded case):** a night branch off `utility-build`; the plan manager starts one agent an item, one after the other, each a general agent with the model set to Opus and the effort to high ("make sure the agents are not fable, opus high instead"), each reading one shared brief (this pass's: `F:\dev\maple-corpus\work\utility-plan\step2b2\offline\BRIEF.md`); an item whose own tests are green is committed even when a row of the arena or the open loop got worse, flagged with its numbers - skipped only when its tests cannot be made green or its case is not what the list says; each item is measured beside what the item before left (the arena on 20 seeds: 3 minutes); a game fact changes only on the user's word; the manager checks each commit, saves each report and writes each entry into the plan; the user plays one `serve` session in the morning and the branch is merged on their word. The branch `2b2-offline` is still on origin, identical to what was merged: deleted on the user's word.
 - **Step 3 is PLAN-movement's MV-1 to MV-5 (the user, 2026-12-21: "a full step 3 + movement rework"; the plan APPROVED 2026-12-23: "Plan approved").** Home `movement-build` (off `utility-build`), its own manager, gates, stop rules M1-M9 and prompts; this file's step 3 row and prompt are gone. What it replaces here (its section "What it replaces in PLAN-utility"; each place below carries a note): step 3's open-loop gate ("the user's next node on >= 50 %") falls - agreement with the user's choices is information, never a gate (M3); B6's `hop` and `wait` -> `go` and `linger` (V3, V6); B3's node worth and Words' "due spawn point" -> V3's two tiers and V4's belief; B6's "Moving: `travel.py` and `moves.py` as they are" holds until MV-3; "Off the area" -> V5 (home at once, the leash as the bound); B5's habit key gains the blows a kill of the target's kind and of the toughest kind in reach (MV-4 part c), and B5's draw in proportion to exp(u) does not apply to `go`. The user's requirements of 2026-12-21 are in PLAN-movement.
@@ -725,8 +726,8 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **5** | **Rest and the hunt's time limit** (B10) - **CLOSED 2026-12-28** | `docs/plans/utility/step-5.md` | high |
 | **5b** | **Safety & exit** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5b.md` | high |
 | **5c** | **The pet's food, by sight** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5c.md` | medium |
-| **6** | **The long run and the dial (the refit DROPPED by the user 2026-12-30: all that follows in this cell is what it was):** reaction delays fitted from the events (a mob into the box -> the cast, a drop landing near -> the first loot press, a platform cleared -> the first key toward the next, HP under the line -> the potion), half a frame period and the tick's own time taken off each when it is drawn; tau, kappa and the constants refitted on all captures but one; the reference's 5-minute windows as measurement 7 has them | **Live, 60 minutes at likeness 1** (JenkinsJob2; the user watches the start and the end). **Works on any character:** no stop but by potions, a `profile` line or the user; 0 deaths; 0 `stuck`; nothing down at the end; the brain's ms as step 1's; the keys' tick-phase check (PLAN-motor E5 b) in every 5-minute window. **Like the user** (reported, not gated: question 10): each 5-minute window's casts, jumps, loot presses and potions a minute outside rests, the time shares and the kinds' shares beside JJ2's reference, and - in the units that hold no character - beside the band of REF's windows, with the share of our windows inside it beside the user's own 62-81 %; the keys' likeness by PLAN-motor M2's table (the Motor's own log: SendInput); EXP an hour beside the user's. **Then 15 minutes at likeness 0:** EXP an hour and the likeness score, both runs in one table. Then the user's look: 2 minutes of the run beside 2 minutes of theirs | high |
-| **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes as step 6's first 5 | high |
+| **6** | **The long run, the calibration, the dial** - **DROPPED by the user 2026-12-30** (done many times over in the movement work) | - | - |
+| **7** | **The switch:** `--brain utility` and `--motor new` the defaults; `world.py` and what only it needs, brain v2 / v3 and `runtime/keys.py` deleted (question 7: "deleted"); `Fitter.look` removed with `world.py` (PLAN-tracker step 3: no gain, 481 false sightings, ~0.6 ms a frame); `tools/perc/replay/gate.py` and the bench re-based in that commit; CLAUDE.md's code map | pytest green; the bench not slower than the baseline; the whole frame's p50 not above today's + 0.3 ms with `world.py` gone (PLAN-tracker step 3's carry-over 3, taken over from its step 9 - the user, 2026-11-29); the user's live check: 5 minutes, through the card, on Beeperz | high |
 
 Each live gate needs the game, one at a time, through the card. Step 4 is last ("Decisions in force", the order from 2026-12-23). PLAN-motor M2 ran beside step 1.
 
@@ -1536,7 +1537,7 @@ and `bot speed` (the brain changed). Then the live 5 minutes: Beeperz on Henesys
 run-analyst agent reads the run. Numbers into the plan under "Step 3a"; a gate missed: stop with the numbers, no
 workaround. End with the `handoff` skill.
 ```
-**Step 3's prompt: deleted 2026-12-23 - the steps are MV-1 to MV-5, their prompts in PLAN-movement.md, "Session prompts" (home `movement-build`). What the old prompt carried over from step 2 is placed in "Decisions in force". Step 5's prompt: deleted 2026-12-28, the step is closed. Step 4's and step 6's still say JenkinsJob2 and SendInput, step 4's "Needs step 3": each is rewritten at its start - for the card, the character, and PLAN-movement's place memory (4).**
+**Step 3's prompt: deleted 2026-12-23 - the steps are MV-1 to MV-5, their prompts in PLAN-movement.md, "Session prompts" (home `movement-build`). What the old prompt carried over from step 2 is placed in "Decisions in force". Step 5's prompt: deleted 2026-12-28, the step is closed. Step 4's still says JenkinsJob2, SendInput and "Needs step 3": it is rewritten at its start - for the card, the character, and PLAN-movement's place memory (4).**
 ```text
 Utility brain, step 4 (Loot; Opus, high). Needs step 3 and the user's answer 3. Read PLAN-utility.md - measurements
 3-4 and 7, B7, step 4, the stop rules - track/drops.py's docstring and tools/perc/track/replay_drops.py,
@@ -1545,45 +1546,7 @@ shadow, checked against its kept-replay run on 20261126_200826_2#0; then brain/u
 fitted on that capture and graded on another (JenkinsJob2's or the reference's: run loot_policy.py on it first). The
 open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
 ```
-**Step 5b has no prompt: two agents of the manager's session build it from "Step 5b" (the user, 2026-12-29).**
-```text
-Utility brain, step 5c (the pet's food, by sight; Opus, medium). Pull request 5 is merged (ec73c278, 2026-12-29):
-utility-build holds the code it builds on and the plan's live text.
-
-Set-up, done already (2026-12-29): work in C:\Users\Yoav\dev\neuro\.claude\worktrees\pet-feed, branch pet-feed, made off movement-build at 514b24b9 and
-pushed; python is the main folder's .venv\Scripts\python.exe. Its assets/scene and assets/look are junctions to the main folder's: take both away
-before the worktree is ever deleted.
-
-Read, in C:\Users\Yoav\dev\neuro\.claude\worktrees\utility-build\PLAN-utility.md and nowhere else: the status block, "Decisions in force" (the pet's
-line), B8, "Step 5c", the stop rules. Then, in your worktree: neuro/brain/utility/potion.py, buff.py (`lull`), tiers.py, situation.py (`items`),
-neuro/profile.py ([pet], [[item]]), neuro/perception/fit.py, neuro/card/fit.py, neuro/card/perceiver.py (`card_kit`), neuro/perception/perceiver.py
-(`_fit_mobs`), neuro/gamedata.py. The measurement's own code, for reference and not to copy: gpufit.py, gana.py, fine.py in
-F:\dev\maple-corpus\work\utility-plan\pet\ .
-
-Build "What is built" 1-5, tests first, each seen failing. Then the gate in its order:
-1. The tests of the areas you changed; the whole suite once at the end.
-2. The recordings.
-3. The speed rows, on pet-feed with utility-build merged in, against utility-build's own code in turn, on a quiet PC. Ask the user first.
-4. The live feeding on Beeperz through the card, the user watching. Ask when the game is free, and ask for a pet under fullness 30. Hands off the
-   Claude window during the run.
-A gate missed: stop with the numbers, no workaround.
-
-Beside the other sessions: at most 4 processes at idle priority while others compute or a hunt runs, one GPU job at a time; look for a running
-`neuro play` before every long run. Never touch the other worktrees' code. 
-Merge utility-build into pet-feed, run the tests again, say it is ready; the merge into utility-build is on the
-user's word.
-
-Commit and push on pet-feed. Write the result into PLAN-utility.md under "Step 5c" in the utility-build worktree: that file alone
-(git commit -- PLAN-utility.md), then push; the status block is the manager's. End with a short report: each gate row with its number, what is left.
-```
-```text
-Utility brain, step 6 (the long run and the dial; Opus, high). Needs the user's
-answers 4 and 10. Read PLAN-utility.md - measurement 7 (the windows), B5, B11, step 6, the stop rules - PLAN-motor.md
-E3, E5 and E7. Branch utility-build. Nothing is refitted (the user,
-2026-12-30). The 60 minutes at likeness 1 on JenkinsJob2 (SendInput), the 15 minutes
-at 0, the table of both with the reference's band beside it (reported, not gated), the user's look. Numbers into the
-plan under "Step 6"; a gate missed: stop.
-```
+**The prompts of steps 5b, 5c and 6: deleted 2026-12-30 (closed; dropped).**
 ```text
 Utility brain, step 7 (the switch). Needs the user's answer 7. Read PLAN-utility.md - step 7 - and PLAN-tracker.md's
 step 9 row. Branch utility-build. Make `--brain utility` and `--motor new` the defaults; remove world.py and what
