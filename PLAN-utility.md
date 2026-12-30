@@ -4296,7 +4296,7 @@ Filed 2026-12-28: moved word for word to `docs/plans/utility/step-5.md` (106 lin
 - **Speed:** `bot speed` not moved; a look with the cat at most 1 ms dearer than one without; in a 10-minute hunt no late tick more than without it.
 - **Live on Beeperz, through the card:** a hunt begun with the cat under 30: seen, fed 3, the count down by 3, the cat's normal pose after it.
 
-### Step 5c, the build, 2026-12-29: BUILT, gate parts 1 and 2 done; the speed measured; open: the live feeding with the late ticks, one row for the user
+### Step 5c, the build, 2026-12-29: BUILT, every gate row run, fed live 2026-12-30; one row for the user: the late ticks
 Branch `pet-feed`, pushed. Not merged anywhere. Tool: `tools/perc/card/pet_look.py`; outputs `F:\dev\maple-corpus\work\utility-plan\pet\gate\`.
 
 **As built, where the text above left it open:** the look is `neuro/perception/pet.py`, one code for the host's and the card's fitter; it waits for our tag. Ours = its feet within 200 x 110 px of our tag (sad looks: 134 x 84 at
@@ -4314,8 +4314,8 @@ most). The next food's key goes down only after the last one's fall was seen, 0.
 | One sheet of all sightings | `gate\20261229_174959_card_sad.png` |
 | `bot speed` | MET, not moved: 65.8 fps (64.5-67.6) beside `utility-build`'s 66.7 (64.5-67.6), five runs each in turn |
 | A look with the cat at most 1 ms dearer | **ACCEPTED as measured** (the user, 2026-12-30: "Accepted"; one look every 2 s stays): on average +0.40 ms (The Murky Swamp II) and +0.51 (Ant Tunnel IV), p50 0.36 / 0.53, p90 1.1 / 1.1, p99 2.9 / 2.5, paired on the same 740 frames each; more than 1 ms dearer on 12 / 13 % of the looks (with no cat in either fit: 1 %) |
-| The late ticks of a 10-minute hunt | open: with the live feeding |
-| Live on Beeperz | open: when the user says the game is free, the pet under fullness 30 |
+| The late ticks of a 10-minute hunt | **For the user, not met by the count:** the first 590 s of `20261230_111353_card_hunt_1` have 3 of 17,686, last night's 590 s without the feeding (`20261229_235922_card_hunt_2`) 1 of 17,689. Neither of the two more (6.9 and 137.1 s) came after a look with the cat, the only look the feeding makes dearer. Two hunts there without it: 3 of 13,824 in 461 s, 1 of 11,766 in 393 s. In all it had 70 of 28,828: 67 of them after 614 s, while this PC filed the recording |
+| Live on Beeperz | MET (2026-12-30, The Murky Swamp II, `20261230_093554_card_hunt_1`): sad seen at 0.7 s, page down at 6.99, 15.13 and 17.60 s, each key up again after 0.10-0.17 s, the count 20 -> 19 -> 18 -> 17 seen 0.62-0.68 s after each key. By the recording (`gate\live_20261230_0935_before_after.png`): the sad pose before it, afterwards only normal ones, none sad on the 20 looks from 20 s on. The next hunt (`20261230_111353_card_hunt_1`, 16 minutes): 472 looks, the cat on 397, none sad, no food given |
 
 **The wait for a lull has an end** (the user, 2026-12-29: "both answers confirmed"; tests first, seen failing): each food needs a lull, so on a crowded map the pet could go unfed. From a moment drawn from `Utility.pet_wait_s` (150-210 s after the sad
 look) on, the foods still owed are given without one, their gaps as they are, and one line says so; with our tag not read still nothing is pressed.
