@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-30 12:28
-- **Now:** step 5b, "Safety & exit" (`safety-exit`): BUILT, reviewed, mended; waits for the user's live hunts A, B, C. Step 5c, the pet's food (`pet-feed`): BUILT, fed live, every gate row met or accepted. Then both joined, the big tests once ("The order of 5b's and 5c's ends")
+- **Updated:** 2026-12-30 12:31
+- **Now:** step 5b, "Safety & exit" (`safety-exit`): BUILT, reviewed, mended; live hunt A passed 2026-12-30; waits for the user's B and C. Step 5c, the pet's food (`pet-feed`): BUILT, fed live, every gate row met or accepted. Then both joined, the big tests once ("The order of 5b's and 5c's ends")
 - **Running:** nobody (5c's session idle, done)
-- **Waiting on the user:** 1. 5b's recorded live hunts A, B, C. 2. Before step 6: does it still refit Combat's constants (tau, kappa, the reaction delays)? Recommended: no, the long run and the dial only. 3. The Delinquent Rudolph, which the tracker cannot see: a tracker session, or its hits apart (no hurry)
+- **Waiting on the user:** 1. 5b's recorded live hunts B and C. 2. Before step 6: does it still refit Combat's constants (tau, kappa, the reaction delays)? Recommended: no, the long run and the dial only. 3. The Delinquent Rudolph, which the tracker cannot see: a tracker session, or its hits apart (no hurry)
 - **Blocked by:** 5b's and 5c's merge: the live hunts, then the big tests
 - **Needs:** 5b: the game, Beeperz, the user; then a quiet PC
 - **Next:** the big tests (an agent of the manager's session), the merge on the user's word; then steps 6, 7, and step 4 (Loot) last
@@ -1471,6 +1471,7 @@ Lemon and `home` = Blue Potion, the hotkey bar shows them the other way round; o
 **5b's live session, as given to the user** (elevated console; F5 before F7; the pet fed by hand first; 100+ MP potions; HP potions counted on both keys together): `cd ...\.claude\worktrees\safety-exit`, then `...\neuro\.venv\Scripts\python.exe -m neuro play --character Beeperz [--limit 2]`.
 A: `--limit 2`, 20 or more HP potions: after 2 minutes the safe place, 5-30 s, the exit, no alarm. B: without the flag, about 40 (8 minutes): the alarm at the last one, the safe place, 2-10 minutes, the exit; no key or button touched meanwhile. C: the same program, about 5: still, then any key: the alarm stops, the game stays open. To be read: "Step 5b", the gate; whether the first Esc
 does anything odd; the hunt folders are in that worktree's `runs\card_hunt\`.
+**Hunt A PASSED (2026-12-30; the user: "A pass"; `safety-exit`, `20261230_122809_card_hunt_1`, `--limit 2`, read by the manager from its log and keys, no recording was made):** the limit at 120.4 s, still at a safe rope 1.2 s later, 19.2 s there (5-30 asked), then Esc, up, Enter, Enter from 140.97 to 142.21 s, the game's window gone at 149.68 s; no alarm, no key left down, late ticks 1 of 4,559.
 **The big tests, for the agent that runs them once after it** (Opus, high; no agent of its kind has run): join `pet-feed` and `safety-exit`, both features whole; a test each for: no food in a safe end's wait, in the siren on the spot, in the exit, on the way to a safe place, at a Lie Detector from its first look; a food's key down when an end begins comes up and is not given twice; the
 search for the cat stops at the ends and delays no look for a key of the user's; no pet food left is no reason for an end; a brain set afresh keeps what the feeding knows. Then the whole suite, the simulator's rows (few HP potions, few MP potions, few stars; three maps; 4 seeds a cell; 6 ordinary hunts the same to the last key as `utility-build`'s), the speed in turn on a quiet PC.
 **Known to fail on `safety-exit`, to be mended there:** `tests/test_sim_true.py`, two tests (green on `utility-build`): `neuro/sim/players/brain.py` asks `self.brain.planned`, and an older hunt's own brain played by the exam has none; nothing live is touched. Timing tests that miss only beside others: `test_dash_play` "hung program", `test_card_hunt` "error after the user's own end".
