@@ -291,6 +291,7 @@ def test_serve_card_takes_the_board_itself_and_refuses_the_one_pc_forwarder(monk
     from neuro.card import live
     got = {}
     monkeypatch.setattr(live, "main", lambda a, cfg: got.update(port=a.arduino, tick=a.arduino_tick) or 0)
+    monkeypatch.setattr("neuro.profile._active", {"name": "Beeperz", "key": None, "profile": None})
     assert main(["serve", "--card", "--arduino", "COM8", "--arduino-tick", "7.5", "--no-view"]) == 0
     assert got == {"port": "COM8", "tick": 7.5}                         # (no Leonardo opened by the generic --arduino)
     for bad in (["serve", "--card"], ["serve", "--card", "--arduino", "COM8", "--forward-keys"]):

@@ -182,17 +182,14 @@ def test_the_flags(cli, tmp_path):  # noqa: F811
     def cli(*a):
         assert main(list(a)) == 0
         return got["cfg"]
-    c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2").utility
+    c = cli("serve", str(tmp_path), "--character", "JenkinsJob2").utility
     assert c.rest and not c.rest_test and c.limit is None and c.exit_game and not c.dark_sight       # (the exit: on by default, step 5b)
-    assert cli("serve", str(tmp_path), "--brain", "utility", "--character", "Beeperz", "--dark-sight").utility.dark_sight
-    c = cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--no-rest", "--limit", "2", "--exit-game").utility
+    assert cli("serve", str(tmp_path), "--character", "Beeperz", "--dark-sight").utility.dark_sight
+    c = cli("serve", str(tmp_path), "--character", "JenkinsJob2", "--no-rest", "--limit", "2", "--exit-game").utility
     assert not c.rest and c.limit == 2.0 and c.exit_game
-    assert not cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--no-exit-game").utility.exit_game
-    c = cli("run", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", "--rest-test", "--limit", "off").utility
+    assert not cli("serve", str(tmp_path), "--character", "JenkinsJob2", "--no-exit-game").utility.exit_game
+    c = cli("run", str(tmp_path), "--character", "JenkinsJob2", "--rest-test", "--limit", "off").utility
     assert c.rest and c.rest_test and c.limit == "off"
-    for bad in (["--no-rest"], ["--limit", "5"], ["--no-exit-game"]):
-        with pytest.raises(SystemExit):
-            cli("serve", str(tmp_path), *bad)
     for bad in (["--limit", "soon"], ["--limit", "new"], ["--limit", "-3"], ["--no-rest", "--rest-test"], ["--no-exit-game", "--exit-game"]):
         with pytest.raises(SystemExit):
-            cli("serve", str(tmp_path), "--brain", "utility", "--character", "JenkinsJob2", *bad)
+            cli("serve", str(tmp_path), "--character", "JenkinsJob2", *bad)

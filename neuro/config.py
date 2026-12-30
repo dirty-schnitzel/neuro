@@ -516,7 +516,7 @@ class Utility:
     is the game's lives here. What is the PLAYER's (the potion lines' distributions, the margins, the stays, rho per
     map) is in the style file; what is the CHARACTER's comes from the facts registry (PLAN-motor E7) - no number of
     one character in this class or in the brain's code (PLAN-utility stop rule 10)."""
-    use: bool = False               # `--brain utility`: the hunt loop is runtime/hunt_utility.py (brain v2 otherwise)
+    use: bool = True                # the hunt loop is runtime/hunt_utility.py; False: brain v2's, which no program asks for since 2026-12-30
     style: str = "user"             # the player's style: styles/<name>.brain.json (neuro/brain/utility/style.py)
     likeness: float | None = None   # `--likeness`: the dial, 0 (EXP only) .. 1 (the user); None = the style's own
     area: tuple = ()                # `--area`: the graph nodes to hunt on (run); serve: the F9 marks. () = all
@@ -752,7 +752,7 @@ class Utility:
 @dataclass
 class Motor:
     """The execution layer (PLAN-motor.md; neuro/motor/): the key clock and the Motor."""
-    use: str = "old"                # "new" = the Motor (`--motor new`); "old" = the KeyDriver (runtime/keys.py)
+    use: str = "new"                # the Motor; "old": the KeyDriver (runtime/keys.py), brain v2's, which no program asks for since 2026-12-30
     link_ms: float = 5.3            # behind the board: a command's write -> Windows sees the key, the median
                                     # (PLAN-motor measurement 5: 5.27, max 8.97; the board's 8 ms poll). Re-measure
                                     # when the board, the adapter or its latency timer changes

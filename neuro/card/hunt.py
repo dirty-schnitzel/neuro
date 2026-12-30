@@ -1,4 +1,4 @@
-"""A hunt on the second PC (PLAN-card-hunt C4-C7): `serve --card --arduino PORT --brain utility --character NAME`, F7 or
+"""A hunt on the second PC (PLAN-card-hunt C4-C7): `serve --card --arduino PORT --character NAME`, F7 or
 the dashboard's Hunt while observing. The card's perception, the utility brain and the Motor in one program; the keys
 through the board, whose owner (card/hands.py) is the bot for the hunt.
 
@@ -6,7 +6,7 @@ THE LOOK is M4b's (runtime/motor_card.py): the newest card frame due at 30 a sec
 time handed on = its arrival - L; the Motor's tick, the CardPerceiver, then the hunt's per-look body - the brain's step,
 the Door, the record, the snapshot - which the host's loop calls too (runtime/hunt_utility.HuntBody).
 
-THE START (refused with its reason in the log, nothing pressed: no --brain utility, the guard false, the style, the area,
+THE START (refused with its reason in the log, nothing pressed: the guard false, the style, the area,
 the tracker): the owner at that moment is remembered; the phase "hunt starting", the owner -> `bot`; a fresh perceiver
 looks at 8 frames (its GPU parts' first passes); garbage collection frozen (card/live.Collections); then "hunting": the
 brain, from the first look on. No jumps are made for L (the user, 2026-12-21).
@@ -468,8 +468,6 @@ class Hunt:
         from ..runtime.motor_card import CardGuard
         from .live import Collections
         cfg, hands, link, say = self.cfg, self.hands, self.link, self.say
-        if not cfg.utility.use:
-            return self._not("this program hunts with the utility brain: start it with --brain utility")
         if hands is None:
             return self._not("no board: start it with --arduino PORT")
         guard = self.guard = CardGuard(self.reader, self.finder, hands.leo, self.arrivals, parity=self.at[0] & 1)
@@ -493,7 +491,6 @@ class Hunt:
         self.before = hands.owner
         link.phase("hunt starting", True)
         hands.switch("bot", "hunt")
-        cfg.motor.use = "new"
         may = lambda: guard() and hands.owner == "bot" and (self.ways is None or self.ways.may())       # noqa: E731
         self.motor = motor = Motor(hands.bot.send, may, hz, cfg.humanize,
                                    link=hands.bot, mcfg=cfg.motor, t0=self.t0, log_path=self.rec.out / "keys.jsonl",

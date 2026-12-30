@@ -399,13 +399,13 @@ def test_serve_measures_the_game_picture_at_every_start(tmp_path, monkeypatch, h
 def test_cli_parses():
     """pkg_sight2 never started: a flag edit broke __main__.py and no test imported it."""
     import neuro.__main__ as cli
-    for cmd in ("run", "serve", "goto"):
+    for cmd in ("run", "serve"):
         with pytest.raises(SystemExit) as e:
             cli.main([cmd, "--help"])
         assert e.value.code == 0
     with pytest.raises(SystemExit) as e:                                  # the old perception's switches are gone
-        cli.main(["serve", "--sight", "v2"])                              # (--brain is back since PLAN-utility step 1:
-    assert e.value.code == 2                                              # tests/test_hunt_utility.py)
+        cli.main(["serve", "--sight", "v2"])
+    assert e.value.code == 2
 
 
 # ---------------------------------------------------------------- F7 init: which map are we on?

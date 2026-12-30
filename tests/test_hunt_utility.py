@@ -1,7 +1,7 @@
 """The utility brain's hunt loop (runtime/hunt_utility.py; PLAN-utility.md step 1) end to end with a fake screen and
 keyboard: the real loop, the real brain and the real Motor (its clock's thread) on a stand-in Perceiver that holds
 the tracker's parts the loop reads - us with HP falling by a script and a potion that answers our own key. Then
-the command line's `--brain utility`, `--likeness`, `--area`, and serve's marks on graph nodes. No game."""
+the command line of a hunt, and serve's marks on graph nodes. No game."""
 import json
 import re
 import time
@@ -121,9 +121,7 @@ def _run(tmp_path, monkeypatch, seconds=1.5, focus_script=None, cfg=None, screen
     monkeypatch.setattr(runner, "ASSETS", FX)
     monkeypatch.setattr(runner, "bring_to_front", lambda hwnd: True)
     monkeypatch.setattr(profile, "_active", {"name": CHARACTER, "key": None, "profile": None})
-    cfg = cfg or Config()
-    cfg.utility.use = True
-    code = runner.run(tmp_path / "run", seconds, cfg)
+    code = runner.run(tmp_path / "run", seconds, cfg or Config())
     return code, holder["kb"], tmp_path / "run"
 
 
@@ -427,33 +425,87 @@ def cli(monkeypatch):
     return main.main, got
 
 
-def test_brain_utility_on_the_command_line(cli, tmp_path):
+def test_a_hunt_on_the_command_line(cli, tmp_path, capsys):
+    """`run` and `serve` hunt with the utility brain on the Motor: nothing has to be said for it."""
     main, got = cli
-    assert main(["run", str(tmp_path), "--brain", "utility", "--character", CHARACTER, "--likeness", "0.5",
-                 "--area", "5, 7"]) == 0
+    assert main(["run", str(tmp_path), "--character", CHARACTER, "--likeness", "0.5", "--area", "5, 7"]) == 0
     cfg = got["cfg"]
-    assert cfg.utility.use and cfg.utility.likeness == 0.5 and cfg.utility.area == (5, 7)
-    assert cfg.motor.use == "new"                                       # the Motor is implied
-    assert main(["serve", str(tmp_path), "--brain", "utility", "--character", CHARACTER]) == 0
+    assert cfg.utility.use and cfg.utility.likeness == 0.5 and cfg.utility.area == (5, 7) and cfg.motor.use == "new"
+    assert main(["serve", str(tmp_path), "--character", CHARACTER]) == 0
     assert got["cfg"].utility.use and got["cfg"].utility.likeness is None and got["cfg"].motor.use == "new"
-    assert main(["run", str(tmp_path), "--character", CHARACTER]) == 0  # the default stays brain v2 on the KeyDriver
-    assert not got["cfg"].utility.use and got["cfg"].motor.use == "old"
     assert got["cfg"].utility.walk_on                                   # on; one option turns it off
-    assert main(["serve", str(tmp_path), "--brain", "utility", "--character", CHARACTER, "--no-walk-on"]) == 0
+    assert main(["serve", str(tmp_path), "--character", CHARACTER, "--no-walk-on"]) == 0
     assert not got["cfg"].utility.walk_on
-    for bad in (["--brain", "utility", "--motor", "old"], ["--likeness", "0.5"], ["--area", "5"], ["--no-walk-on"],
-                ["--brain", "utility", "--likeness", "1.5"], ["--brain", "utility", "--area", "five"],
-                ["--brain", "v9"]):
+    for bad in (["--likeness", "1.5"], ["--area", "five"]):
         with pytest.raises(SystemExit) as e:
             main(["run", str(tmp_path), "--character", CHARACTER, *bad])
         assert e.value.code == 2, bad
+
+
+@pytest.mark.parametrize("gone", [["--brain", "utility"], ["--motor", "new"], ["--attack", "q"], ["--basic-attack", "q"], ["--jump", "x"], ["--hp-stop", "0.4"],
+                                  ["--weapon", "claw"], ["--attack-speed", "6"]])
+def test_the_options_of_the_first_bot_are_gone(cli, tmp_path, capsys, gone):
+    """They did nothing with this brain: its keys and its weapon come from the character's file."""
+    for cmd in ("run", "serve"):
+        with pytest.raises(SystemExit) as e:
+            cli[0]([cmd, str(tmp_path), "--character", CHARACTER, *gone])
+        assert e.value.code == 2 and "unrecognized arguments" in capsys.readouterr().err, (cmd, gone)
+
+
+def test_the_commands_goto_and_livemap_are_gone(cli, tmp_path, capsys):
+    for cmd in ("goto", "livemap"):
+        with pytest.raises(SystemExit) as e:
+            cli[0]([cmd, str(tmp_path)])
+        assert e.value.code == 2 and "invalid choice" in capsys.readouterr().err
+
+
+def test_with_observe_nothing_hunts_and_a_hunts_options_are_refused(cli, tmp_path, monkeypatch, capsys):
+    main, got = cli
+    assert main(["serve", str(tmp_path), "--observe", "--character", "JenkinsJob"]) == 0        # (he can be watched)
+    for bad in (["--likeness", "0.5"], ["--area", "5"], ["--no-walk-on"], ["--body-logs"], ["--no-rest"], ["--limit", "5"]):
+        with pytest.raises(SystemExit):
+            main(["serve", str(tmp_path), "--observe", "--character", CHARACTER, *bad])
+        assert f"{bad[0]}: a hunt's" in capsys.readouterr().err
+
+
+def test_the_spearman_is_refused_in_one_sentence_that_names_his_branch(cli, tmp_path, monkeypatch, capsys):
+    """PLAN-utility step 7: his weapon throws nothing and he is the default character - every program that hunts says so before anything starts."""
+    from neuro.card import live as card
+    main, got = cli
+    monkeypatch.delenv("MAPLE_CHARACTER", raising=False)
+    monkeypatch.setattr(card, "main", lambda a, cfg: got.update(card=a) or 0)
+    for args in (["run", str(tmp_path)], ["serve", str(tmp_path)], ["serve", "--card", "--arduino", "COM8"]):
+        monkeypatch.setattr(profile, "_active", {"name": None, "key": None, "profile": None})
+        for who in ([], ["--character", "JenkinsJob"]):
+            with pytest.raises(SystemExit) as e:
+                main([*args, *who])
+            said = capsys.readouterr().err.strip().splitlines()[-1]
+            assert e.value.code == 2 and "JenkinsJob cannot hunt" in said and said.endswith("on the branch spearman-old-bot"), said
+    assert not got
+    assert main(["serve", "--card", "--arduino", "COM8", "--character", "Beeperz"]) == 0 and not got["card"].observe
+    assert main(["serve", "--card", "--arduino", "COM8", "--observe", "--character", "JenkinsJob"]) == 0 and got["card"].observe
+    for who in ("JenkinsJob2", "Beeperz", "Neuralz"):
+        assert hunt_utility.cannot_play(profile.load(who), Config()) is None
+
+
+def test_a_character_file_that_turns_into_a_spearmans_starts_no_hunt(tmp_path, monkeypatch, hunting):
+    """The command line is not the only door: serve reads the file again between hunts."""
+    init = Sight.__init__
+
+    def spearman(self, *a, **k):
+        init(self, *a, **k)
+        self.profile_watch = SimpleNamespace(profile=profile.load("JenkinsJob"))
+    monkeypatch.setattr(Sight, "__init__", spearman)
+    code, kb, out = _run(tmp_path, monkeypatch)
+    log = (out / "log.txt").read_text(encoding="utf-8")
+    assert code == 2 and "NOT STARTED: the character: JenkinsJob cannot hunt" in log and "spearman-old-bot" in log and kb.events == []
 
 
 # ---- the marks on graph nodes -----------------------------------------------------------------------------------
 def test_f9_marks_the_graph_node_we_stand_on(capsys):
     g = Graph.for_map(ANT4, ROOT / "assets" / "mcw", edges=False)
     cfg = Config()
-    cfg.utility.use, cfg.perception.map_id = True, ANT4
+    cfg.perception.map_id = ANT4
     rig = SimpleNamespace(cfg=cfg, kit=SimpleNamespace(graph=g))
     i = int((g.right[:g.n_chains] - g.left[:g.n_chains]).argmax())      # the longest chain
     node = int(g.ids[i])

@@ -74,13 +74,11 @@ def test_the_command_line_picks_the_character(monkeypatch, capsys):
     import neuro.runtime.runner as R
     monkeypatch.setattr(R, "run", fake_run)
     monkeypatch.setattr("neuro.procperf.prefer_performance", lambda: "")
-    assert M.main(["run", "x", "--character", "Beeperz"]) == 0     # a claw: its throw's reach (brain/reach.py)
-    assert M.main(["run", "x", "--character", "Beeperz", "--weapon", "poleArm", "--attack-speed", "6"]) == 0
-    assert seen["keys"].attack == "space"
+    assert M.main(["run", "x", "--character", "Beeperz"]) == 0
+    assert (seen["keys"].attack, seen["keys"].hp_potion) == ("space", "insert")
     monkeypatch.setitem(profile._active, "name", None)
-    assert M.main(["run", "x"]) == 0 and seen["keys"].attack == "q"
-    assert M.main(["run", "x", "--attack", "a", "--jump", "alt"]) == 0
-    assert (seen["keys"].attack, seen["keys"].jump, seen["keys"].basic_attack) == ("a", "alt", "space")
+    monkeypatch.setenv("MAPLE_CHARACTER", "JenkinsJob2")
+    assert M.main(["run", "x"]) == 0 and (seen["keys"].attack, seen["keys"].hp_potion) == ("space", "delete")
     with pytest.raises(SystemExit):
         M.main(["run", "x", "--character", "Nobody"])
     assert "no profile" in capsys.readouterr().err
@@ -300,10 +298,11 @@ def test_a_command_checks_only_the_roles_it_uses(tmp_path, monkeypatch, capsys):
     too. Now the hunt names what it lacks, by argparse; `record` starts."""
     from neuro import __main__ as M
     monkeypatch.setattr("neuro.procperf.prefer_performance", lambda: "")
-    text = (ROOT / "profiles" / "JenkinsJob.toml").read_text(encoding="utf-8")
-    text = text.replace("../assets/", (ROOT / "assets").as_posix() + "/")
-    no_mp = re.sub(r'\[\[item\]\]\nname = "Lemon"\nkey = "end"\nuse = "mp"\n', "", text)
-    assert no_mp != text
+    text = (ROOT / "profiles" / "recorded" / "JenkinsJob2-2026-12-10.toml").read_text(encoding="utf-8")
+    text = text.replace('tag = "../', f'tag = "{(ROOT / "profiles").as_posix()}/')
+    no_mp = re.sub(r'\[\[item\]\]\n(?:(?!\[)[^\n]*\n)*?use = "mp"[^\n]*\n', "", text)
+    no_mp = no_mp.replace('end = "Blue Potion"\n', "")                    # (its line under [potions])
+    assert no_mp != text and 'use = "mp"' not in no_mp
     p = tmp_path / "NoMp.toml"
     p.write_text(no_mp, encoding="utf-8")
     assert "nothing is bound for `mp_potion`" in _main_error(capsys, ["run", "x", "--character", str(p)])
@@ -315,7 +314,7 @@ def test_a_command_checks_only_the_roles_it_uses(tmp_path, monkeypatch, capsys):
 
 def test_a_bad_maple_character_is_an_argparse_error(monkeypatch, capsys):
     monkeypatch.setenv("MAPLE_CHARACTER", "Nobody")
-    for cmd in (["run", "x"], ["record"], ["goto", "x"], ["watch"]):
+    for cmd in (["run", "x"], ["record"], ["serve"], ["watch"]):
         assert "no profile" in _main_error(capsys, cmd)
 
 

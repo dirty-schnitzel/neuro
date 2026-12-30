@@ -33,11 +33,11 @@ before (null after a pause); `keys` = the keys played since the look before, in 
 keys down now; `mobs` = the mobs the tracker holds; `draw` = the bot's boxes: neuro/dash/draw.py), keys.jsonl, keys.json, session.json, numbers.json.
 tools/perc/card/step3.py grades it.
 
-`serve --card --arduino PORT` (PLAN-card-hunt step 1; `hands`, card/hands.py): the same program holding the board too - no
-`neuro forward` beside it (the port would be busy). The user's keys are forwarded by a hook on a thread of this process and
+`serve --card --arduino PORT` (PLAN-card-hunt; `hands`, card/hands.py): the same program holding the board too, and HUNTING at F7
+or the dashboard's Hunt (card/hunt.py) - with --observe as well it only looks and forwards (`hunts`). No `neuro forward` beside it (the port would be busy). The user's keys are forwarded by a hook on a thread of this process and
 reach each look straight from it (hands.RunKeys: the same keys.jsonl); every command the board is told -> OUT/<date_time>_
 board.jsonl. The program's keys, caught by the hook in every state: Print Screen = Control (outside a hunt: the keyboard to
-the second PC / back to this PC), F7-F10 (hunt, stop, mark, mode: no hunt in this step - each said, nothing done); the
+the second PC / back to this PC), F7-F10 (hunt, stop, mark, mode); the
 dashboard's commands for them come the same way (`Panel.look`). A lost board is said once and the keyboard is this PC's."""
 from __future__ import annotations
 
@@ -268,7 +268,7 @@ class Panel:
 
     def __init__(self, sh, say, hands=None, hunts: bool = False):
         """`hands`: card/hands.Hands with `serve --card --arduino` (its keys and the program's own keys), else None.
-        `hunts`: the program can hunt (--brain utility with the board: PLAN-card-hunt step 2)."""
+        `hunts`: the program can hunt (with the board, and not told to `--observe` alone)."""
         from ..runtime.marks import Marks
         self.sh, self.say, self.hands = sh, say, hands
         self.link = sh.link if sh is not None else Link()
@@ -306,7 +306,7 @@ class Panel:
                 self.hunt_asked = True
                 say(f"{by}hunt (F7): the hunt starts")
             else:
-                say(f"{by}hunt (F7): this program hunts with --brain utility - nothing done")
+                say(f"{by}hunt (F7): this program only looks (--observe) - nothing done")
         if keys.pressed("f8"):
             say(f"{by}stop (F8): no hunt runs - nothing done")
         if keys.pressed("f10"):
@@ -404,14 +404,15 @@ class Maps:
     """What the map we are on needs for the card, each made once while we stay on it: the host's kit (runner._load_map), the
     card's kit per parity; and the drop pass per parity, once a program. The maps before it are let go (runner._leave_maps)."""
 
-    def __init__(self, cfg, say):
+    def __init__(self, cfg, say, hunts: bool = False):
+        """`hunts`: the program can hunt: what it was told about that is said."""
         from ..perception.liedetector import LieDetector
         from ..profile import active
         from ..runtime.runner import ASSETS, Rig
         from ..nav.identify import MapIdentifier
         prof = active()
         say(f"character: {prof.name} ({prof.path})")
-        if cfg.utility.use:
+        if hunts:
             u = cfg.utility
             say(f"the walk through the last kill: {'on' if u.walk_on else 'OFF (--no-walk-on)'}; the body model "
                 + ("acts" if u.body_acts else "ONLY LOGS (--body-logs)") + "; rests: "
@@ -490,13 +491,14 @@ class Maps:
 def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = source.CARD, view: bool = True, x=None, y=None,
                borderless: bool = False, every: int = 0, maps=None, rendezvous=RENDEZVOUS, say=None, alarm=None,
                dash_prefix: str | None = PREFIX, port: str | None = None, port_tick: float = 0.0, hands=None,
-               stop_alarm=None, rec_root=None, lie_root=None) -> int:
+               stop_alarm=None, rec_root=None, lie_root=None, hunts: bool = True) -> int:
     """`seconds`: the looking time after which it ends (0: until the window is closed). `every`: every Nth look's picture
     into the run's frames (0: none). `frames`, `maps`, `alarm`: the source, `Maps`, the siren (tests). `dash_prefix`: the
     dashboard's channel (share.py; None: none). `port`: the board's (`--arduino`; `port_tick` its `--arduino-tick`) - the
     program holds it (card/hands.py); `hands`: one made already (tests). Either is closed by this call. `stop_alarm`: a
     hunt's stop beeps (tests; None: runner.alarm). `rec_root`, `lie_root`: with the board, Record / Rec stop's recordings and
-    the Lie Detector's clips go there (record.CardTape; main: the bank's card\\ and lie\\); None: nothing is recorded."""
+    the Lie Detector's clips go there (record.CardTape; main: the bank's card\\ and lie\\); None: nothing is recorded.
+    `hunts`: F7 / Hunt starts a hunt when the board is there; False (`--observe`): the program only looks and forwards."""
     from ..runtime.pace import Pacer
     out_root = Path(out_root)
     out_root.mkdir(parents=True, exist_ok=True)
@@ -523,7 +525,8 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
             if sh:
                 sh.close()
             return 1
-    panel = Panel(sh, say, hands, hunts=cfg.utility.use)
+    hunts_here = hunts and hands is not None
+    panel = Panel(sh, say, hands, hunts=hunts_here)
     tape = None
     if hands is not None and rec_root is not None:
         from ..runtime import session
@@ -539,7 +542,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
         say(f"keys: the board on {getattr(hands.leo, 'port', '?')}, this program holds it; board.jsonl: "
             f"{getattr(hands.log, 'path', None)}")
         say("WITH THE KEYBOARD FORWARDED YOUR TYPING GOES INTO THE GAME on the second PC. Print Screen = your keyboard to "
-            "this PC / back to the game; F7-F10 are this program's (no hunt in it yet); Ctrl+C here works only while "
+            "this PC / back to the game; F7-F10 are this program's; Ctrl+C here works only while "
             "the keyboard is this PC's")
     reader = source.Reader(frames if frames is not None else source.card_frames(name),
                            ([sh.tap] if sh else []) + [lambda n, t, f: arrivals.append(t)]    # the dashboard's copy first
@@ -581,7 +584,7 @@ def serve_card(out_root, cfg, seconds: float = 0.0, frames=None, name: str = sou
 
     per = None
     try:
-        maps = maps or Maps(cfg, say)
+        maps = maps or Maps(cfg, say, hunts=hunts_here)
         prof = getattr(maps, "profile", None)
         if prof is not None:
             panel.link.about(character=prof.name, file=str(prof.path), file_ok=True)
@@ -898,4 +901,4 @@ def main(a, cfg) -> int:
     return serve_card(a.out, cfg, a.seconds, name=a.card_name, view=not a.no_view, x=a.x, y=a.y, borderless=a.borderless,
                       every=every, dash_prefix=None if getattr(a, "no_dash", False) else PREFIX,
                       port=getattr(a, "arduino", None), port_tick=getattr(a, "arduino_tick", 0.0) or 0.0,
-                      rec_root=Path(bank) / "card", lie_root=Path(bank) / "lie")
+                      rec_root=Path(bank) / "card", lie_root=Path(bank) / "lie", hunts=not a.observe)

@@ -222,7 +222,7 @@ def test_with_the_board_held_the_users_keys_reach_the_looks_and_the_programs_key
     th = threading.Thread(target=user, daemon=True)
     th.start()
     per = FakePerceiver()
-    rc, runs, said = _serve(tmp_path, pics, FakeMaps([per], [104]), hands=hands)
+    rc, runs, said = _serve(tmp_path, pics, FakeMaps([per], [104]), hands=hands, hunts=False)
     stop.set()
     th.join(2)
     assert rc == 0 and len(runs) == 1 and ser.closed
@@ -231,7 +231,7 @@ def test_with_the_board_held_the_users_keys_reach_the_looks_and_the_programs_key
     assert len(keys) >= 6 and keys == [{k: x[k] for k in ("t", "key", "down")} for x in lines][:len(keys)]
     assert {k["key"] for k in keys} == {"q"} and all(0 <= k["t"] <= 9 for k in keys)
     assert hands.owner == "pc1" and any("keys -> this PC" in s for s in told)
-    assert any("hunt (F7): this program hunts with --brain utility" in s for s in said) and any("WITH THE KEYBOARD FORWARDED" in s for s in said)
+    assert any("hunt (F7): this program only looks (--observe) - nothing done" in s for s in said) and any("WITH THE KEYBOARD FORWARDED" in s for s in said)
     assert any("the hook:" in s and "the longest wait" in s for s in said)
     board = [json.loads(x) for x in (tmp_path / "board.jsonl").read_text(encoding="utf-8").splitlines()]
     got = check_board(board)

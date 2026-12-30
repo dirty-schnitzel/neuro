@@ -28,7 +28,7 @@ focused window) and `rec_start` is written - one click. When that recording has 
 blocks free; Exit does the same. A `record` the user started is never quit, but by Exit.
 
 `python -m neuro play` (PLAN-card-hunt C9; `play`, `Program`): this dashboard in card mode, which also starts THE BOT PROGRAM -
-`serve OUT --card --arduino PORT --brain utility --character NAME --no-view` - as its child with no console; two processes, so
+`serve OUT --card --arduino PORT --character NAME --no-view` - as its child with no console; two processes, so
 that no drawing delays the bot's keys and a crash of one is not the other's. One that runs already is attached to, never a
 second one started. Its output goes to OUT/<date_time>_program.log; when it ends, what that file says and the log does not
 show yet is shown there. No program, or one whose board is lost (`about`'s `board`): the Hunt button reads START - the program
@@ -844,13 +844,12 @@ def play(argv=None) -> int:
                                  "--area, --no-rest, --rest-test, --limit, --no-exit-game ...)")
     ap.add_argument("--arduino", default="COM8", metavar="PORT", help="the USB-to-TTL adapter's port (default COM8)")
     ap.add_argument("--character", default="Neuralz", metavar="NAME", help="the character (default Neuralz)")
-    ap.add_argument("--brain", default="utility", help="the brain (default utility)")
     ap.add_argument("--out", type=Path, default=ROOT / "runs" / "card_hunt", help="the runs' folder (default runs/card_hunt)")
     common(ap)
     a, more = ap.parse_known_args(argv)
     a.mode, a.bot_out = "card", str(a.out.resolve())
-    a.bot = ["-m", "neuro", "serve", a.bot_out, "--card", "--arduino", a.arduino, "--brain", a.brain, "--character",
-             a.character, "--no-view", *more]
+    a.bot = ["-m", "neuro", "serve", a.bot_out, "--card", "--arduino", a.arduino, "--character", a.character,
+             "--no-view", *more]
     return show(a)
 
 

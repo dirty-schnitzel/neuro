@@ -1,4 +1,4 @@
-"""The live loop of a hunt with the utility brain (`run` / `serve --brain utility`; PLAN-utility.md B1):
+"""The live loop of a hunt (`run` / `serve` on this PC, with the utility brain; PLAN-utility.md B1):
 
     capture -> the Perceiver + the tracker (us, mobs, players, spawn points, slots, meters; our sent keys handed in)
             -> brain/utility: the Situation, tier 1, tier 2 -> intents
@@ -484,6 +484,14 @@ def area_of(cfg, graph, map_id, area) -> frozenset | None:
     return area
 
 
+def cannot_play(prof, cfg) -> str | None:
+    """Why the bot cannot hunt with this character, or None: it plays those who throw stars - the weapon classes whose throw is measured (config Events.flight)."""
+    if prof.weapon_class in cfg.events.flight:
+        return None
+    carries = f"his weapon ({prof.weapon}) is a {prof.weapon_class}" if prof.weapon_class else "his file names no weapon that is known"
+    return (f"{prof.name} cannot hunt: {carries} and this bot plays star throwers only - the bot that plays the spearman is on the branch spearman-old-bot")
+
+
 def make_brain(cfg, perceiver, style, hz, map_id, graph, area, say):
     """The brain on a perceiver whose tracker runs -> (brain, the hands' library, the profile), the lines said; or
     NotStarted."""
@@ -491,6 +499,8 @@ def make_brain(cfg, perceiver, style, hz, map_id, graph, area, say):
         raise NotStarted("the tracker: it does not run (config Track.shadow, the map's graph) and the utility brain "
                          "reads it")
     prof = perceiver.profile_watch.profile
+    if why := cannot_play(prof, cfg):
+        raise NotStarted(f"the character: {why}")
     if style.combat is None:
         raise NotStarted(f"the style file: {style.path} has no `combat` part (tools/brain/shot_habit.py fit writes it)")
     hands = Path(styles.STYLES) / f"{cfg.motor.style or cfg.utility.hands}.json"
@@ -607,7 +617,6 @@ def hunt_utility(rig, rec, t0: float, until, area=None) -> str:
         brain, lib, prof = make_brain(cfg, perceiver, style, hz, rig.kit.map_id, graph, area, say)
     except NotStarted as e:
         return no(str(e))
-    cfg.motor.use = "new"                        # the tracker needs our keys as sent: always the Motor
     motor = Motor(kb.send, kb.focused, hz, cfg.humanize, link=keyboard.sender(), mcfg=cfg.motor, t0=t0,
                   log_path=rec.out / "keys.jsonl", style=lib, roles=G.roles_of(prof), facts=perceiver.registry,
                   period=1.0 / cfg.perception.bot_fps, attack_holds=attack_holds(prof)).start()

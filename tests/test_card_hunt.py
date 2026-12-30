@@ -183,7 +183,6 @@ def serve(tmp_path, monkeypatch, script, owner="user", dash=None, beeps=lambda: 
     monkeypatch.setattr(profile, "_active", {"name": CHARACTER, "key": None, "profile": None})
     monkeypatch.setattr(hunt_utility.styles, "load", lambda name: combat_style())
     cfg = Config()
-    cfg.utility.use = True
     cfg.perception.map_id = MAP
     monkeypatch.setattr(LATE, "LAST", tmp_path / "card_lateness.json")
     if L0 is not None:
@@ -399,8 +398,7 @@ def test_the_brains_own_stop_gives_the_keys_back_as_they_were(tmp_path, monkeypa
     quiet_after_the_hunt(board)
 
 
-def test_a_hunt_without_the_utility_brain_or_with_the_guard_false_is_refused_and_nothing_is_pressed(tmp_path,
-                                                                                                      monkeypatch):
+def test_a_hunt_with_the_guard_false_is_refused_and_nothing_is_pressed(tmp_path, monkeypatch):
     monkeypatch.setattr(live.Panel, "__init__", _panel_hunts(live.Panel.__init__))
     rc, ctx, said, board, hands = serve(tmp_path, monkeypatch, lambda c, i: None, delay=0.06)
     h = ctx.hunts[0]
