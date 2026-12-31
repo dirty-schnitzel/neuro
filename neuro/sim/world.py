@@ -1106,7 +1106,7 @@ class World:
         m.since, m.v = t, way * m.kind.v
         if m.wide:
             self._inside(m)
-        m.until = self._till(m, t, min(self._hops_at(m, t), t + ((m.hi if way > 0 else m.lo) - m.x) / m.v if m.v and m.hi > m.lo else INF))
+        m.until = self._till(m, t, min(self._hops_at(m, t), t + ((m.hi if way > 0 else m.lo) - m.x) / m.v if m.v and m.hi - m.lo > END_PX else INF))
         self._note(m, t)
 
     def _touches(self, t: float) -> None:
