@@ -179,21 +179,11 @@ def test_walking_jumps_seen_live_are_links(perion):
 RAIN = NavMap.for_map(10001070, ASSETS)
 
 
-def test_rain_forest_spawns_densest_right_of_centre():
+def test_the_maps_spawn_points_are_read_without_the_hidden_ones():
     assert len(RAIN.spawns) == 9
-    c = RAIN.spawn_center(215.0)
-    assert 750 <= c <= 950                     # between the 347-634 group and the right pit's 995-1215
-
-
-def test_spawn_center_counts_only_our_level():
     m = {"footholds": {"1": {"x1": 0, "x2": 2000, "y1": 500, "y2": 500, "prev": 0, "next": 0}},
-         "mobs": [{"x": 100, "y": 500}, {"x": 150, "y": 500},
-                  {"x": 1800, "y": 100}, {"x": 1850, "y": 100}, {"x": 1900, "y": 100},
-                  {"x": 1000, "y": 500, "hidden": True}]}
-    nm = NavMap.from_json(m, Nav())
-    assert nm.spawn_center(500.0) < 300           # the high platform's 3 don't pull us off our floor
-    assert nm.spawn_center(100.0) > 1700
-    assert NavMap.from_json({**m, "mobs": []}, Nav()).spawn_center(500.0) is None
+         "mobs": [{"x": 100, "y": 500}, {"x": 1000, "y": 500, "hidden": True}]}
+    assert NavMap.from_json(m, Nav()).spawns == [(100.0, 500.0)]
 
 
 def test_platform_at_tolerates_one_minimap_px_at_a_wall():

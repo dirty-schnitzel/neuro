@@ -61,11 +61,6 @@ LISTS = ("h", "g")              # a burst's holds and gaps (loot, buff)
 _INV = NormalDist().inv_cdf
 
 
-def swing_tier(sw: float) -> int:
-    """The attack-speed tier of a swing length (0.80 s x (10 + tier) / 16)."""
-    return round(sw * 16 / 0.80 - 10)
-
-
 class Pool:
     def __init__(self, items: list, kind: str, rng: random.Random):
         self.items, self.kind = items, kind
