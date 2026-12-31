@@ -1440,6 +1440,25 @@ EXP and kills of the 5 minutes are reported, not judged. `run` and `serve` on th
 **The way back:** a tag `before-switch` on the commit 7a starts from, pushed. Every commit can be taken back alone; after the merges, by reverting the merge commit. `spearman-old-bot` (02d3ea32) holds both bots as they were on 2026-12-30.
 **Owed by others:** `neuro sim exam whole` (PLAN-simulator; about an hour) runs once, after 7d has changed `gamedata.py`, not before.
 
+### 7a, the report (2026-12-31): DONE, every row of the gate MET
+Branch `switch-build`, pushed: e6127e67 (the bench on this brain, `card_same.py`), 8460494d (the moves), 153f83b8 (the Perceiver without `world.py`), 2bbe3f01 (the command line), 55d61d89 (the old loop's tests).
+The tag `before-switch` = 27e4793b. No file was deleted. The manager checked the stored outputs. They are in `F:\dev\maple-corpus\work\utility-plan\step7\7a\`; the "before" copy is its `before\`.
+| Row | Result |
+|---|---|
+| **K** | 12 of 12 simulated hunts equal, on parts 2, 3 and the end. Rests came in the three set up for them. JenkinsJob2 has 0 kills on two of the maps: those two test little of the shooting |
+| **P** | 0 of 5,574 looks differ over 7 stays. The camera lost: `20261222_002425_card#0` + `#2`, 34 looks without it; this PC's capture: `20261210_103325_2#0`, 300-330 s |
+| **S** | a look's mean, paired: Swamp II 16.87 -> 16.19 ms (-0.68), The Burnt Land I 22.48 -> 21.80 (-0.69), Henesys Hunting Ground II 17.77 -> 17.24 (-0.53). The Burnt Land I's p99 does not move (40.7 -> 40.8), as the review said |
+| **B** | the bench's tick p50 15.66 -> 14.53 ms (six rounds in turns); the brain's own test 0.560-0.590 -> 0.558-0.562 ms, 12 of 12 under 0.6 on a quiet PC. Beside other jobs it reads 0.61-0.76: load |
+| **T** | the whole suite on 55d61d89: 169 files, 3,829 passed, 0 failed; `test_window.py`'s known failure passes on a quiet PC |
+| **N** | 158 modules import with the 14 old ones blocked, and 170 tests run so |
+
+- **`obs.mobs`** is the tracker's confirmed records on every look; the mobs a look are 0.964 to 0.993 of before on the exam's four maps, 1.071 on The Burnt Land I (the review: 0.96 to 0.99, 1.07).
+- **The old loop's tests:** none is dropped; `tests_old_loop.md` in the outputs has them one by one. Only `test_fit_path`'s half about the looks at lost tracks has no counterpart: that look is on 7b's list.
+- **Settled by the executor:** a hunt is refused to every character whose weapon has no measured throw, not only the spearman; `--observe` with a hunt's options is refused; the record's `platform` is a graph node now, no navmap id.
+- **Outside the list, plain seams, mended:** `tools/perc/track/hidden_replay.py`, `neuro/dash/view.py`'s part names.
+- **For 7b:** the source texts in `track/facts.py` still name `brain/reach.py` and travel in the `fact` events that P digests: P runs first, then the texts change in both copies and P runs again. The bench's baseline is taken anew after the cut. `utility-build` is not merged before K: its `Utility.rope_wait_px` 20 -> 0 changes every digest.
+- **A slip:** the executor's jobs ran beside the user's hunts of 2026-12-30/31 from about 23:59 to 00:07 (stop rule 5); since then every job starts through a guard that waits for hunts.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
