@@ -1,9 +1,9 @@
-"""The fit in shadow (PLAN-perception.md step 3.3) on the gate clips: the replay's own rows (FrameFacts v3 fit /
+"""The fit in shadow (PLAN-perception.md step 3.3): a replay's own rows (FrameFacts v3 fit /
 fit_ms / fit_hints beside the tracker's tracks of the same frame).
 
-    python tools/perc/fit/shadow.py [--clips a,b] [--fp FINGERPRINT] [--r 20]
+    python tools/perc/fit/shadow.py RUN/replay/NAME.jsonl [...] [--r 20]
 
-Per clip (the working tree's gate replay RUN/replay/fp_<fp>_<clip>.jsonl, tools/perc/replay/gate.py):
+Per replay:
 - fit vs today's well-sighted tracks (tracks.py's rule `well`): a fit mob of the track's type within --r px in x and
   y = found; another type there = a type disagreement; the S6 numbers came from separate fit runs on the same frames.
 - the hints (Fitter.hints): coasting track-frames (confirmed, on screen, src none) and how many the fit found anyway /
@@ -19,10 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).parent))
-sys.path.insert(0, str(ROOT / "tools" / "perc" / "replay"))
-import gate  # noqa: E402
 from tracks import well  # noqa: E402
 
 LIVE = ("live", "hit", "hidden", "dying")
@@ -74,18 +71,12 @@ def clip(rows, r):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--clips", default=None)
-    ap.add_argument("--fp", default=None, help="the replays' fingerprint (default: the working tree's)")
+    ap.add_argument("replays", type=Path, nargs="+")
     ap.add_argument("--r", type=int, default=20)
     a = ap.parse_args()
-    fp = a.fp or gate.fingerprint(None)
-    clips = a.clips.split(",") if a.clips else list(gate.CLIPS)
-    print(f"fit in shadow, replays fp {fp}, r {a.r} px")
-    for c in clips:
-        p = ROOT / gate.CLIPS[c][0] / "replay" / f"fp_{fp}_{c}.jsonl"
-        if not p.exists():
-            print(f"  {c}: no replay {p.name}")
-            continue
+    print(f"fit in shadow, r {a.r} px")
+    for p in a.replays:
+        c = f"{p.resolve().parents[1].name} {p.stem}"
         d = clip([json.loads(line) for line in open(p, encoding="utf-8")], a.r)
         pc = lambda x, n: f"{100 * x / n:.1f}" if n else "-"  # noqa: E731
         ms = np.array(d["ms"]) if d["ms"] else np.zeros(1)
