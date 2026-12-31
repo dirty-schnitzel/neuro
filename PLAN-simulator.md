@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-31 10:52
-- **Now:** every step and the code review are done; pull requests 3 and 4 are merged, all of it is in `utility-build` and `switch-build`; two faults to mend before the last exam ("Before the last exam")
-- **Running:** nobody
-- **Waiting on the user:** the word for the two fixes ("Before the last exam"; recommended: one small executor session, before PLAN-utility's 7d ends)
+- **Updated:** 2026-12-31 17:43
+- **Now:** every step and the code review are done and merged into `utility-build`; the two faults are being mended ("Before the last exam")
+- **Running:** an executor (an agent of the manager's session) in `.claude/worktrees/sim-fixes`, branch `sim-fixes` off `utility-build` 6a6d5c3d, since 2026-12-31
+- **Waiting on the user:** nothing now; then the merge of `sim-fixes`
 - **Blocked by:** the exam: the two fixes, and PLAN-utility's 7d (it changes `gamedata.py`)
 - **Needs:** about an hour of a quiet PC for the exam
 - **Next:** the two fixes; `neuro sim exam whole` once after 7d; `dev` by PLAN-utility's 7c merges; then the plan is closed and `sim-build` may go. Maps with other players: to be decided ("Decisions in force")
@@ -609,9 +609,9 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **An experiment begun before the review needs another name to go on.** The app has to be started anew to have all of this.
 - **For PLAN-movement, asked by the user on 2026-12-28:** their 15 minutes on the Swamp against MV-4d's kept version in the simulator (40 runs of 600 s): hits a kill 0.110 | 0.293 (its best run 0.160), touches a kill 0.182 | 0.422, EXP an hour 58,474 | 47,665, kills an hour 1,211 | 963, casts a kill 2.23 | 2.36. One play with 37 hits, in bunches.
 
-### Before the last exam, 2026-12-31 (found by the manager while answering PLAN-utility's 7d; read in the code, not run)
+### Before the last exam, 2026-12-31 (the user: "yes an executor for both", "run the executor via agent in this session")
 - **1. A marked hunt with an old brain breaks.** The last exam on disk (2026-12-29 10:41, engine d1baf7f2, `reports\20261229_104134_d1baf7f2`) read one hunt only, "marks 1": 19 of its 48 runs broke off, `'Where' object has no attribute 'ways'`. `neuro/sim/players/record.py:203` asks `w.ways.secs`, which dc61b7f7's `where.py` does not have;
-  still so on `switch-build`. So the reviewed code has no whole exam yet.
+  still so on `switch-build`. So the reviewed code has no whole exam yet. Known since step 7 (`step-7.md`: "The three marks stays: NOT USABLE"); only those three stays, none in the gate.
 - **2. The endless loop on map 10005070** (`neuro/sim/world.py`, `_set_out`): found by PLAN-utility, with the fix proposed and a test ("Decisions in force" there). No experiment on that map until then.
 - **Both before the exam,** so that its hour is spent once. The hunts' commits (0d62275, 2563dbf, 315b5e96, 4697f881, 6b4f6a21, dc61b7f7) must stay reachable in git, or the exam cannot play them: merge commits, no squash.
 
