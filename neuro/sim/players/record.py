@@ -31,7 +31,7 @@ DEAD_PX = 90.0
 EXP_AFTER_KEY = (0.44, 0.47, 0.49, 0.50, 0.52, 0.54, 0.55, 0.56, 0.58, 0.60, 0.61, 0.63, 0.64, 0.66)      # s, the killing key -> the EXP number (a recording's)
 WALKED_S = 0.05                         # a walk key's up -> where our way of it is measured to
 KNOWS_S = 1 / 60                        # `early`: a landing is told by the world's grid, so the free moment is known this finely, beside half a look
-HOME_S = 15.0                           # `late_home`: this much later than the leash and the way home
+HOME_S = 15.0                           # `late_home`: this much later than the leash and the way home (None: a way home of the run is not known, so neither is what came late)
 SIDES = {"left": -1, "right": 1}
 
 
@@ -60,7 +60,7 @@ class Record:
         self.dead = [0.0]
         self.buff_casts, self.buff_asks, self.buff_runs = [], [], []
         self.gone_wrong: list = []              # a `go` or an approach to an unmarked place
-        self.away: list = []                    # [off the marks since, until, node, the way home's seconds foretold then]
+        self.away: list = []                    # [off the marks since, until, node, the way home's seconds foretold then (None: the brain cannot tell)]
         self.where_s: Counter = Counter()       # seconds by what the goal was doing
         self.lone: list = []                    # seconds standing with nothing done, a stretch each
         self._early, self._ups, self._numbers = [], [], {}
@@ -200,9 +200,12 @@ class Record:
         if self.p.marks is not None and s.seen and s.place == "stand":
             home = w.home(s.floor)
             if not home and (not self.away or self.away[-1][1] is not None):
-                secs = w.ways.secs(int(s.floor), float(s.x))
-                marked = [w.home(int(n)) for n in w.P.point_node]
-                self.away.append([t, None, int(s.floor), float(secs[marked].min())])
+                ways, way = getattr(w, "ways", None), None                          # (none: the brain of a hunt of before its `ways`, which exam.py lets play again)
+                if ways is not None:
+                    secs = ways.secs(int(s.floor), float(s.x))
+                    marked = [w.home(int(n)) for n in w.P.point_node]
+                    way = float(secs[marked].min())
+                self.away.append([t, None, int(s.floor), way])
             elif home and self.away and self.away[-1][1] is None:
                 self.away[-1][1] = t
         self.where_s[log["goals"]["combat"]["terms"]["state"] if log.get("goals") else "-"] += tick
@@ -271,8 +274,8 @@ class Record:
         c, w, m = self.b.combat, self.b.combat.where, counted(self.w.events)
         ms, stats = sorted(self.b.ms), c.stats
         n = Counter({"/".join(map(str, w.P.grounds[k].nodes)): v for k, v in self.by_ground.items()})
-        away = [[round(a, 1), None if b is None else round(b - a, 1), x, round(y, 1)] for a, b, x, y in self.away]
-        late = [a for a, (t, till, _, way) in zip(away, self.away) if (seconds if till is None else till) - t > w.cfg.leash_s[1] + way + HOME_S]
+        away = [[round(a, 1), None if b is None else round(b - a, 1), x, None if y is None else round(y, 1)] for a, b, x, y in self.away]
+        late = None if any(x[3] is None for x in self.away) else [a for a, (t, till, _, way) in zip(away, self.away) if (seconds if till is None else till) - t > w.cfg.leash_s[1] + way + HOME_S]
         q = lambda v, p: round(v[min(len(v) - 1, int(p * len(v)))], 3) if v else None               # noqa: E731
         lone = sorted(x for x in self.lone if x > 0)
         return {"kills": m.kills, "grounds": dict(n.most_common()), "stuck": stats["stuck"], "casts": m.casts, "touches": m.touches, "hits": m.hits,

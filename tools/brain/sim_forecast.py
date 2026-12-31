@@ -76,7 +76,8 @@ def misses(x: dict) -> list:
     r = x["arena"]
     return [n for n, f in (("stuck", r["stuck"]), ("fell out", r["fell"]), ("stop", r["stop"] or r["late_stop"]), ("died", r["died"] is not None),
                            ("a key down at the end", x["down_at_end"]), ("kills from under 3 floors", x["mode"] == "roam" and len(r["grounds"]) < 3),
-                           ("went to an unmarked place", x["mode"] == "marks" and r["wrong_n"]), ("home late", x["mode"] == "marks" and r["late_home"])) if f]
+                           ("went to an unmarked place", x["mode"] == "marks" and r["wrong_n"]), ("home late", x["mode"] == "marks" and r["late_home"]),
+                           ("home late or not: not known", r["late_home"] is None)) if f]
 
 
 def table(a, rows) -> None:
