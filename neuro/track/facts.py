@@ -352,7 +352,7 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
     typed = prof.weapon_type in (attacks.get("weapons") or {})
     ranged = prof.weapon_class in RANGED
     f.put("us.reach", f"attacks.json weapons.{prof.weapon_type}" if typed and not ranged else None,
-          "boxes per stance", "assets/mcw/attacks.json (Afterimage), read by brain/reach.py" if not ranged else
+          "boxes per stance", "assets/mcw/attacks.json (Afterimage), read by track/reach.py" if not ranged else
           f"a {prof.weapon_class} throws or shoots: its reach is the skill's, not a swing box", t)
     swing = swing_rule(attacks, prof.weapon_type, aspd) if typed else None
     f.put("us.job", prof.job, "the client's job id", src, t)
@@ -363,11 +363,11 @@ def add_profile(f: Facts, prof, skills: dict | None = None, attacks: dict | None
             f.put(f"item.{i.key}.gives", None, "points", "not measured yet (track/measure.py: the HUD step after "
                                                          "the key)", t)
     f.put("us.swing_min_s", swing_min_rule(attacks, prof.weapon_type, aspd) if typed else None, "s",
-          "the rule, the weapon's shortest stance: stance ms x (10 + attackSpeed) / 16 (brain/reach.py)", t)
-    f.put("us.swing_s", swing, "s", "the rule: the longest stance's ms x (10 + attackSpeed) / 16 (brain/reach.py; "
+          "the rule, the weapon's shortest stance: stance ms x (10 + attackSpeed) / 16 (track/reach.py)", t)
+    f.put("us.swing_s", swing, "s", "the rule: the longest stance's ms x (10 + attackSpeed) / 16 (track/reach.py; "
           "game_rules.md F1; not measured live - PLAN-tracker step 6b)", t)
     f.put("us.stance_ms", stance_rule(attacks, prof.weapon_type, aspd) if typed else None,
-          "ms [frame-exact, rounded up to 30]", "the rule per frame at us.attack_speed (brain/reach.py stance_ms; "
+          "ms [frame-exact, rounded up to 30]", "the rule per frame at us.attack_speed (track/reach.py stance_ms; "
           "attacks.json stance_frames)", t)
     missing = prof.missing(skills)
     for s in prof.skills:
