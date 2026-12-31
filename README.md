@@ -147,7 +147,7 @@ python -m pytest
 
 About 3,700 tests, and none of them need the game: perception on real recorded frames, the brain on made-up
 situations and in the simulator, the hands on a fake clock, and a **speed check**. Every pytest run ends with a
-`bot speed` line. It replays 45 fight frames through a look of the live bot and fails if that got more than 25 %
+`bot speed` line. It replays 40 fight frames through a look of the live bot and fails if that got more than 25 %
 (+2 ms) slower than this machine's baseline.
 
 ## 🗂️ Layout
