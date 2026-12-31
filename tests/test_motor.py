@@ -1,5 +1,5 @@
 """The Motor and its key clock (neuro/motor/; PLAN-motor step M1): a fake clock and a fake serial port - no thread
-(but one test), no board, no game. The first block states the KeyDriver's verbs as tests/test_keys.py does."""
+(but one test), no board, no game. The first block states the verbs."""
 import json
 import time
 

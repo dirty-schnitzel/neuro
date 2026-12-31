@@ -1,5 +1,5 @@
 """THE MOVER (PLAN-movement V10, step MV-3): a way to a place made as legs - the walk to a take-off, the link's gesture, a climb, an exit, the walk on -
-on the links of nav/links.py, each a gesture of the Motor. For the utility brain; brain v2 and `goto` keep brain/moves.py and brain/travel.py.
+on the links of nav/links.py, each a gesture of the Motor.
 
     ways = Ways(places, motion, cfg)        the links and seconds of the facts in force (links.Nets: other facts are built beside the tick)
     ways.secs(node, pos, delay)             seconds from there to each of the places' standing points;  ways.to(...): the legs to any place, their seconds

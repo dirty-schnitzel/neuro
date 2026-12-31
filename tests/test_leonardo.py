@@ -88,7 +88,7 @@ def test_start_releases_everything_then_sets_the_mode():
 def test_down_and_up_go_out_once():
     leo, ser, _ = link()
     leo.send("q", False)
-    leo.send("q", False)          # the KeyDriver's repeat of a held key: Windows repeats a real keyboard itself
+    leo.send("q", False)          # down already: Windows repeats a real keyboard's held key itself
     leo.send("left", False)
     leo.send("q", True)
     leo.send("q", True)

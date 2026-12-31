@@ -748,7 +748,7 @@ def test_a_stay_the_bot_played_in_during_a_serve_recording_is_bot():
 
 
 def test_a_hunts_keys_are_the_bots_without_a_key_log_or_with_the_motors_own(tmp_path):
-    """The Motor (`--motor new`) writes the bot's keys into the hunt's keys.jsonl, each marked "inj": still a bot
+    """The Motor writes the bot's keys into the hunt's keys.jsonl, each marked "inj": still a bot
     hunt, not an observe run (the player's keys, unmarked)."""
     assert corpus.bot_keys(tmp_path)
     (tmp_path / "keys.jsonl").write_text("".join(json.dumps({"t": t, "key": "z", "down": d, "inj": True}) + "\n"

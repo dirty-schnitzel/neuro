@@ -14,7 +14,7 @@ Safety that does not depend on the brain:
   * the game window moved -> paused the same way until it rests, then the capture is re-aimed; not 1366x768 any
     more (resized, minimized, gone) -> paused until it is (runtime/window.py)
   * no clean scene model for the map / not a native 1366x768 window -> the hunt doesn't start (`refuse`)
-  * the scene camera not found mid-hunt -> every key released, no presses until it is found again (hunt_v2)
+  * the scene camera not found mid-hunt -> every key released, no presses until it is found again (hunt_utility)
   * Stop (HP) -> release, alarm beep, end the hunt
   * Stop (Lie Detector) -> release, keep sounding a siren until its window is gone (the user answers it), end;
     serve records every Lie Detector meanwhile, between hunts too, into the corpus' lie/ (`_lie_clip`)
@@ -217,13 +217,11 @@ def _load_map(rig: "Rig", map_id: int, say) -> bool:
             kit.dev = None
         scene, why = _load_scene(map_id) if kit.dev is not None else (None, "no CUDA GPU (torch)")
         if scene is not None:
-            from ..cover import Cover
             from ..perception.fit import Fitter
             torch.backends.cudnn.benchmark = True                  # (as the deleted GPU detector set it)
             t = time.perf_counter()
             kit.scene, kit.fitter = scene, Fitter(scene, map_id, mcw)
             kit.fitter.warm()
-            kit.cover = Cover.for_map(map_id, mcw)
             groups = sum(it[0] == "group" for g in scene.groups.values() for it in g)
             say(f"scene camera + fit: {kit.fitter.G} poses, {groups} pre-composed background groups of "
                 f"{len(scene.backs)} layers; built in {time.perf_counter() - t:.2f} s")
@@ -252,7 +250,7 @@ def _load_map(rig: "Rig", map_id: int, say) -> bool:
 
 
 def refuse(rig: "Rig") -> str | None:
-    """Why a hunt (or a goto) can't start here, or None. It needs the scene camera + the fit (the only mob
+    """Why a hunt can't start here, or None. It needs the scene camera + the fit (the only mob
     perception there is): a loaded map with a clean scene model, and the game window at its native 1366x768 (the
     scene model is pixel-exact; a resampled picture never registers)."""
     kit = rig.kit
@@ -395,16 +393,13 @@ def _lie_taped(rig: Rig, tape, say) -> None:
 
 
 def _hunt(rig: Rig, rec: Recorder, t0: float, until, observe: bool = False, area=None) -> str:
-    """A hunt (runtime/hunt_v2.py; `area`: platform mode's marked platforms) or, `observe`, a recording: perceive
+    """A hunt (runtime/hunt_utility.py; `area`: platform mode's marked nodes) or, `observe`, a recording: perceive
     and record only until `until()` returns a reason - no brain, no key ever sent or released (the player plays;
     Keyboard.release_all would send key-ups for the arrows / shift / attack and cut the player's own jumps), the
     player's keys -> keys.jsonl. A Lie Detector still sounds the siren. Returns the status."""
     if not observe:
-        if rig.cfg.utility.use:                  # `--brain utility` (PLAN-utility.md): its own loop, on the tracker
-            from .hunt_utility import hunt_utility
-            return hunt_utility(rig, rec, t0, until, area=area)
-        from .hunt_v2 import hunt_v2
-        return hunt_v2(rig, rec, t0, until, area=area)
+        from .hunt_utility import hunt_utility
+        return hunt_utility(rig, rec, t0, until, area=area)
     cfg, kb, screen = rig.cfg, rig.kb, rig.screen
 
     def say(msg):
@@ -421,8 +416,8 @@ def _hunt(rig: Rig, rec: Recorder, t0: float, until, observe: bool = False, area
     say(f"recording your keys -> keys.jsonl" + (f" - FAILED: {keylog.error}" if keylog.error else ""))
     status, start, frames_n = "ok", time.perf_counter(), 0
     from .pace import Pacer, checked_grab
-    pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps, tap=getattr(rig, "tap", None))   # the bot's rate:
-    say(f"rate: perceiving {pacer.bot_fps} times a second (a recording gets every frame)")          # hunt_v2.py
+    pacer = Pacer(checked_grab(screen, kb), cfg.perception.bot_fps, tap=getattr(rig, "tap", None))   # the bot's rate: pace.py
+    say(f"rate: perceiving {pacer.bot_fps} times a second (a recording gets every frame)")
     try:
         while (reason := until()) is None:
             try:
@@ -505,7 +500,7 @@ def run(out: Path, seconds: float, cfg: Config, focus: bool = True, frames_every
 
 
 def _platform_here(rig: Rig, say, frame=None):
-    """Between hunts (F9): (map id, platform id, its description) we stood on in `frame` (grabbed at the press; the
+    """Between hunts (F9): (map id, graph node id, its description) we stood on in `frame` (grabbed at the press; the
     first F9 on a map loads it, ~20 s live, and we may have walked on by then), from the minimap - the map
     recognised first (as at F7).
     None (said why) when it can't tell: the minimap is covered / closed, we're on a rope or in the air."""
@@ -522,17 +517,14 @@ def _platform_here(rig: Rig, say, frame=None):
         return None
     loc.follow(frame)
     w = loc.where(hud.minimap_dot(frame, loc.dot_box()))
-    if w is not None and rig.cfg.utility.use:             # the utility brain's area is the tracker's graph nodes
-        return _node_here(rig, say, w)
-    if w is None or w.platform is None:
+    if w is None:
         say("not standing on a platform (rope / air / no minimap dot): stand on it and try again")
         return None
-    from .hunt_v2 import describe_platform
-    return rig.cfg.perception.map_id, w.platform, describe_platform(loc.navmap, w.platform)
+    return _node_here(rig, say, w)                        # (a hunt's area is the tracker's graph nodes)
 
 
 def _node_here(rig: Rig, say, w):
-    """`_platform_here` for the utility brain (PLAN-utility.md step 1: the marks are GRAPH NODE ids, track/graph.py -
+    """`_platform_here`'s answer (PLAN-utility.md step 1: the marks are GRAPH NODE ids, track/graph.py -
     navmap builds its platforms otherwise on 39 maps): the node whose surface is nearest our minimap position `w`,
     by navmap.platform_at's own rule (within Nav.surface_tol; the minimap's x is one of its px = 16 map px coarse,
     so that far either side is tried). None (said why): no graph, or no node there."""
@@ -551,8 +543,7 @@ def _node_here(rig: Rig, say, w):
 
 
 def _mark_here(rig: Rig, marks: Marks, say, out_root: Path):
-    """F9 between hunts: mark / unmark the platform we stand on (platform mode only; with the utility brain: the
-    graph node, `_node_here`)."""
+    """F9 between hunts: mark / unmark the platform we stand on (platform mode only): its graph node, `_node_here`."""
     key = rig.cfg.keys.mark.upper()
     if marks.mode != "platform":
         say(f"{key}: platform marks are for platform mode ({rig.cfg.keys.mode.upper()} to switch)")
@@ -807,10 +798,9 @@ def serve(out_root: Path, cfg: Config, frames: int = 0,
             link.where = {"hunt": hunts, "map": rig.cfg.perception.map_id,
                           "map_name": _map_name(rig.cfg.perception.map_id), "character": rig.watch.profile.name}
             say(f"hunt #{hunts} started -> {out} (map {rig.cfg.perception.map_id}, {_picture(rig.screen, cols)})")
-            rec.log.write(f"map {rig.cfg.perception.map_id} {_map_name(rig.cfg.perception.map_id)}\n")  # livemap
-            if area:                             # (livemap reads "marked platforms": navmap ids, not graph nodes)
-                rec.log.write(f"marked {'nodes' if cfg.utility.use else 'platforms'} "
-                              f"{','.join(map(str, sorted(area)))}\n")
+            rec.log.write(f"map {rig.cfg.perception.map_id} {_map_name(rig.cfg.perception.map_id)}\n")
+            if area:
+                rec.log.write(f"marked nodes {','.join(map(str, sorted(area)))}\n")
             chirp(True)
             tape.hunt_began(hunts, out, bot=not observe)
             status = "aborted"

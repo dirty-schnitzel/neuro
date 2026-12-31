@@ -19,9 +19,8 @@ PLACE: the graph's one rule (track/graph.py: stand / rope / air; we climb) with 
 ROPES NEED A KEY (the user, 2026-11-26: "They are grabbed by pressing up or down"): when our keys are known, a rope the
 rule puts us on that we were not on the frame before is a GRAB, taken only with up or down down at it (pressed within
 grab_s before the frame); staying on it needs no key; a jump or a fall past a rope without the key is not on it,
-whatever the speed (no speed test: try 2's broke 22 grabs from a jump). Our keys unknown (live, until PLAN-tracker step
-9 hands them in): the plain rule. Then the stuck cases nav/selfstate.py found live (its docstring; each one a test in
-tests/test_track_us.py):
+whatever the speed (no speed test: try 2's broke 22 grabs from a jump). Our keys unknown (a replay without
+them): the plain rule. Then the stuck cases found live with the first bot (each one a test in tests/test_track_us.py):
   - hovering: off every surface, not moving (HOVER_V) for HOVER_S, within HOVER_TOL of a rope's x at its height = on
     that rope (ladder 778's tag reads x +10 px, past rope_tol); once on a rope we stay on it within HOVER_TOL while not
     moving sideways;
@@ -30,8 +29,8 @@ tests/test_track_us.py):
     found, it holds until we move HANG_MOVE;
   - off every surface + still HOVER_S, no rope, at a platform's surface height just past its end (within HOVER_TOL,
     LEDGE_TOL in y) = standing on its end (x clamped onto it); it holds until we move HANG_MOVE.
-  (SelfState's "tag and minimap both under the floor next to a ladder" needs no rule here: the minimap is not used,
-  and an exact tag 13 px under a floor is not standing on it.)
+  (Tag and minimap both under the floor next to a ladder: no rule is needed, the minimap is not used, and an exact tag
+  13 px under a floor is not standing on it.)
 vx, vy: least squares over our last VEL_S of sightings. `facing` (-1 / +1; 0 unknown): the side of the walk key that is down
 alone, or was last; a swing puts a turn off to its end (neuro/facing.py; the swings from `cast`: known once their MP step is
 seen): a belief from our keys, nothing on screen is read for it. `act`: climb (rope) / air / walk (standing, |vx| >= HOVER_V) / stand. The swing,
@@ -52,15 +51,15 @@ from ..config import Track
 from ..facing import Faces
 from .graph import NONE, PLACES, ROPE, STAND
 
-HOVER_S = 0.25                    # s off every surface without moving = holding on to something (nav/selfstate.py)
+HOVER_S = 0.25                    # s off every surface without moving = holding on to something
 HOVER_V = 30.0                    # px/s: "not moving" on both axes
 HOVER_TOL = 16.0                  # px from a rope's x for a hovering body to count as on it
 STUCK_S = 0.4                     # s a walk key is held without moving: we aren't on a floor
 STUCK_V = 5.0                     # px/s
 HANG_MOVE = 4.0                   # px: a found hang / ledge lasts until we move this far
 ATTACK_FREEZE_S = 0.9             # s after any other key in which standing still proves nothing (a swing ~0.8 s)
-LEDGE_TOL = 9.0                   # px: our feet at a platform end's surface height (SelfTracker's ground_tol)
-LEDGE_REACH = 20.0                # px: a ladder "spans our height" within this of its ends (SelfTracker._ladder_near)
+LEDGE_TOL = 9.0                   # px: our feet at a platform end's surface height
+LEDGE_REACH = 20.0                # px: a ladder "spans our height" within this of its ends
 VEL_S = 0.2                       # s of sightings for vx, vy
 WALK = ("left", "right")
 GRAB = {"up", "down"}                     # a rope is grabbed with one of these down (the user, 2026-11-26)
@@ -343,7 +342,7 @@ class Us:
         self.tag = OurTag(self.cfg)
         self.place = Place(self.graph, self.cfg) if self.graph is not None else None
         self.held = set()
-        self.keys_known = False              # our keys were ever handed in (live: with the Motor, `--motor new`)
+        self.keys_known = False              # our keys were ever handed in (live: always, the Motor's)
         self.faces, self.facing = Faces(), 0
         self.seen = False
         self.exact = False                   # ... by the whole tag or its own edge (not "part", some px off): to be measured from

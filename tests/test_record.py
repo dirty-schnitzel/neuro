@@ -113,7 +113,7 @@ def test_a_recording_carries_the_facts_of_the_day_and_the_mouse_buttons(tmp_path
     s = json.loads((rec / "session.json").read_text(encoding="utf-8"))
     cfg = Config()
     assert code == 0 and s["by"] == "record" and s["labels"] == ["expiry", "exploration"]
-    assert s["config"]["keys"]["attack"] == cfg.keys.attack and s["config"]["combat"]["weapon"] == cfg.combat.weapon
+    assert s["config"]["keys"]["attack"] == cfg.keys.attack and s["config"]["utility"]["style"] == cfg.utility.style
     assert before - 1 <= s["epoch"] <= time.time() + 1 and s["started_utc"].endswith("+00:00")
     assert set(s["code"]) == {"commit", "branch", "dirty"} and s["capture"]["kind"] == "fake"
     assert "picture" in s["capture"] and "frames.jsonl" in s["inputs"]

@@ -139,7 +139,7 @@ class Keyboard:
         self.held.discard(key)
 
     def send(self, key: str, up: bool) -> None:
-        """One raw key event, no pause, no focus check (runtime.keys.KeyDriver does its own timing + focus)."""
+        """One raw key event, no pause, no focus check (the Motor does its own timing + focus)."""
         _send(key, up)
         (self.held.discard if up else self.held.add)(key)
 

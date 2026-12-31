@@ -1,11 +1,10 @@
-"""serve's hunting MODE and PLATFORM MARKS (brain v3 step 3, Platform mode; the user 2026-11-09).
+"""serve's hunting MODE and PLATFORM MARKS (Platform mode; the user 2026-11-09).
 
-    F10  next mode, only while no hunt runs: auto (brain v2's hunt anywhere) -> platform -> auto (path mode later)
+    F10  next mode, only while no hunt runs: auto (hunts anywhere) -> platform -> auto (path mode later)
     F9   platform mode, only while no hunt runs: mark / unmark the platform we stand on (map recognised first)
-    F7   platform mode: hunts only on this map's marked platforms (goal HuntArea); none marked -> no hunt
+    F7   platform mode: hunts only on this map's marked platforms; none marked -> no hunt
 
-With the utility brain (`--brain utility`, PLAN-utility.md step 1) a mark is a GRAPH NODE id (track/graph.py: runner.
-_node_here), the hunt's area; with brain v2 it is navmap's platform id, as before.
+A mark is a GRAPH NODE id (track/graph.py: runner._node_here); the marked ones are the hunt's area.
 
 Marks are kept per map until serve ends (nothing saved to disk): back on a map, its marks are back. A hunt is bound to
 the marks taken before its F7.
@@ -16,7 +15,7 @@ MODES = ("auto", "platform")
 class Marks:
     def __init__(self):
         self.mode = MODES[0]
-        self.by_map = {}                                  # map id -> set of platform ids
+        self.by_map = {}                                  # map id -> set of graph node ids
 
     def next_mode(self) -> str:
         self.mode = MODES[(MODES.index(self.mode) + 1) % len(MODES)]

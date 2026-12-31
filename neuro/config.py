@@ -185,23 +185,6 @@ class Safety:
 
 
 @dataclass
-class Combat:
-    """Brain-v2 combat. Reach comes from the client's attack boxes for this weapon type (brain/reach.py),
-    never a constant here."""
-    weapon: str | None = None       # attacks.json weapon type for one run (--weapon); None = the character's weapon:
-                                    # its profile names it, assets/mcw/weapons.json gives the type (Mithril Pole Arm:
-                                    # poleArm)
-    attack_speed: int | None = None  # the weapon's attackSpeed for one run (--attack-speed; 2 fastest .. 9, a Booster
-                                    # takes 2 off); None = the profile's weapon's (Mithril Pole Arm 8). Sets the swing
-                                    # length (brain/reach.py swing_s: polearm 0.90 s)
-    throw_px: float = 250.0         # a claw's reach in brain v2: its throw's box 0..this px in front of us (the user,
-                                    # 2026-12-09: a default until the skill's own box is wired - PLAN-utility; step 5b
-                                    # measured Lucky Seven's 0-430 px: track/events.py, config Events.reach)
-    skill_mp: int = 12              # MP the attack skill needs (Power Strike lv 20: 12); below it, with no MP potions,
-                                    # swing with keys.basic_attack
-
-
-@dataclass
 class Humanize:
     """No fixed intervals between actions: every press length, pause and wait is randomized."""
     jitter: float = 0.25            # each wait / press length is scaled by a random factor in 1 +- jitter
@@ -209,9 +192,9 @@ class Humanize:
     tap_gap_s: float = 0.035        # pause after a tap (varied)
     react_min_s: float = 0.005      # pause before a new key goes down: uniform in [min, max]
     react_max_s: float = 0.030
-    release_min_s: float = 0.0      # KeyDriver: pause before a dropped key comes up: uniform [min, max]
+    release_min_s: float = 0.0      # the Motor: pause before a dropped key comes up: uniform [min, max]
     release_max_s: float = 0.015
-    repeat_delay_s: float = 0.5     # KeyDriver: a held key auto-repeats like a keyboard: after ~0.5 s ...
+    repeat_delay_s: float = 0.5     # the Motor: a held key auto-repeats like a keyboard: after ~0.5 s ...
     repeat_s: float = 0.033         # ... every ~33 ms (only the most recently pressed key)
     seed: int | None = None         # set for reproducible runs/tests
 
@@ -259,15 +242,13 @@ class Track:
                                     # user, 2026-11-24: "allow 5 px", PLAN-tracker step 3's answers)...
     stand_step: float = 1.0         # ...and the step since the last frame within this up or down + the surface's own
                                     # rise over the sideways step, in whole px (track/graph.py; the user, 2026-11-25)
-    rope_tol: float = 7.0           # climbers: the feet within this of a rope's x, and of its ends in y (today's
-                                    # SelfTracker value for our exact tag; nav/selfstate.py)
+    rope_tol: float = 7.0           # climbers: the feet within this of a rope's x, and of its ends in y
     grab_s: float = 0.1             # us: a rope we were not on is a grab only with up / down down within this before
                                     # the frame (the user, 2026-11-26: "grabbed by pressing up or down"; step 4b try 3:
                                     # L1 us the same for 0-0.5 s). No speed test - us, players (L5: the same with it)
     # ---- mobs (track/mobs.py; PLAN-tracker design 4 = the prototype tools/perc/track/proto_mobs.py, its Cfg and the
     # numbers inline in it, measurement 1). Mob speed: the kind's top speed from the client files x the measured
     # factor 2.0, which lives in the facts registry (track/facts.py MOB_SPEED_X, `mob.speed_x`), not here.
-    shadow: bool = True             # the Perceiver runs the mob tracker beside world.py (step 3: nothing reads it)
     knock_v: float = 125.0          # px/s: the frame-to-frame bound of any mob (a knockback), x the speed factor
     solid_seen: float = 0.25        # a sighting with this share of the kind's full size seen ...
     solid_on: float = 0.3           # ... and this share of its body box on screen confirms a track (a mob)
@@ -516,7 +497,6 @@ class Utility:
     is the game's lives here. What is the PLAYER's (the potion lines' distributions, the margins, the stays, rho per
     map) is in the style file; what is the CHARACTER's comes from the facts registry (PLAN-motor E7) - no number of
     one character in this class or in the brain's code (PLAN-utility stop rule 10)."""
-    use: bool = True                # the hunt loop is runtime/hunt_utility.py; False: brain v2's, which no program asks for since 2026-12-30
     style: str = "user"             # the player's style: styles/<name>.brain.json (neuro/brain/utility/style.py)
     likeness: float | None = None   # `--likeness`: the dial, 0 (EXP only) .. 1 (the user); None = the style's own
     area: tuple = ()                # `--area`: the graph nodes to hunt on (run); serve: the F9 marks. () = all
@@ -602,7 +582,7 @@ class Utility:
                                     # line -> the die pose seen, p95 of 67 kills on runs\v2\damage_d4 + damage_d6 (min
                                     # 0.033, median 0.072, max 0.945; 2b-2 offline `dying`, tools/brain/b2_dying_case.py)
     dry_casts: int = 2             # no reaction on this many casts running with a mob in the box in front -> the
-                                    # facing is doubted: a turn tap to the side we believe we face (B12; v2's rule)
+                                    # facing is doubted: a turn tap to the side we believe we face (B12)
     no_cast_stop: int = 3           # this many casts running with MP enough and no MP step -> out of stars: a stop
     mp_late_s: float = 1.0          # ... a step of the cost after a cast's window, this long after its key-down at most,
                                     # is that cast's LATE step: the count starts again (2a's live run: steps 0.43-0.74 s
@@ -752,7 +732,6 @@ class Utility:
 @dataclass
 class Motor:
     """The execution layer (PLAN-motor.md; neuro/motor/): the key clock and the Motor."""
-    use: str = "new"                # the Motor; "old": the KeyDriver (runtime/keys.py), brain v2's, which no program asks for since 2026-12-30
     link_ms: float = 5.3            # behind the board: a command's write -> Windows sees the key, the median
                                     # (PLAN-motor measurement 5: 5.27, max 8.97; the board's 8 ms poll). Re-measure
                                     # when the board, the adapter or its latency timer changes
@@ -914,5 +893,4 @@ class Config:
     nav: Nav = field(default_factory=Nav)
     track: Track = field(default_factory=Track)
     events: Events = field(default_factory=Events)
-    combat: Combat = field(default_factory=Combat)
     utility: Utility = field(default_factory=Utility)

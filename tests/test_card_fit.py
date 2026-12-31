@@ -125,20 +125,6 @@ def test_a_fading_mob_is_found_at_its_opacity(rig):
     assert n >= 8 and found >= 0.9 * n, (found, n)
 
 
-def test_the_look_at_a_track_the_fit_did_not_find_reads_the_same_picture(rig):
-    from types import SimpleNamespace
-    meta, s, cs, fz, ui = rig
-    f = _free(meta)
-    p = next(p for p in fz.poses if p.pose == "stand_0")
-    look(cs, fz, paste(full_frame(s, f), p, (700, 450)), f["C"], ui)
-    fz.taken = None                                      # as if the fit had not found it
-    tr = lambda x: SimpleNamespace(kind="mob", id=1, mob_id=p.type, anim="stand", facing=p.facing, state="live",     # noqa: E731
-                                   sx=x, sy=450)
-    here, there = fz.look([tr(700), tr(500)])
-    assert fz.seen(here) and here["n_abs"] <= 0.02 * here["n_inf"]
-    assert not fz.seen(there) and there["n_abs"] >= 0.9 * there["n_inf"]        # the scene shows there
-
-
 # ------------------------------------------------------------------------------------------------ the twin pictures
 def _twins(fz):
     """[(a Stump pose, the Axe Stump pose that holds its whole picture at the same feet, the axe's pixels)]."""

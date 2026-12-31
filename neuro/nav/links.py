@@ -1,5 +1,5 @@
 """THE MAP'S LINKS, BUILT BY THE BODY MODEL'S FLIGHT (PLAN-movement V9, step MV-2): which ground a character gets to from which, from which
-take-off points, and in how many seconds. For the utility brain; brain v2 and `goto` keep nav/navmap.py.
+take-off points, and in how many seconds.
 
     n = Net(Terrain(graph), motion_of(registry), hand())      the net of this map for a character as it is now
     n.links, n.out[node]        the links (`Link`), all and by the node they leave

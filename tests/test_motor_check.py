@@ -577,7 +577,6 @@ def test_the_live_loop_plays_a_short_list_and_writes_a_run_the_grader_reads(tmp_
     monkeypatch.setattr(perc, "Perceiver", Sight)
     monkeypatch.setattr(MC, "Hook", Hook)
     cfg = Config()
-    cfg.motor.use = "new"
     cfg.check = MotorCheck(walk_s=0.5, turns=1, jumps=2, walk_jumps=2, shots=3, ground_shots=1, held_casts=2,
                            back_shots=4, back_run=1, pause_s=(0.1, 0.2), turn_gap_s=(0.1, 0.2),
                            lead_walk_s=(0.45, 0.5), settle_s=0.1, seconds=40.0)

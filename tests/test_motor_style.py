@@ -268,17 +268,6 @@ def test_a_stretch_re_synthesized_keeps_its_gestures_and_its_rhythm():
     assert not any(down.values())
 
 
-def test_the_same_stretch_through_todays_key_driver():
-    ev = _play(n=40)
-    t1 = ev[-1]["t"] + 1
-    res = {**sf.cut(ev, KEY_ROLE, STATE, 0.0, t1), "keys": ev}
-    old = rs.run_keydriver(res, KEY_ROLE, ROLES, 0.0, t1, seed=1)
-    count = lambda s, k: sum(1 for e in s if e["key"] == k and e["down"])   # noqa: E731
-    assert count(old["keys"], "shift") + old["refused"] >= count(ev, "shift") > 0
-    holds = [b["t"] - a["t"] for a, b in zip(old["keys"], old["keys"][1:]) if a["key"] == b["key"] == "space" and a["down"]]
-    assert holds and all(abs(h % rs.TIMER) < 1e-6 or abs(h % rs.TIMER - rs.TIMER) < 1e-6 for h in holds)   # its timer's grid
-
-
 # ---------------------------------------------------------------------------------------------------- the score
 def test_dither_moves_each_time_by_half_the_grid_at_most_and_keeps_a_keys_order():
     ev = stream(*[("z", 1.0 + 0.010 * i, 0.004) for i in range(200)])

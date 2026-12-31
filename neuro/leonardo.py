@@ -1,6 +1,6 @@
 """Key output through an Arduino Leonardo: the board is a real USB keyboard for the PC its USB plug is in.
 
-`--arduino PORT` (run / serve / goto) puts a `Leonardo` behind `keyboard._send`: every key the bot sends leaves
+`--arduino PORT` (run / serve / motor-check) puts a `Leonardo` behind `keyboard._send`: every key the bot sends leaves
 through the board instead of SendInput; nothing else changes. The firmware is `firmware/leonardo_hid` (branch
 `second-pc`, PLAN-second-pc.md); its protocol:
 
@@ -8,8 +8,8 @@ through the board instead of SendInput; nothing else changes. The firmware is `f
     'D' / 'U' a = key code   'R' release everything   'H' heartbeat   'T' a = 0 at once / 1 on a tick of b x 0.5 ms
 
 What differs from SendInput, and why:
-- a key-down for a key that is already down is not sent: the KeyDriver repeats a held key itself, a real
-  keyboard is repeated by Windows (its own delay and rate);
+- a key-down for a key that is already down is not sent: a held key's repeat is Windows' own, as for
+  every real keyboard (its own delay and rate);
 - the firmware lets go of everything when no command came for 1 s (its dead-man), so a heartbeat is sent while
   the bot is quiet (by this module's own thread; while the Motor has keys to send, `own_beat` is False and the
   heartbeat is `beat()`, called from the hunt loop's `motor.tick` - PLAN-motor E2: a loop that hangs must not

@@ -380,9 +380,9 @@ def test_a_hunt_on_the_command_line(cli, tmp_path, capsys):
     main, got = cli
     assert main(["run", str(tmp_path), "--character", CHARACTER, "--likeness", "0.5", "--area", "5, 7"]) == 0
     cfg = got["cfg"]
-    assert cfg.utility.use and cfg.utility.likeness == 0.5 and cfg.utility.area == (5, 7) and cfg.motor.use == "new"
+    assert cfg.utility.likeness == 0.5 and cfg.utility.area == (5, 7)
     assert main(["serve", str(tmp_path), "--character", CHARACTER]) == 0
-    assert got["cfg"].utility.use and got["cfg"].utility.likeness is None and got["cfg"].motor.use == "new"
+    assert got["cfg"].utility.likeness is None
     assert got["cfg"].utility.walk_on                                   # on; one option turns it off
     assert main(["serve", str(tmp_path), "--character", CHARACTER, "--no-walk-on"]) == 0
     assert not got["cfg"].utility.walk_on

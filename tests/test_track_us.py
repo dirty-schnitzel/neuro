@@ -1,6 +1,6 @@
 """neuro/track/us.py (PLAN-tracker step 4b): our feet from our tag (or a piece of it in the tag list), placed by
-the graph's one rule, and every stuck case nav/selfstate.py's docstring lists (the same cases as test_selfstate.py,
-on Line 1 <Area 1>'s real graph: our feet = the tag's top - 1, SelfState's y = the tag's top)."""
+the graph's one rule, and every stuck case found live with the first bot, on Line 1 <Area 1>'s real graph
+(our feet = the tag's top - 1; the heights in the cases = the tag's top)."""
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -75,7 +75,7 @@ def test_a_jump_apex_next_to_a_ladder_stays_air(graph):
 
 
 def test_walk_key_held_without_moving_next_to_a_ladder_is_hanging_on_it(graph):
-    """runs/v2 09:21: under the top of ladder 778 (SelfState read it as standing on 65 via the minimap's floor; the
+    """runs/v2 09:21: under the top of ladder 778 (the first bot read it as standing on 65 via the minimap's floor; the
     exact tag there is 12 px under the floor), and at the floor's own height: walking does nothing -> on the ladder."""
     s = run(Us(graph), [(i * 0.04, 787.8, 25.4) for i in range(15)], held=("right",))
     assert s["place"] == "rope" and graph.rope_x[-1 - s["node"]] == 778

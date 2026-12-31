@@ -19,7 +19,7 @@ until 5 cases, then the median of the newest LAG_KEEP - a frame's age is in them
 
 `SelfMeasure.update(t, us, keys)` per frame: `us` = track/us.Us after its own update (our place, the keys held,
 the HUD's numbers), `keys` = our key events since the last frame. It needs our keys: live they arrive with
-the Motor (`--motor new`, PLAN-motor M1: perception/perceiver.py `_ours`).
+the Motor (PLAN-motor M1: perception/perceiver.py `_ours`).
   walk     |dx| / dt over WINDOW_S while we stand on ONE node, seen on every frame, with exactly one walk key
            held throughout. The value = the TOP PLATEAU: the median of the windows at least PLATEAU x their 90th
            percentile (a window that holds a start, a stop or a swing is slower and is left out by that).

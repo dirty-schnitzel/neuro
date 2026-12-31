@@ -1,9 +1,6 @@
 """The fit (PLAN-perception.md step 3.2, PLAN-fit-speed.md): which mobs - type, pose, facing, feet, opacity - the frame
-shows, pixel by pixel. Since 3.4 the tracker's sightings on clean maps (scene camera found this tick): the Perceiver
-runs it before the tracker, each FitMob -> a detector Hit (`hit`, score 1.0: the rule below already decided), and
-the tracker's search around the tracks it did not see is `look` (one stage-2 look at each track's predicted feet;
-SEEN by the same rule -> a sighting there, ABSENT / COVERED -> none). FrameFacts.fit + fit_hints (the looks).
-`hints` = 3.3's shadow form of the looks (tools only since the shadow path went, 2026-11-17).
+shows, pixel by pixel: the tracker's sightings on clean maps (scene camera found this tick). The Perceiver runs it
+before the tracker -> FrameFacts.fit; `box` = a mob's picture on the screen (the drops leave it out).
 
 1. Candidates = the vote (perception/vote.py): cells (pose, feet) with >= `cand_votes` exclusive votes of the frame's
    2x2 sprite-colour features, taken where the expected scene does not explain the pixel. No windows, no footholds,
@@ -30,7 +27,7 @@ GPU work per frame: the vote (3 syncs) + one gather per source of all candidate 
 sprites, the front alphas) + ~60 small ops + one transfer back; the pick on the CPU.
 Weather clouds (PLAN-moving-scenery.md design 4, `fit(cloud=...)`): the frame comes undone, a pixel under a cloud too
 thick to undo is not valid (COVERED, counted apart: `n_cloud`), the vote reads an undone pixel with a tolerance that
-grows with the cloud's alpha (Voter.ids), each mob / look carries the mean alpha over its SEEN pixels (`cloud`).
+grows with the cloud's alpha (Voter.ids), each mob carries the mean alpha over its SEEN pixels (`cloud`).
 """
 import json
 import time
@@ -67,9 +64,6 @@ class FitConfig:
                                 # faint fades o ~0.1-0.27: rounding x 1 / o; labels fade 87.2 -> 93.2 %)
     fade_report: bool = False   # list the cells' alphas in ms["alphas"] (one more sync; tools only)
     tints: bool = True          # vote.TINTS (frozen) in the LUT + every candidate tried tinted in stage 2
-    hint_o_min: float = 0.3     # hints (3.3): the opacity's floor - where the frame shows the scene instead of the
-                                # mob the estimate goes to ~0 and no pixel would be informative (no ABSENT evidence);
-                                # fades fainter than this read COVERED
 
 
 @dataclass
@@ -159,15 +153,8 @@ class Fitter:
         # front backs are drawn over every layer: their cover joins the valid mask (none on most maps)
         self.front_backs = any(b["front"] and b["known"] for b, _ in scene.backs)
         self.ms = {}
-        # the hints' poses: (type, anim, facing) -> pose indices; the die poses per (type, facing)
-        self.by_anim, self.die, self.pose_ix = {}, {}, {}
-        for g, p in enumerate(poses):
-            anim = p.pose.rsplit("_", 1)[0]
-            self.by_anim.setdefault((p.type, anim, p.facing), []).append(g)
-            if anim.startswith("die"):
-                self.die.setdefault((p.type, p.facing), []).append(g)
-            self.pose_ix[(p.type, p.pose, p.facing)] = g
-        self._last = None                               # the last fit's (frame, C, exp, valid) for `hints`
+        self.pose_ix = {(p.type, p.pose, p.facing): g for g, p in enumerate(poses)}
+        self._last = None                               # the last fit's (frame, C, exp, valid): track/evidence.Gpu reads it
         self.taken = None                               # ... and the pixels its accepted mobs explained
         self._cloud = None                              # ... and its weather clouds (alpha, too thick) or None
 
@@ -211,7 +198,7 @@ class Fitter:
     def _meta(self, g, fx, fy, li, C, o_min: float = 0.0) -> np.ndarray:
         """The candidates' gather indices, one int64 row each: box rows / columns on screen (clamped), whether
         each is on screen, the front planes' rows / columns (0 = outside the rendered area), pose, layer index, the
-        opacity's floor in 1/1000 (the fit 0; `hints` FitConfig.hint_o_min)."""
+        opacity's floor in 1/1000 (the fit 0)."""
         KH, KW = self.KH, self.KW
         R = fy[:, None] - self.T + np.arange(KH)[None]                   # screen rows / columns of the boxes
         Q = fx[:, None] - self.L + np.arange(KW)[None]
@@ -315,7 +302,7 @@ class Fitter:
         near = (use & (ratio - at[:, None] / nb).abs().le(1.5 / nb)).float()   # refined: least squares on the
         o = (rq.flatten(1) * near).sum(1) / (qq.flatten(1) * near).sum(1).clamp(min=1e-6)  # mode's pixels
         o = torch.where(mx > 0, o, torch.ones_like(o)).clamp_(0, 1)
-        return torch.maximum(o, floor)                                 # the hints' floor (the fit: 0)
+        return torch.maximum(o, floor)                                 # (the fit's floor: 0)
 
     def _packed(self, inf, seen, absent, o):
         """Stage 2's answer as one uint8 tensor (`_core`)."""
@@ -398,101 +385,6 @@ class Fitter:
         acc, _ = self.scene._backs(C, SW, PLAY_H, 1, torch.zeros((*valid.shape, 4), device=self.dev),
                                    torch.zeros_like(valid))
         return valid & (acc[..., 3] < self.cfg.front_max)
-
-    def hints(self, tracks, mobs, r: int = 20) -> list:
-        """Step 4's evidence (3.3, in shadow): each confirmed track on screen (world.Track: live / hit / hidden /
-        dying, kind mob) the last `fit` did not find (no fit mob of its type within `r` px in x and y) gets ONE
-        stage-2 look at its predicted feet: every frame of its last anim with its facing (+ the type's die poses
-        when dying), each with every tint / layer variant, the opacity floored at `hint_o_min`; the frame with the
-        most SEEN pixels (ties: the least ABSENT share) -> its counts. Pixels an accepted fit mob explained count as
-        COVERED. -> [{"id", "mob", "sx", "sy", "pose", "facing", "n_inf", "n_seen", "n_abs", "o"}] (covered =
-        n_inf - n_seen - n_abs)."""
-        if self._last is None:
-            return []
-        todo = []
-        for tr in tracks:
-            if tr.kind != "mob" or tr.state not in ("live", "hit", "hidden", "dying"):
-                continue
-            sx, sy = int(round(tr.sx)), int(round(tr.sy))
-            if any(m.type == tr.mob_id and abs(m.feet[0] - sx) <= r and abs(m.feet[1] - sy) <= r for m in mobs):
-                continue
-            todo.append(tr)
-        return [x for x in self.look(todo) if x is not None]
-
-    def look(self, tracks) -> list:
-        """The tracker's search around tracks (3.4; `hints` in shadow): ONE stage-2 look per track at its predicted
-        feet (Track.sx / sy) - every frame of its last anim with its facing (+ the type's die poses when dying), each
-        with every tint / layer variant, the opacity floored at `hint_o_min`; the frame with the most SEEN pixels
-        (ties: the least ABSENT share) -> its row {"id", "mob", "sx", "sy", "pose", "facing", "n_inf", "n_seen",
-        "n_abs", "o"} (covered = n_inf - n_seen - n_abs; with weather clouds + "cloud" = their mean alpha over its
-        SEEN pixels, "n_cloud" = its informative pixels under a cloud too thick to undo). Pixels the last `fit`'s
-        accepted mobs explained count as COVERED. None per track not looked at: not a mob track, feet outside -40..SW+40 x 0..PLAY_H+68, no pose of its
-        anim. Needs this tick's `fit` first (its frame / expected scene / valid mask)."""
-        out = [None] * len(tracks)
-        if self._last is None:
-            return out
-        frame, C, exp, valid = self._last
-        todo, gs = [], []
-        for k, tr in enumerate(tracks):
-            if tr.kind != "mob":
-                continue
-            sx, sy = int(round(tr.sx)), int(round(tr.sy))
-            if not (-40 <= sx < SW + 40 and 0 <= sy < PLAY_H + 68):
-                continue
-            g = list(self.by_anim.get((tr.mob_id, tr.anim, tr.facing)) or [])
-            if tr.state == "dying":
-                g += [x for x in self.die.get((tr.mob_id, tr.facing), []) if x not in g]
-            if not g:
-                continue
-            todo.append((k, tr, sx, sy))
-            gs.append(g)
-        if not todo:
-            return out
-        own = np.array([j for j, g in enumerate(gs) for _ in g], int)
-        g = np.array([x for gg in gs for x in gg], np.int64)
-        fx = np.array([todo[j][2] for j in own], np.int64)
-        fy = np.array([todo[j][3] for j in own], np.int64)
-        meta, rc, rg, rl = self._variants(g, fx, fy, C, self.cfg.hint_o_min)
-        bits, cnt, o = self._run(frame, exp, valid, meta)
-        P = max(self.KH, self.KW)
-        taken = self.taken if self.taken is not None else np.zeros((PLAY_H + 2 * P, SW + 2 * P), bool)
-        best = {}
-        for j in range(len(rc)):
-            i = rc[j]
-            y0, x0 = int(fy[i]) - self.T + P, int(fx[i]) - self.L + P
-            tk = np.zeros((self.KH, self.KW), bool)         # `taken` around the box (a track's feet may be past the
-            sub = taken[max(0, y0):max(0, y0 + self.KH), max(0, x0):max(0, x0 + self.KW)]   # screen side / below)
-            tk[max(0, -y0):max(0, -y0) + sub.shape[0], max(0, -x0):max(0, -x0) + sub.shape[1]] = sub
-            ns = int(((bits[j] & 2).astype(bool) & ~tk).sum())
-            key = (ns, -cnt[j, 2] / max(1, cnt[j, 0]))
-            k = own[i]
-            if k not in best or key > best[k][0]:
-                best[k] = (key, j, tk)
-        cl = self._cloud_of([(todo[k][3], todo[k][2], (bits[j] & 2).astype(bool) & ~tk, (bits[j] & 1).astype(bool))
-                             for k, (_, j, tk) in sorted(best.items())]) if self._cloud is not None else None
-        for k, (i, tr, sx, sy) in enumerate(todo):
-            (ns, _), j, _ = best[k]
-            p = self.poses[int(rg[j]) % self.G]
-            out[i] = {"id": tr.id, "mob": tr.mob_id, "sx": sx, "sy": sy, "pose": p.pose, "facing": p.facing,
-                      "n_inf": int(cnt[j, 0]), "n_seen": ns, "n_abs": int(cnt[j, 2]), "o": round(float(o[j]), 3)}
-            if cl is not None:                          # seen through how much cloud / covered by cloud (design 4)
-                out[i]["cloud"], out[i]["n_cloud"] = cl[k]
-        return out
-
-    def seen(self, row) -> bool:
-        """A look's row (`look`) is a sighting: the fit's own mob rule (min_seen, seen_min, absent_max)."""
-        c, n = self.cfg, row["n_inf"]
-        return n > 0 and row["n_seen"] >= c.min_seen and row["n_seen"] >= c.seen_min * n and row["n_abs"] <= c.absent_max * n
-
-    def hit(self, mob_type: int, pose: str, facing: str, feet):
-        """A fit mob / a SEEN look as the tracker's sighting (sighting.Hit): the pose's box at the feet, score 1.0
-        (the fit's rule decided)."""
-        from neuro.perception.sighting import Hit, Pose
-        p = self.poses[self.pose_ix[(mob_type, pose, facing)]]
-        anim, n = pose.rsplit("_", 1)
-        fx, fy = int(feet[0]), int(feet[1])
-        h, w = p.pic.shape[:2]
-        return Hit(mob_type, (fx - p.ox, fy - p.oy, w, h), (fx, fy), Pose(anim, int(n), facing, p.ox, p.oy), 1.0)
 
     def box(self, m) -> tuple:
         """A fit mob's picture on the screen: (x, y, w, h)."""

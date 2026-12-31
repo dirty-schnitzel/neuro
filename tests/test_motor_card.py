@@ -511,7 +511,6 @@ def _card_loop(tmp_path, monkeypatch, check, hotkey_after=None, delay=0.06):
     monkeypatch.setattr(profile, "active", lambda: prof)
     monkeypatch.setattr(source, "Window", Finder)
     cfg = Config()
-    cfg.motor.use = "new"
     cfg.perception.map_id = 10001011
     cfg.check = check
     code = MCARD.card_check(tmp_path, cfg, frames_every=0, frames=frames(), maps=maps, hotkeys=Keys(), view=False)

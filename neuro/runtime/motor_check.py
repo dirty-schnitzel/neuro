@@ -754,7 +754,7 @@ def _live(rig, rec, t0: float, say) -> str:
     rig.locator.origin = None
     perceiver = Perceiver(cfg, rig.self_tag, rig.kit, lie_detector=rig.lie, locator=rig.locator)
     if perceiver.us is None or perceiver.registry is None:
-        say("NOT STARTED: the tracker's shadow is off (config Track.shadow): our place and the facts come from it")
+        say("NOT STARTED: the tracker does not run (no clean scene, no graph of the map): our place and the facts come from it")
         return "not started: no tracker"
     facts = perceiver.registry
     skill, cost = cast_cost(prof, roles.get("attack"))

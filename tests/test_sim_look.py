@@ -431,7 +431,6 @@ def test_the_same_seed_hides_the_same_looks():
 
 
 def test_it_loads_no_brain_no_motor_and_nothing_of_a_picture():
-    """(track/facts.py takes numbers from brain/moves.py and reach.py: no player.)"""
     code = ("import sys\nfrom neuro.sim.look import Eye, Look\nfrom neuro.sim.settings import Settings, Character\nfrom neuro.sim.world import World\nfrom neuro.config import Config\n"
             "k = Look(Eye(World(Settings(10001011, Character('Neuralz')))), {'jump': 'shift'}, Config())\nk.take()\nk.arrive(0.0)\nk.tell(0.0, [])\nprint('LOADED', *sys.modules)")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=REPO)

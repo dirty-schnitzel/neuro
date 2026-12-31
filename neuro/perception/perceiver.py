@@ -76,7 +76,6 @@ class MapKit:
     dev: object = None                      # the torch device (the frame's one upload, the GPU looks)
     scene: object = None                    # scene.Scene (clean maps only; None: see `why`)
     fitter: object = None                   # fit.Fitter on that scene
-    cover: object = None                    # cover.Cover (nothing reads it since 2026-12-30)
     drops: object = None                    # drops.DropFinder: ONE per process, shared by every map's kit (None: off)
     graph: object = None                    # track.graph.Graph (nodes and placement, no edges): the mob tracker's
     pet: object = None                      # pet.PetLook: the look for our pet (pet.give); None: none is looked for
@@ -172,7 +171,7 @@ class Perceiver:
         self.ours = None                                # (track/measure.SelfMeasure, track/events.Events): `_ours`
         self.buffs = None                               # track/facts.Buffs: the buffs running (with `ours`)
         self.our_events = []                            # events.py's events of this frame (with our keys only)
-        if self.scene_cam is not None and cfg.track.shadow and kit.graph is not None:
+        if self.scene_cam is not None and kit.graph is not None:
             from ..track.evidence import Gpu
             from ..track.kinds import kinds
             from ..track.mobs import MobTracker
@@ -325,7 +324,7 @@ class Perceiver:
 
     def observe(self, frame, t: float, cursor=None, keys=None) -> Observation:
         """`keys`: our key events sent since the last frame, [{"t", "key", "down"}] on t's clock (motor.tick,
-        `--motor new`); None: not known (the KeyDriver, a replay) - the tracker's shadow then runs without them."""
+        the Motor's); None: not known (a replay without them) - the trackers then run without them."""
         p = self.cfg.perception
         self.keys = keys
         obs = Observation(t=t)
@@ -385,7 +384,7 @@ class Perceiver:
         self._mark("hud")
         if not (self._exact() and me is not None and t - self.minimap_t < p.minimap_every_s):
             self._locate(frame, obs, fresh=t - self.minimap_t > 0.5)   # the minimap: the camera's seed, and our map
-            self.minimap_t = t                                         # position without a tag (SelfTracker)
+            self.minimap_t = t                                         # position without a tag
         self._mark("locate")
         if self.scene_cam is not None:
             self._track(frame, obs, me, tags)

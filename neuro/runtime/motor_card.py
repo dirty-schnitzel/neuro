@@ -276,7 +276,7 @@ def _live(cfg, rec, t0, say, link, per, reader, grab, finder, guard, arrivals, v
     prof = active()
     roles = G.roles_of(prof)
     if per.us is None or per.registry is None:
-        say("NOT STARTED: the tracker's shadow is off (config Track.shadow): our place and the facts come from it")
+        say("NOT STARTED: the tracker does not run (no clean scene, no graph of the map): our place and the facts come from it")
         return "not started: no tracker"
     facts = per.registry
     skill, cost = cast_cost(prof, roles.get("attack"))

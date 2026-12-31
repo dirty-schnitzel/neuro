@@ -5,7 +5,7 @@
             -> the Door: each intent to the Motor (neuro/motor/), by the profile's key for its role
             -> ticks.jsonl: the tick with the decision log (timings.u), what the brain cost (timings.brain_ms) and
                what the brain acted on (timings.track, `track_log`: us and the tracker's mob records as the Situation
-               took them - a gate's row on "a seen live mob's body in the box" is graded on these, not on world.py's)
+               took them - a gate's row on "a seen live mob's body in the box" is graded on these)
 
 THE RECORD OF A TICK also holds what the dashboard shows (PLAN-dashboard.md D1; neuro/dash/link.py puts the same values
 into its snapshot, so a finished run replays): timings.keys = OUR key events sent since the last tick, [t, key, down] -
@@ -35,10 +35,9 @@ goal's changes, a hit on us (runtime/hits.py: said half a second after it, once 
 its potion hides too, and those end a rest: `Rest.struck`), every re-read of the
 character's file (profile.News).
 
-It reads THE TRACKER'S STATE directly (the Perceiver's `us`, `mob_tracker.records`, `registry`, `our_events`: until
-PLAN-utility's switch they run in the Perceiver's shadow beside world.py) and always runs on the Motor - the tracker
-needs our keys as they were sent. It does not start without them: no tracker (config Track.shadow off, no graph),
-no style file, an `--area` node the map does not have.
+It reads THE TRACKER'S STATE directly (the Perceiver's `us`, `mob_tracker.records`, `registry`, `our_events`) and
+always runs on the Motor - the tracker needs our keys as they were sent. It does not start without them: no tracker
+(no clean scene, no graph), no style file, an `--area` node the map does not have.
 
 THE LIE DETECTOR (step 5b; `HuntBody._lie`): the siren at once; the user answers it, never the bot. While only its announcement is up - 5-10 s and more - the bot goes
 on to the nearest safe place (rest.py `flee`), no shot on purpose, and STOPS AT ONCE, every key up and nothing pressed after it, when: the user's mouse moves
@@ -46,8 +45,7 @@ or clicks (`hand`: this PC's own, or the hand in the card's picture, perception/
 (liedetector.is_game), it hangs still, no safe place is near enough, the announcement is gone (two answers of the detector running: one can miss it), the camera, the tracker or the brain says stop, or `lie_go_s`
 (drawn, 8 s at most) are over. Then the hunt is over as ever: `on_lie`, the game stays open, nothing exits after it - in a safe end or the limit's last rest too.
 
-OUTSIDE THE BRAIN, as in every hunt (runtime/hunt_v2.py): the game not
-focused, its window moved or not 1366x768 -> keys up, pause; the scene camera not found -> every key released and no
+OUTSIDE THE BRAIN: the game not focused, its window moved or not 1366x768 -> keys up, pause; the scene camera not found -> every key released and no
 brain step until it is found again (so no potion is pressed meanwhile either: PLAN-utility B1, "as today"); a look
 more than config Motor `deadman_s` late -> the Motor has released every key at its tick, and the brain, which believes
 its walk key still down and would stand there, starts afresh (`Motor.hung`); so it does when the key clock's guard let go
@@ -57,7 +55,7 @@ after F8, Stop, Abort or Exit (`until`) an error is a line in the log alone.
 
 THE DOOR (`Door`): door.py.
 
-THE RATE (runtime/pace.py, as runtime/hunt_v2.py): the loop looks cfg.perception.bot_fps times a second (30;
+THE RATE (runtime/pace.py): the loop looks cfg.perception.bot_fps times a second (30;
 `--bot-fps`). The Pacer takes the capture's 60 frames one at a time, hands every one to serve's recording (`rig.tap`)
 and gives the loop every Nth; a pause resets it. The log's `rate:` line at the end: the rate asked and reached, the gap
 between perceived frames, the late ticks; the `speed:` line is a tick's WORK, without the wait for its frame. Nothing
@@ -496,8 +494,7 @@ def make_brain(cfg, perceiver, style, hz, map_id, graph, area, say):
     """The brain on a perceiver whose tracker runs -> (brain, the hands' library, the profile), the lines said; or
     NotStarted."""
     if getattr(perceiver, "mob_tracker", None) is None:
-        raise NotStarted("the tracker: it does not run (config Track.shadow, the map's graph) and the utility brain "
-                         "reads it")
+        raise NotStarted("the tracker: it does not run (no clean scene, no graph of the map) and the brain reads it")
     prof = perceiver.profile_watch.profile
     if why := cannot_play(prof, cfg):
         raise NotStarted(f"the character: {why}")

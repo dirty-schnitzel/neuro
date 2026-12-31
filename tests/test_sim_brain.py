@@ -347,7 +347,7 @@ def test_it_offers_what_its_users_read():
 
 # ---- what it can never do ---------------------------------------------------------------------------------------------------
 SENDERS = ("neuro.keyboard", "neuro.leonardo", "neuro.forward", "neuro.card.hands", "neuro.card.keys", "neuro.card.hunt", "neuro.card.record", "neuro.card.live", "neuro.card.view",
-           "neuro.runtime.keys", "neuro.runtime.hunt_utility", "neuro.runtime.hunt_v2", "neuro.runtime.window", "neuro.runtime.runner", "neuro.capture", "neuro.dash", "serial", "keyboard",
+           "neuro.runtime.hunt_utility", "neuro.runtime.window", "neuro.runtime.runner", "neuro.capture", "neuro.dash", "serial", "keyboard",
            "pynput", "pyautogui")
 
 

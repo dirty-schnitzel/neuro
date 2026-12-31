@@ -222,7 +222,7 @@ def test_the_hunts_stop_with_f8_held_leaves_nothing_down():
     clock.t += 0.6
     assert fwd.event(*F8, up=False) is True                    # the user's F8: typed by the board
     fwd.event(*F8, up=False)
-    leo.release_all()                                          # KeyDriver.release_all -> the bot's keys, one by one
+    leo.release_all()                                          # the Motor's release_all -> the bot's keys, one by one
     leo.release_all()
     clock.t += 0.002
     assert fwd.event(*RIGHT, up=False) is False                # the stale repeat

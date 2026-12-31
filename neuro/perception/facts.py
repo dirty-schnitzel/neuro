@@ -65,8 +65,8 @@ class FrameFacts:
                                           # None: no D on this frame (no clean scene / camera not found)
     fit: list | None = None               # [FitMob.to_dict()] the fit's mobs (perception/fit.py); None: not run
     fit_ms: float | None = None           # ... its ms (Fitter.ms["fit"]; the looks not counted)
-    fit_hints: list | None = None         # [Fitter.look rows] tracks the fit did not find, looked at once each: for the first
-                                          # tracker (perception/world.py), None since the Perceiver has none (2026-12-30)
+    fit_hints: list | None = None         # tracks the fit did not find, looked at once each, in records of before 2026-12-30: for the
+                                          # first tracker, which is gone; None since
     drops: list | None = None             # [drops.DropFinder.fetch dicts] item pictures on screen; None: not run
                                           # (no scene camera / perception.drops off)
     drops_ms: dict | None = None          # ... the main thread's ms (launch / fetch / pick) + feature counts

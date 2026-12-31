@@ -1,4 +1,4 @@
-"""track/reach.py: a swing by the client files - its stances' boxes against a mob's body, its length at an attack speed (until 2026-12-30 in brain/reach.py, with brain v2)."""
+"""track/reach.py: a swing by the client files - its stances' boxes against a mob's body, its length at an attack speed."""
 import json
 
 import pytest

@@ -1,6 +1,5 @@
-"""The Motor (PLAN-motor.md E1, E4): the brain's one door to the keys. Step M1: its shell - the KeyDriver's verbs
-(runtime/keys.py) on the key clock (clock.py), so brain v2, `goto` and the movement skills run on it unchanged.
-The gestures, the anchors and the hand rules are step M2's.
+"""The Motor (PLAN-motor.md E1, E4): the brain's one door to the keys. Step M1: its shell - the verbs
+below on the key clock (clock.py). The gestures, the anchors and the hand rules are step M2's.
 
     motor.hold({"right", "up"})        the SET of keys to keep down (replaces the last set)
     motor.tap("space", 0.13)           a press of ~0.13 s (varied), returns at once
@@ -9,13 +8,11 @@ The gestures, the anchors and the hand rules are step M2's.
     motor.tick(t)                      once a tick of the hunt loop: see below
 
 What a verb does is decided when it is called: each key event gets its due time there and goes to the clock, which
-writes it at that time (the KeyDriver decided in its thread's `pump`, which woke on Windows' 15.6 ms timer). The
-timing rules are the KeyDriver's (config `Humanize`): a new key goes down after a short random reaction pause, a
+writes it at that time. The timing rules (config `Humanize`): a new key goes down after a short random reaction pause, a
 dropped one comes up after its own small pause, so two keys changed together never change at the same instant;
 every tap's length is varied; taps of one key never overlap - the next goes down a varied gap after the last one's
 key-up; a tap of a held key, or of a key that has a tap waiting, is refused; a key held while its tap is down stays
-down. (One difference: a tap still waiting when its key is asked held is dropped - the KeyDriver played it after
-the hold ended.)
+down; a tap still waiting when its key is asked held is dropped.
 
 `tick(t)`, once a tick, `t` = the frame's time on the run's clock:
 - THE DEAD-MAN's first link: when the last tick was over `deadman_s` ago, everything is released first (the loop
