@@ -25,7 +25,7 @@ proven in the simulator, seen live by the user, kept or thrown away. A change to
 | two versions compared | `clear_runs.py pairs A B --profile Beeperz [--seeds 601-640]`: read its first line too, the hunts that STOPPED |
 | where the seconds go, bot against user | `clear_parts.py --bot HUNT --user CF K3` |
 | the 106 hunts for faults | `sim_forecast.py NAME --mode gate --procs 8` |
-| a floor's choice in a fast model (sign and rough order only) | `clear_floor_model.py` (branch `clear-r3`) |
+| a floor's choice in a fast model (sign and rough order only) | `clear_floor_model.py` |
 Two `run`s begun in the same second on a new commit get in each other's way: start the second 30 s later. At most 8 workers, one light process beside them, nothing beside a live hunt (a `ticks.jsonl` of any worktree being written) or a card recording.
 
 ## What is open
