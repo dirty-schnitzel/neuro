@@ -10,7 +10,7 @@ It never reads game memory or packets.
 ![Windows](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows&logoColor=white)
 ![CUDA](https://img.shields.io/badge/GPU-CUDA%20%2B%20PyTorch-76B900?logo=nvidia&logoColor=white)
 ![OpenCV](https://img.shields.io/badge/vision-OpenCV-5C3EE8?logo=opencv&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-1100%2B%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/tests-3700%2B%20passing-brightgreen)
 
 <table>
 <tr>
@@ -22,10 +22,10 @@ It never reads game memory or packets.
 <td><img src="docs/img/vision.gif" alt="The same seconds with the bot's tracks, target, reach and HUD reading drawn on top" width="100%"></td>
 </tr>
 <tr>
-<td colspan="2" align="center"><sub>Ant Tunnel IV, two kills in 7.5 s of a live run (<code>runs/v2/press1</code>). The bot's own name tag is pixelated.
-<br>Box colours: <b>green</b> = a mob seen this frame (with its match score), <b>magenta</b> = the current target, <b>orange</b> = a weak match,
-<b>red</b> = a mob the tracker still believes in but can't see right now (often hidden under hit effects), <b>grey</b> = dying.
-The cyan band is the weapon's reach in front of us.</sub></td>
+<td colspan="2" align="center"><sub>Ant Tunnel IV, two kills in 7.5 s. The bot's own name tag is pixelated. These pictures were recorded in November 2026 with the
+first bot, a spearman's: it is on the branch <code>spearman-old-bot</code>, and the code here plays differently.
+<br>Box colours: <b>green</b> = a mob seen this frame, <b>magenta</b> = the current target, <b>orange</b> = a weak match,
+<b>red</b> = a mob the tracker still believes in but can't see right now (often hidden under hit effects), <b>grey</b> = dying.</sub></td>
 </tr>
 </table>
 
@@ -33,8 +33,8 @@ The cyan band is the weapon's reach in front of us.</sub></td>
 
 > [!WARNING]
 > Botting breaks Nexon's Terms of Service, and your account can be banned for it. This is a personal research
-> project. It is built to run **while you watch it**: it pauses when the game loses focus, stops and beeps on low
-> HP, and sounds a siren when the in-game Lie Detector appears. It never answers the Lie Detector itself.
+> project. It is built to run **while you watch it**: it pauses when the game loses focus, and it sounds a siren when
+> it has to stop and when the in-game Lie Detector appears. It never answers the Lie Detector itself.
 
 ---
 
@@ -42,13 +42,18 @@ The cyan band is the weapon's reach in front of us.</sub></td>
 
 | | |
 |---|---|
-| 🗺️ **Knows the map** | Recognises the current map from the minimap (301 maps), then finds our exact position on the map's own platforms, ropes and ladders |
-| 👾 **Finds and tracks mobs** | GPU template matching against every animation frame of the map's mobs, then a tracker that keeps each mob in map coordinates, through hit effects, knockback and camera moves |
-| ⚔️ **Fights like a player** | One key press per swing. Swing lengths come from the client files. The next press is decided when the swing ends, with gaps drawn from a recording of a human playing. It turns to mobs behind it and stops swinging once the target is dead |
-| 🧗 **Moves around** | Routes across platforms: walks, jumps up, drops down, climbs ropes and ladders. Re-plans when a mob knocks it off course |
-| 🧪 **Looks after itself** | Reads the exact HP and MP numbers from the HUD for potions and the HP stop, takes short breaks between fights and longer ones on a safe spot every few minutes |
-| 🚨 **Watches for the Lie Detector** | Checks every frame for both Lie Detector windows. It releases every key and sounds a siren until a person deals with it |
-| 📊 **Measures itself** | Every run writes `ticks.jsonl` (each tick's observation and actions), saved frames, kills/min, swings per kill, EXP/hour, and a speed line |
+| 🗺️ **Knows the map** | Recognises the current map from the minimap, then finds the exact place of the camera, and of us, on the map drawn from the client's own files |
+| 👾 **Finds and tracks** | Explains the frame pixel by pixel with the map's mob sprites, then keeps a record of every mob, every other player and us: where each stands, how it was last seen, a mob's HP meter |
+| ⚔️ **Fights with throwing stars** | Jump-shots on the move, in place and backwards, shots from the ground, and a held key. Every choice is scored in EXP per second against what a touch of a mob would cost |
+| ✋ **Has a player's hands** | Presses are drawn from recorded gestures of a person playing: their lengths, their gaps, how two keys overlap. No wait is a fixed number |
+| 🧗 **Moves around** | Works out which jumps, drops and climbs its character can make on the map, and goes where mobs are, or where it expects them to spawn |
+| 🧪 **Looks after itself** | Reads the exact HP and MP numbers for potions, keeps its buffs up, feeds its pet when the pet looks sad, and rests where no mob can reach it |
+| 🚪 **Knows when to stop** | Out of potions or stars, or at a hunt's time limit, it goes to a safe place, waits there and closes the game |
+| 🚨 **Watches for the Lie Detector** | Lets go of every key and sounds a siren until a person deals with it |
+| 📊 **Measures itself** | Every hunt writes `ticks.jsonl` (each look's facts, the options it weighed, its choice), `keys.jsonl` (every key it pressed), a log and a speed line |
+
+It plays characters who throw stars (a claw). A hunt with any other weapon is refused at the start. Loot is not
+picked up yet.
 
 ## 👁️ How it sees
 
@@ -56,113 +61,83 @@ The cyan band is the weapon's reach in front of us.</sub></td>
   <img src="docs/img/screen.png" alt="A full game frame with the parts the bot reads called out: minimap, HP/MP digits, EXP, mob tracks and the target" width="100%">
 </p>
 
-Each tick goes through a fixed loop at about 16 fps:
+It looks 30 times a second, and every look goes the same way:
 
 ```mermaid
 flowchart LR
-    A[🖥️ Screen grab<br/>dxcam, 2560×1440] --> B
+    A[🖥️ The game's picture<br/>1366×768] --> B
     subgraph B[Perception]
         direction TB
-        B1[Mob sprites on the GPU] --> B2[Tracker<br/>map coordinates]
-        B3[Own name tag + camera shift] --> B4[Self state<br/>ground / rope / air]
-        B5[HUD digits<br/>HP · MP · EXP]
+        B1[Scene camera<br/>the picture placed on the map] --> B2[The fit<br/>mob sprites, pixel by pixel]
+        B3[Name tags<br/>ours and the players'] --> B4[Tracker<br/>us · mobs · players · spawn points]
+        B2 --> B4
+        B5[HUD<br/>HP · MP · EXP · hotkeys]
         B6[Minimap → map id]
-        B7[Lie Detector templates]
+        B7[Lie Detector]
     end
     B --> C
-    subgraph C[Brain v2]
+    subgraph C[Brain]
         direction TB
-        C1[Reflexes<br/>potions · HP stop] --> C2[Targeting<br/>cheapest mob by route seconds]
-        C2 --> C3[Combat<br/>Weapon + Footwork]
-        C2 --> C4[Trips<br/>travel · roam]
-        C5[Breaks]
+        C1[Situation<br/>the facts of this look] --> C2[Which goal<br/>combat · buff · rest]
+        C2 --> C3[Which option<br/>EXP gained − time × EXP a second]
+        C4[Beside it<br/>potions · the pet's food]
     end
-    C --> D[⌨️ KeyDriver<br/>SendInput]
+    C --> D[⌨️ Motor<br/>recorded gestures on a key clock]
 ```
 
 All game knowledge comes from the **game's own client files**, exported once with HaRepacker
-(`python -m neuro assets build`): footholds, ropes, spawns and minimaps for 336 maps; every animation frame,
-body box and stat for 117 mobs; weapon attack boxes, stance lengths and attack speeds. There are no hand-drawn maps.
+(`python -m neuro assets build`): footholds, ropes, spawns and minimaps of the maps; every animation frame, body box
+and stat of their mobs; weapons, skills and items. There are no hand-drawn maps.
 
-### The live map
+## ⚔️ How it decides
 
-`python -m neuro livemap` draws the running hunt in the console. Here is the tick from the screenshot above:
-`@` is us, `M`/`Z` are Horny/Zombie Mushroom tracks with their facing, `?` = unseen right now, `^` = in the air.
+- **Goals compete for the body.** Combat, the buffs and the rests each offer what they could do now. An option is worth
+  the EXP it should bring minus the time it takes, priced at the EXP a second this hunt is making. The goal changes
+  only between two actions, never in the middle of one.
+- **A person's play is the model.** How long the gaps are, when a potion is drunk, how close is too close, how long a
+  rest is: these are distributions fitted to recordings of the author playing (`styles/`). One dial, `--likeness`, runs
+  from 0 (EXP only) to 1 (that player).
+- **The game's rules are written down with their source** in [docs/game_rules.md](docs/game_rules.md): what was
+  measured on footage, what the community's guides say, and what the old client's code says.
 
-```text
-10005063 Dungeon - Ant Tunnel IV   x -900..2610  y -540..2220
-press1  tick 1077  t=89.6s  mode LOCAL  HP 1097/1628  mobs 11  (Horny Mushroom M, Zombie Mushroom Z)
-                                                    #      | .     .     .               |     #
-                                                    ===============================      |     #
-                                                                                  #  M83>|.    #
-                                                                                  # \=========
-                                                                                  #      |
-                                                                                  #   Z73>^          Z77>^
-                                                                                  #   .  |M78>.    M76>
-                                                                                  # =\==\/\/==\=\\  Z75>  .
-                                                                                  #         .    .=/=.@====.==O
-                                                                                  #     .  =M81>==//=====/=//====\\
-                                                                                  #   =\==///         H
-                                                                                  #                   M80>
-                                                                                  M82<? M79>?.      . H Z74<    /=====
-                                                                                  =============================//
-```
+## 🎮 The simulator
 
-## ⚔️ How it fights
-
-The combat code started from measurements of the game and of a person playing, not from guesses:
-
-- **The game's rules, measured live:** an attack fires on the key-*down*. A press during a swing is ignored, not
-  queued. A direction key released before the swing ends is dropped. A polearm swing lasts 0.90 s, which is what
-  the client data predicts (`(10 + attackSpeed) / 16 ×` the stance length).
-- **The human model:** a keylogged session of the author playing (893 presses, 267 swings) gives the gap after
-  each swing, how fast they turn to a mob behind them, and how they stop pressing about 0.3 s into the killing
-  swing.
-- **The result:** one press per swing, the next one decided when the swing ends. The press goes ahead only if the
-  engaged mob is still alive and in reach, so there are no extra swings after a kill.
-
-| Live run | Map | Result |
-|---|---|---|
-| `runs/v2/press1` (3 min, attack per press, in a party) | Ant Tunnel IV | 13 last-hit kills, 4.5 swings per kill, 0 presses mid-swing |
-| `runs/v2/20261105_092129_1` (held attack key) | Kerning Subway Line 1 | **18.2 kills/min** |
+`python -m neuro sim` opens a window with the same maps, mobs and rules, drawn with the game's own pictures. You can
+play it, or watch the bot play it at up to 16 times real time (`--bot`). `neuro sim compare` runs two settings of the bot
+against each other without a window, and `neuro sim exam` checks the simulator against recordings and live hunts. It
+sends no key to anything.
 
 ## 🚀 Quick start
 
 **You need:** Windows, Python 3.12, an NVIDIA GPU with CUDA PyTorch, and the game windowed at exactly 1366x768.
-Hunts run only on maps with a clean scene model (`python -m neuro assets scene`; maps with moving backgrounds
-such as Perion's clouds are refused for now).
+Hunts run only on maps with a clean scene model; a few maps have backgrounds it does not follow yet and are refused.
 The game runs elevated, so the bot must run from an **admin terminal**. Otherwise Windows silently drops its key
 presses.
 
 ```powershell
-# one-time: build the game data from your own client export (see assets/README.md)
+# one-time: build the game data from your own client export (see assets/README.md), then the maps' scenes
 python -m neuro assets build
+python -m neuro assets scene
 
 # stay loaded: F7 starts a hunt (the map is recognised then), F8 stops it, Ctrl+C quits
-python -m neuro serve runs\v2 --frames
+python -m neuro serve runs\v2 --character NAME
 
 # a timed hunt that saves every 3rd frame
-python -m neuro run runs\v2\my_run --seconds 180 --frames-every 3
+python -m neuro run runs\v2\my_run --character NAME --seconds 180 --frames-every 3
 
-# no hunt: only the Lie Detector siren (keep it running between hunts)
+# no hunt: only the Lie Detector siren
 python -m neuro watch runs\watch
 
-# watch a hunt (or replay a recorded one) as a console map
-python -m neuro livemap runs\v2
-python -m neuro livemap runs\v2\press1 --replay
-
-# record yourself playing (the bot presses nothing): keylog + ticks + frames
+# you play, the bot presses nothing: your keys + what it sees + the frames
 python -m neuro serve runs\play --observe --frames-png
 
-# the recording corpus: record a walk as lossless video (no perception), then file it by map
-# (F:\dev\maple-corpus\maps\<map>\<date>_<time>_<farming|traveling|...>_<length>_sK\; the folder: CORPUS in neuro/config.py)
+# the recording bank: record as lossless video (no perception); a recording files itself by map when it ends
 python -m neuro record --label exploration
-python tools\data\corpus.py add F:\dev\maple-corpus\incoming\<recording>
 python tools\data\corpus.py list --stays
-python tools\data\corpus.py verify
 ```
 
-Every key the bot uses is defined in one place, `Keys` in `neuro/config.py`.
+A character is one file, `profiles/NAME.toml`: its weapon, its skills with their levels, and which key holds what. No game
+key is written anywhere else. The bot's own hotkeys (F5 to F12) are `Keys` in `neuro/config.py`.
 
 ## 🧪 Tests
 
@@ -170,35 +145,34 @@ Every key the bot uses is defined in one place, `Keys` in `neuro/config.py`.
 python -m pytest
 ```
 
-About 1,100 tests, and none of them need the game: perception checks on real recorded frames, brain scenarios on a
-fake clock, movement in a simulator built from the map's footholds, and a **speed check**. Every pytest run ends
-with a `bot speed` line. It replays 45 fight frames through the live tick and fails if the bot got more than 25 %
-slower than this machine's baseline.
+About 3,700 tests, and none of them need the game: perception on real recorded frames, the brain on made-up
+situations and in the simulator, the hands on a fake clock, and a **speed check**. Every pytest run ends with a
+`bot speed` line. It replays 45 fight frames through a look of the live bot and fails if that got more than 25 %
+(+2 ms) slower than this machine's baseline.
 
 ## 🗂️ Layout
 
 | Path | What's there |
 |---|---|
-| `neuro/config.py` | every threshold and timing: `Keys`, `Combat`, `Perception`, `Nav`, `Humanize` |
-| `neuro/perception/` | frame → `Observation`: scene camera + the fit (mobs by their sprites over the map's own scenery), tracker, own tag, HUD digits, Lie Detector |
-| `neuro/nav/` | nav map (platforms, ropes, links, routes), minimap localisation, map identification, self state, simulator |
-| `neuro/brain/` | `brain_v2.py` + `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips), reach, moves, travel |
-| `neuro/runtime/` | run / serve / watch, the v2 hunt loop, KeyDriver, keylogger, recorder, EXP meter |
+| `neuro/config.py` | every threshold and timing, and the bot's own hotkeys |
+| `neuro/scene.py`, `neuro/perception/` | frame → facts: the scene camera, the fit, name tags, the HUD, the hotkey bar, the Lie Detector |
+| `neuro/track/` | the tracker: us, mobs, players, spawn points, events, and the facts registry |
+| `neuro/nav/` | the map: its platforms and ropes, which map it is, our body's movement, the links between floors |
+| `neuro/brain/utility/` | the brain: the situation, the goals and their options, where to go and how |
+| `neuro/motor/` | the hands: recorded gestures, written by a key clock |
+| `neuro/runtime/` | run / serve / watch, the hunt loop, the recorder |
+| `neuro/dash/` | a dashboard beside the game |
+| `neuro/card/` | the same bot on a second PC's game, seen through a capture card, its keys through an Arduino |
+| `neuro/sim/` | the simulator |
+| `profiles/`, `styles/` | the characters; the player the bot is modelled on |
 | `assets/mcw/` | game data converted from the client export |
-| `tests/` | regressions on real frames, behaviour scenarios, the speed baseline |
-| `tools/` | analysis and probe scripts (combat, nav, perception, perf, the README pictures) |
+| `tests/`, `tools/` | the tests; analysis, measurement and labelling scripts |
 
-## 🛣️ Roadmap
+## 🛣️ Status
 
-- [x] **M1 movement**: self state, moves, travel, simulator
-- [x] **Attack per press**: clean kills, fast turns, swing timing from the client
-- [ ] **M2 hunt** (in progress): accuracy (no detections on our own body or pet, HP bars as the kill signal) and
-      speed (≥ 30 fps by running perception parts in parallel)
-- [ ] **Brain v3** ([PLAN-v3.md](PLAN-v3.md)): a world model and a goal planner on top of today's instincts. Modes:
-      **Platform** (hunt only on marked platforms), **Path**, **Auto** (choose spawns by EXP and respawn time)
-- [ ] Loot, buffs, skill rotation
-
-Current state and next steps: [HANDOFF.md](HANDOFF.md). Full history: [HISTORY.md](HISTORY.md).
+The state of the work and its plans: [HANDOFF.md](HANDOFF.md). Full history: [HISTORY.md](HISTORY.md). Next for the
+brain ([PLAN-utility.md](PLAN-utility.md)): loot. After it: teaching models to play from recordings and in the
+simulator, and measuring them against this bot.
 
 <details>
 <summary><b>Regenerating the README pictures</b></summary>
@@ -207,7 +181,7 @@ Current state and next steps: [HANDOFF.md](HANDOFF.md). Full history: [HISTORY.m
 python tools\readme\make_images.py runs\v2\press1 87.5 95
 ```
 
-Builds `docs/img/{play,vision}.gif`, `screen.png` and `livemap.txt` from a recorded run. The GIFs hide only the
+Builds `docs/img/{play,vision}.gif` and `screen.png` from a recorded run of the first bot. The GIFs hide only the
 bot's own name tag. `screen.png` hides every name tag, the chat box and the HUD's character name. A tag found in
 one frame is also hidden in the two frames before and after it, so a tag the finder misses for one frame stays
 hidden. Check the frames by eye before you publish new ones.

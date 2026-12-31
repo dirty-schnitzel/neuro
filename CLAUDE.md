@@ -81,11 +81,11 @@ own state is its status block, the plan's first lines. Where everything else liv
 ```powershell
 .venv\Scripts\python -m pytest                                        # no game needed; ends with the "bot speed" line
 .venv\Scripts\python -m neuro watch runs\watch --seconds 14400   # the Lie Detector siren, no hunt
-.venv\Scripts\python -m neuro serve runs\v2 [--frames-png | --video]   # stays loaded: F7 hunt, F8 stop, F5 / F6 record -> the bank, Ctrl+C quit
-.venv\Scripts\python -m neuro run runs\v2\NAME --seconds 180 [--frames-png] [--brain utility --character NAME [--likeness L]]
+.venv\Scripts\python -m neuro serve runs\v2 --character NAME [--frames-png | --video]   # stays loaded: F7 hunt, F8 stop, F5 / F6 record -> the bank, Ctrl+C quit
+.venv\Scripts\python -m neuro play                               # the second PC's game: the dashboard + the bot program (PLAN-card-hunt.md)
+.venv\Scripts\python -m neuro run runs\v2\NAME --character NAME --seconds 180 [--frames-png] [--likeness L]
 .venv\Scripts\python -m neuro record [--label NAME]              # the user plays -> the bank (F7 / F8); no perception, nothing pressed
 .venv\Scripts\python -m neuro record --card [OUT]               # the second PC's game through the card, every frame + its window; closing it ends it
-.venv\Scripts\python -m neuro goto OUT [--to P [X]]              # movement test
 .venv\Scripts\python -m neuro assets build                       # client export -> assets/mcw (assets/README.md)
 .venv\Scripts\python -m neuro assets scene                       # -> assets/scene, every map (not in git)
 .venv\Scripts\python -m neuro assets look [--all | --parts]       # the simulator's pictures -> assets/look (not in git; assets/README.md)
@@ -94,8 +94,8 @@ own state is its status block, the plan's first lines. Where everything else liv
 .venv\Scripts\python tools\data\corpus.py list [--stays]              # what the bank holds
 .venv\Scripts\python tools\data\unpack.py RUN [frames] [--out DIR]    # PNG files out of a video
 .venv\Scripts\python tools\perf\bench.py [--baseline]                 # tick speed against the baseline
-.venv\Scripts\python tools\hw\motor_bench.py COM8|none [--driver old]   # the key clock's timing through the board (none: nothing pressed)
-.venv\Scripts\python tools\perc\replay\gate.py [--quick]              # the perception gate: the same tracks before / after
+.venv\Scripts\python tools\hw\motor_bench.py COM8|none   # the key clock's timing through the board (none: nothing pressed)
+.venv\Scripts\python tools\perc\replay\card_same.py replay OUT.pkl [--root DIR] | compare A.pkl B.pkl   # the perception gate: does every look see the same
 ```
 A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis tools: `tools/combat/probe/README.md`,
 `tools/perc/replay/README.md`, `tools/play/`, `tools/nav/live_check.py`.
@@ -103,19 +103,19 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 ## Code map (`neuro/`)
 | Where | What |
 |---|---|
-| `config.py` | every threshold and timing, the bot's own hotkeys: `Keys`, `Combat`, `Perception`, `Nav`, `Humanize`, `CORPUS` |
+| `config.py` | every threshold and timing, the bot's own hotkeys: `Keys`, `Utility`, `Motor`, `Perception`, `Track`, `Events`, `Nav`, `Humanize`, `CORPUS` |
 | `profile.py`, `../profiles/` | the character: its game keys, skills and levels, weapon type, own name tag's picture (one TOML file each) |
 | `capture.py`, `keyboard.py`, `humanize.py`, `runtime/window.py` | the screen grab (dxcam, mss fallback), SendInput + the focus guard, randomised timing, the game window |
-| `scene.py`, `perception/` | the scene model + scene camera; `perceiver.py` frame -> Observation; `vote.py` + `fit.py` the mobs; `world.py` the tracker; `drops.py` (in shadow); `facts.py` FrameFacts; `selfpos.py` our tag read whole, `ourselves.py` our place while it is hidden (its visible part + our body); `tags.py`, `hud.py`, `liedetector.py`; `slots.py` the hotkey reader; `meters.py` the mobs' HP meters; `pet.py` does our pet look sad; `../cover.py` |
-| `track/` | the new tracker (PLAN-tracker.md; in the Perceiver's shadow, nothing reads it yet): `graph.py` the map's graph + placement; `us.py`, `players.py`, `mobs.py`, `drops.py`, `spawns.py`; `kinds.py`, `evidence.py`, `state.py`; `facts.py` the facts registry, `measure.py`; `events.py` the events (not wired yet) |
-| `nav/` | `navmap.py` platforms / ropes / routes; `identify.py` which map; `localize.py` the minimap window + our place; `selfstate.py`; the utility brain's: `body.py` our body by the game's rules, `links.py` the map's links by its flight, `camera.py` |
-| `motor/` | the execution layer (PLAN-motor.md; `--motor new` on run / serve / goto, the KeyDriver stays the default): `clock.py` the key clock (a thread: each key event written at its due time), `motor.py` the Motor (the KeyDriver's verbs, the board's heartbeat from `motor.tick`, the bot's keys -> keys.jsonl and the tracker) |
-| `brain/` | `brain_v2.py` wires the parts in `v2/` (reflexes, ledger, scene, breaks, targeting, combat, trips); `v3/` (model, planner, goals, tasks); `reach.py`, `moves.py`, `travel.py`; `utility/` the utility brain (PLAN-utility.md, `--brain utility`: `situation.py`, `value.py`, `tiers.py`, `potion.py`, `feed.py` the pet's food, `style.py` reading `../styles/<name>.brain.json`; where to go (PLAN-movement.md): `places.py`, `where.py`; the way there: `mover.py` on `nav/links.py`, `model.py` our body by our own keys) |
-| `runtime/` | `runner.py` (run / serve / watch), `hunt_v2.py` (the hunt loop), `hunt_utility.py` (the utility brain's, on the tracker's state and the Motor), `keys.py` KeyDriver, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `hits.py`, `goto.py` |
+| `scene.py`, `perception/` | the scene model + scene camera; `perceiver.py` frame -> Observation; `vote.py` + `fit.py` the mobs; `drops.py` (in shadow); `facts.py` FrameFacts; `selfpos.py` our tag read whole, `ourselves.py` our place while it is hidden (its visible part + our body); `tags.py`, `hud.py`, `liedetector.py`; `slots.py` the hotkey reader; `meters.py` the mobs' HP meters; `pet.py` does our pet look sad |
+| `track/` | the tracker (PLAN-tracker.md), run by the Perceiver, read by the brain: `graph.py` the map's graph + placement; `us.py`, `players.py`, `mobs.py`, `spawns.py`, `drops.py` (not live yet: Loot, PLAN-utility step 4); `kinds.py`, `evidence.py`, `state.py`; `facts.py` the facts registry, `reach.py` a swing by the client files, `measure.py`; `events.py` the events |
+| `nav/` | `navmap.py` platforms / ropes (the graph is built on it); `identify.py` which map; `localize.py` the minimap window + our place; `body.py` our body by the game's rules, `links.py` the map's links by its flight, `camera.py` |
+| `motor/` | the execution layer (PLAN-motor.md): `clock.py` the key clock (a thread: each key event written at its due time), `motor.py` the Motor, the one door to the keys (its verbs and gestures, the board's heartbeat from `motor.tick`, the bot's keys -> keys.jsonl and the tracker), `gestures.py`, `library.py` the style's instances |
+| `brain/utility/` | the brain (PLAN-utility.md): `situation.py`, `value.py`, `tiers.py`; the goals `combat.py`, `potion.py`, `buff.py`, `rest.py` + `safe.py`, `feed.py` the pet's food, `idle.py`; `style.py` reading `../styles/<name>.brain.json`; where to go (PLAN-movement.md): `places.py`, `where.py`; the way there: `mover.py` on `nav/links.py`, `model.py` our body by our own keys |
+| `runtime/` | `runner.py` (run / serve / watch), `hunt_utility.py` (the hunt loop, on the tracker's state and the Motor), `door.py` the brain's intents -> the Motor, `pace.py` the rate, `exit_game.py` the end of a hunt, `record.py` + `video.py` + `session.py` (the recorder), `recorder.py`, `keylog.py`, `marks.py`, `exp_meter.py`, `hits.py`, `motor_check.py` + `motor_card.py` |
 | `dash/` | the dashboard (PLAN-dashboard.md): `channel.py` the shared memory between the bot and it, `link.py` the bot's side (serve, record, the utility hunt), `draw.py` what the bot believes as shapes on the picture (`timings.draw`); `boxes.py`, `overlay.py`, `hole.py` draw them in the hole; its tools are in `../tools/dash/` (`replay.py` plays a finished hunt into it, a card hunt with its recorded picture: `--card STAY`, `client.py` is a headless dashboard) |
 | `card/` | the game seen through the capture card (PLAN-card-perception.md): `space.py` the card's model, `source.py` its frames + the game window found, `view.py` the live window, `record.py` `record --card`, `perceiver.py` + `readers.py` + `live.py` `serve --card --observe`, `keys.py` `neuro forward`'s keys in it |
 | `sim/` | the simulator (PLAN-simulator.md), one engine for play, experiments and later training: `rules.py`, `sheet.py` the character calculated, `world.py`, `look.py` what a player sees; `players/` (the bot, a recording's keys), `run.py`, `measures.py`, `experiment.py`, `exam.py`; `maps.py`; `draw/` + `app/` the window; `env.py` for a program that learns (`docs/sim_env.md`). Knows no character and no map by name; a run of the bot for a test or a tool: `../tests/sim_bot.py` |
-| `gamedata.py`, `livemap.py` | `assets build`; the console map |
+| `gamedata.py`, `cover.py` | `assets build` |
 
 ## Measuring
 - Tests (the user, 2026-11-23): run only the tests of the area changed when that is possible
@@ -145,7 +145,7 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
   (config.py) is filled from it and keeps only the bot's own hotkeys (F7-F12): never name a game key in code.
   Thresholds and timings live in config.
 - A file edited and restored within the same second leaves a stale .pyc: delete `__pycache__` after such tricks.
-- Tests import helpers from each other by module name (`from test_brain_v2 import ...`), not relatively. Don't
+- Tests import helpers from each other by module name (`from test_utility_combat import ...`), not relatively. Don't
   put `tools/` first on sys.path.
 - Run Python on downloaded or untrusted files with `-I`. Never run scripts from other bot repositories.
 

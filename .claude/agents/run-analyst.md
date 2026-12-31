@@ -19,17 +19,18 @@ evidence: times, numbers, the command that produced each number, and the paths o
 
 ## What a run folder holds
 A hunt writes `<out>\<date_time>_<n>\` (usually under `runs\v2\`):
-- `log.txt` - a line per event, `  12.25s kill #1 (last hit): 19 id 15`: targets, travel, kills, PAUSED / NOT
-  STARTED lines. Its last lines are the summary: session EXP, `kills (last hit) N = X/min; swings (per kill);
-  targets, trips, turns`, `scene camera: paused N time(s)`, the reach check, `stats {...}`, and `speed: tick p50
-  .. ms, p90 ..; perceive parts ...`. A `recorder: N frames dropped` line may follow.
+- `log.txt` - a line per event: every cast with its result, a potion's step, the active goal's changes, a hit on us, PAUSED / NOT
+  STARTED lines. Its last lines are the summary: the status, session EXP, `potions {...}`, `combat {...}`,
+  `scene camera: paused N time(s)`, `stats {...}`, the brain's ms, and `speed: tick p50
+  .. ms, p90 ..; perceive parts ...`, the key clock's lateness and `rate: ...`. A `recorder: N frames dropped` line may follow.
 - `ticks.jsonl` - one record per tick: `n`, `frame`, `mode`, `obs` (`t`, `me`, `hp`, `mp`, `mobs`, `cam`,
   `scene_cam`, `me_map`, `platform`, `rope`, `lie_detector` ...), `timings` (`grab_ms`, `perceive_ms`, `brain_ms`,
-  `total_ms`, `self`, `held` = the keys held, `v2` = the brain's mode / target / travel, `paused`, `parts`),
+  `total_ms`, `u` = the decision log: the goals, their options and the choice, `track` = us and the mobs as the brain took
+  them, `keys` = our key events, `parts`; runs before 2026-12-31 by the first bot: `self`, `held`, `v2` in their place),
   `actions`, `facts` (what perception saw: `fit`, `patches`, `tags`, `lie`, `scene_share` ...).
 - `frames\000123.png` - the frame of tick 123 (every Nth tick; `--frames-png`). With `--video`: `frames_0000.mkv`
   ... + `frames.jsonl` + `video.json`; get PNG files with `tools\data\unpack.py RUN A-B --out DIR`.
-- `keys.jsonl` - the user's own keys (an observe run or a `record` recording). Other subfolders (`replay\`,
+- `keys.jsonl` - in a hunt the bot's own keys, each marked `inj`; else the user's (an observe run or a `record` recording). Other subfolders (`replay\`,
   `track\`, `loot\`) are earlier tools' output.
 A capture in the bank is named by its id `SESSION#K` (`tools\perc\frames.py`, `tools\data\corpus.py list
 --stays`); never open a hold-out capture.
@@ -42,7 +43,7 @@ A capture in the bank is named by its id `SESSION#K` (`tools\perc\frames.py`, `t
 3. Look at frames by eye for the moments that matter - a few, not a film. Your own look is the reference for
    "was a mob there"; a tool agreeing with the tracker proves nothing.
 4. Prefer the existing tools and say which you ran: `tools\combat\probe\README.md` (press outcomes, turning,
-   timelines, contact sheets, marked frames), `tools\combat\{agree,compare,reach}.py`,
+   timelines, contact sheets, marked frames), `tools\combat\{compare,reach}.py`,
    `tools\play\{analyze,kills,route}.py`, `tools\nav\live_check.py`, `tools\perc\replay\README.md`. Some are
    older than the 2026-11-17 perception rework: if one fails or reads fields that are gone, say so and move on.
 5. A number you computed with a throwaway script: keep the script in `<run>\analysis\` and name it in the

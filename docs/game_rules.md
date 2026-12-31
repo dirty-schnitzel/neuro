@@ -94,9 +94,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   `Gameplay/Physics/Physics.cpp:22-28, 66-103`.
 - The two disagree (125 vs 100 px/s, constant drag vs proportional friction). RU is the original client and its
   constants are exactly our Physics.img's, so RU is the rule.
-- Ours: `tests/old_sim.py:12` (1400 / 125 / 800), `brain/moves.py:14-15` (WALK 125, DRAG 800), `config.py:102`
-  `Nav.walk_speed 125` - same as RU, **differs** from MW's 150 (125 is Physics.img's, not a measurement of ours;
-  our own walk speed from the bank's feet tracks would settle it). The speed stat is **missing**.
+- Ours: the character's walk speed is the registry's (`us.walk_speed`, `track/facts.py`): MW's 150 px/s at Speed 100, +1.25 a point.
+  `config.py`'s `Nav.walk_speed 125` is RU's: the route costs of navmap.py and graph.py.
 
 ### A2. Slopes
 - **The body model walks at the walk speed ALONG the foothold** (its sideways part x 1 / sqrt(1 + slope^2)), and across a floor's end onto
@@ -108,7 +107,6 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **HC:** friction per tick = `(0.5 + 0.1 x (1 - slope x v/3)) x v/3`, slope = dy/dx of the foothold clamped to
   +/-0.5: slower uphill, faster downhill. Source: `Physics.cpp:82-90`. No sliding.
 - Fields: map.json `footholds` (x1,y1,x2,y2); Physics.img `slipForce`, `slipSpeed`.
-- Ours: `tests/old_sim.py:79-80` same force and cap on any slope - **differs** (no slope term).
 - **A ramp whose low end stands above the floor is not walked onto (footage + the user, 2026-12-23):** on Transfer
   Area the metal ramps' low ends stand 12-13 px over the floors, which run on 31 px under them; the user walked
   past a low end with no jump 11 times and stayed on the floor every time, and all 35 ways up were jumps
@@ -130,9 +128,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **HC:** take-off = `1.0 + 3.5 x jump/100` px/tick = 4.5 px/tick = 562.5 px/s at 100 %; no sideways kick; a jump
   is only possible standing or walking, not mid-attack. Source: `Player.cpp:470-473`, `PlayerStates.cpp:93-104,
   142-152`.
-- Ours: `tests/old_sim.py:13, 65-66` take-off 555 - **same** as RU. Sideways: `sim.py:18-19` multiplies the speed by
-  155/125 at take-off (`config.py:105` `Nav.jump_vx 155`, calibrated on footage) - **differs** from RU's cap at the
-  walking speed (question 1). The jump stat is **missing**.
+- Ours: `config.py`'s `Nav.jump_vx 155` (navmap.py's links), calibrated on footage, **differs** from RU's cap at the walking speed
+  (question 1).
 - **The body model's (PLAN-movement MV-2, config `Body`; the character's own speeds are the registry's):** the kick is `Body.kick` 0.8 x the walk
   speed (RU's rule; the user's 1,551 moves on five captures); the side that counts is the one down `Body.kick_s` 0.0225 s after the jump key
   (measured: PLAN-damage D-6, 495 standing jumps, leave-one-capture-out 0.0225-0.025). **A jump key in a swing is lost, though it stays down -
@@ -153,8 +150,6 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
 - **HC:** gravity 0.14 px/tick^2 = 2,187.5 px/s^2, **no fall-speed cap**, no sideways drag in the air; holding
   the direction against the motion brakes by 0.025 px/tick^2 = 391 px/s^2, holding along it does nothing.
   Source: `Physics.cpp:22, 93-96`, `PlayerStates.cpp:211-227`.
-- Ours: `tests/old_sim.py:13, 122` gravity 2000, cap 670 - **same** as RU. Air control and air drag: **missing** (the
-  sideways speed is frozen at take-off, `sim.py:123`).
 - **Measured on Classic World (2026-12-12, PLAN-utility step 2a; `tools/brain/backshot_today.py` ->
   `work\utility-plan\step2a\today*.json`; JenkinsJob2, Perion Street Corner, five stays, 128 casts): the hop keeps the
   walk direction of the take-off - the other direction key pressed in the air turns the facing (the star flies that
@@ -193,8 +188,8 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   **A key tapped while the other is held turns nobody:** 20 of 20 taps of 8 to 121 ms, 449 of 449 pictures, and the walk goes on at its speed. By "the last arrow pressed" the side is wrong afterwards in 16 of those 20.
   **NOT SEEN:** a held attack key's next cast after the walk key changed (380 held casts of the user, never another side down alone at the swing's end; played by the same rule). A rope may keep the side like a
   swing: he left one over its top, both keys down, not to the side of the key held alone on it (1 case).
-- RU: nothing beyond A1's drag. Ours: `tests/old_sim.py:128-130` lands with speed 0 - **differs** (the source keeps
-  the sideways speed and drags it). The frozen facing during a swing matches memory "facing is a belief".
+- RU: nothing beyond A1's drag: the sideways speed is kept and dragged. The frozen facing during a swing matches memory
+  "facing is a belief".
 
 ### A6. Dropping through a platform (down + jump)
 - **A drop leaves the floor one step of 30 ms (K) later than a jump would - measured** (PLAN-simulator, the repair 7b; `tools/sim/s7b_moves.py drops`): 570 drops on eleven recordings, 27 ms after
@@ -212,7 +207,6 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   Standing with down held first becomes lying down, then the same rule applies.
 - RU: not covered. Our map.json marks footholds `forbidFallDown` (17,271 of 82,632) and `cantThrough` (150): by
   their names they bear on this, and **no rule found reads them** - HC has only the 600 px rule (question 3).
-- Ours: `tests/old_sim.py:58-63` drops when any platform is below, no 600 px limit - **differs**.
 - **`forbidFallDown` refuses the drop (the user's try in the game, 2026-12-23):** on Transfer Area's railway
   floor, all of it marked `forbidFallDown`, "down + jump does not work". One floor, one try; no case on footage
   (33 jumps on that floor in `20261222_173034_card#0`, none with down held). Answers question 3 for this flag.
@@ -261,17 +255,14 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   HC: up 4.5/1.5 = 3 px/tick = 375 px/s, sideways 8 x walk force = 1.28 px/tick = 160 px/s
   (`PlayerStates.cpp:396-408`). RU is the rule.
 - No attack on a rope or ladder (`Player.cpp:230-241`).
-- Ours: `tests/old_sim.py:14-17` climb 125 **differs** (Speed + 20); grab within 10 px **differs** (about 25 px, from
-  the jump's top on); rope jump 300 up / 125 sideways **differs** (277.5 / 162.5); the leap refused with down held
-  **missing**; `config.py:108-115` (`rope_grab`, `rope_leap` ...) are measured numbers with no counterpart in the
-  sources. PLAN-movement.md's body model (`neuro/nav/body.py`) replaces `tests/old_sim.py` for the utility brain and the simulator.
+- Ours: the body model (`neuro/nav/body.py`, config `Body`). `config.py`'s `Nav.rope_grab`, `rope_leap` ... are measured numbers with
+  no counterpart in the sources (navmap.py's links).
 
 ### A8. Lying down
 - **HC:** down held on the ground with no direction key and not up = lying (prone). Any direction key starts a
   walk, up or releasing down stands up. No skills while lying; a plain attack lying down is the `proneStab`
   stance (box in D/F). The touch box in HC is **not** lowered while lying (B1). Source:
   `PlayerStates.cpp:125-126, 245-279`, `Player.cpp:237, 261-265`.
-- Ours: `tests/old_sim.py:78` (down held = no walking) - **same** as far as it goes.
 
 ### A9. Map edges
 - The body model holds a flight `Body.side_px` 25 px inside the outermost footholds (HC's, below): without it a mob's throw carried us out
@@ -281,8 +272,6 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   wall (a vertical foothold) that overlaps the 50 px above our feet; y is clamped to (top foothold - 300) ..
   (bottom foothold + 100). Source: `Gameplay/Physics/FootholdTree.cpp:91-92, 97-147, 243-277`.
 - CO has its own limits for placing drops (`MapleMap.calcDropPos`, H2).
-- Ours: `tests/old_sim.py:93-94, 132-134` (stops at a closed platform end, walls stop us in the air) - **differs**
-  (no +/-25 px map walls).
 
 ---
 
@@ -341,8 +330,6 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   still and 4 climbing; in the other 55 rope hits a jump or the climb-out came in the same moment
   (`tools/brain/rest_s_ropes.py`, PLAN-utility measurement 8).
 - RU: knockback is not covered. The original client's numbers: **NOT FOUND** (question 4).
-- Ours: `brain/moves.py:125-132` recognises a knockback (thrown against the held key, or up in the air off a
-  node); no model of its size - **missing**.
 
 ### B3. The time we cannot be hit again
 - **HC:** 2 s after any hit shown on us (`Char.cpp:192-201` `invincible.set_for(2000)`), during which the
@@ -389,9 +376,6 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   Evil Eye 111.0 and Drake 110.6 against 56.25); the flyer Stirge reaches 185.6 px/s (p99) against 100. A mob's
   hop takes off at ~555 px/s (apex 78 px, 0.56 s; C4 says 625), a knockback moves a Bubbling 19 px (D1: ~27)
   and the hit pose lasts 0.55 s (D1: 0.248 s). The tracker uses the measured values (a fact with its source).
-- Ours: `perception/world.py:24` `vmax 160` px/s as one generous cap for every mob - **differs** (the rule
-  gives a cap per mob type: 62.5 px/s at speed 0); `tests/test_brain_v2.py:487` FakeMobs walk at 40 px/s -
-  **differs**.
 
 ### C2. When a mob decides, and the odds
 - A decision is taken only by the controller's client, when **more than 200 ticks (1.6 s) have passed since the
@@ -403,8 +387,6 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   to the server.
 - Source: `Mob.cpp:235-260` (the timer), `271-316` (`next_move`). Fields: mob.json framebooks `move`, `jump`,
   `fly`; frames `delay`.
-- Ours: `world.py:26` `v_half_s 0.6` ("mobs stop / turn ~every 1.6 s") - **same** rhythm, no odds;
-  `test_brain_v2.py:510` FakeMobs turn with 0.2 % per step and never stand - **differs**.
 
 ### C3. Platform ends, the walk range, `fs`
 - **HC:** a walking mob stops at the end of its foothold chain (where `prev` / `next` is 0, looking up to two
@@ -433,8 +415,7 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
 - **The walk range `rx0` / `rx1` (our `walkAreaX1/X2`): no rule found reads it.** HC never loads it; CO stores
   it (`server/life/AbstractLoadedLife.java:33-92`) and never uses it (question 6).
 - **`fs`: no rule found reads it** in either source (question 6).
-- Ours: `test_brain_v2.py:510` turns 10 px inside the platform end - close to **same**; `gamedata.py:140`
-  documents walkAreaX1/X2 as "the x range the mob may wander" - not supported by either source.
+- Ours: `gamedata.py:140` documents walkAreaX1/X2 as "the x range the mob may wander" - not supported by either source.
 
 ### C4. Jumpers
 - A mob with a `jump` animation, on the ground, jumps on 25 % of its decisions out of move (C2): upward push 5
@@ -450,7 +431,6 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   (755 of 798), one from a stand goes straight up (575 of 630); on landing it stands, goes on or turns a third each. (Replaced: HC's 25 % of the
   decisions after a move, which gave 2.8 a minute.) 6 % of the hops (92 of 1,428) end on another floor: which and when is **NOT FOUND**, the engine's
   hops stay on theirs.
-- Ours: `world.py:29` `jump_h 140` ("Pigs jump ~45-100 px") - **same** order; `gate_y_air 90`.
 
 ### C5. Flyers
 - No gravity, no footholds: on each move decision a flyer also picks straight / up / down with 1/3 each, and is
@@ -488,9 +468,6 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   still makes it follow us (D2; not checked).
 - **HC's 0.248 s is not the `hit1` animation's length** (600 ms for many mobs in mob.json): HC ends the stance
   by its counter. Which one the original client uses: **NOT FOUND** (question 7).
-- Ours: `brain/v2/combat.py:76` `KNOCK_PX 30` per tick as the sign of a knockback - **same** size;
-  `world.py:38` `hit_s 0.6` (the `hit1` animation) - **differs** from HC's 0.248 s; FakeMobs
-  (`test_brain_v2.py:501`) hold the hit 0.6 s and do not move the mob - **differs**.
 
 ### D2. Turning on the attacker and following (aggro), the controller
 - **Who controls (CO):** when a mob spawns, or its controller leaves, the server gives it to the living, visible
@@ -527,7 +504,6 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   attacker (`Monster.java:354-477`). In CO a mob heals only through mob skills (`Monster.java:483`);
   `hpRecovery` / `mpRecovery` (27 / 24 mobs): **no rule found reads them.**
 - Field: mob.json info `maxHP`.
-- Ours: FakeMobs die after 3 hits (`test_brain_v2.py:487`) - **differs** (HP and damage are not modelled).
 
 ### D4. Death
 - **CO:** at the killing hit the mob is removed from the server's map at once; EXP is given, drops are created
@@ -545,8 +521,6 @@ All of it is HC `Gameplay/MapleMap/Mob.cpp` + `Gameplay/Physics/Physics.cpp`. On
   shows only from ~0.35 s on. (Whether the fade is `die1`'s own frame alpha or a client fade: not looked into.)
 - A mob with `revive` spawns its listed mobs at its place after the `die1` length (`Monster.java:782-843`; 2 of
   our mobs).
-- Ours: `world.py:39` `die_sure`; FakeMobs dying 0.8 s (`test_brain_v2.py:515`) - **differs** (the rule is the
-  mob's own `die1` length).
 
 ---
 
@@ -666,9 +640,7 @@ servers of its family, not Classic World's.
 - When a map is loaded (the first player of the channel enters it), every spawn point that may spawn does so at
   once: the map starts **full** (`MapleMap.java:3013-3021`; `mobTime` -1 points too). After that only E2 applies,
   and E2 is skipped while nobody is on the map, so a map left empty stays as it was left.
-- Ours: FakeMobs respawn at their own spawn 6-9 s after death (`test_brain_v2.py:472`) - **differs** (the rule:
-  at the next ~7.1 s round, at a random free point with no mob of its own kind within 100 px, up to the map's
-  capacity; the model of it: `tools/brain/mv_b_model.py`).
+- A model of the rounds after it (E2): `tools/brain/mv_b_model.py`.
 
 ---
 
@@ -691,7 +663,7 @@ servers of its family, not Classic World's.
   x 3 = 700 ms, `proneStab` 300 + 400 = 700 ms), played faster or slower by the attack speed.
   - **The rule (MW, "confirmed"): each frame lasts trunc(its delay x (10 + tier) / 16)**, tier = the weapon's
     `attackSpeed` + the Booster's change (a matching Booster = 2 tiers faster), held to 0..10; the length = the
-    sum. The time MW shows players = that rounded up to 30 ms ("a model"). **This is `brain/reach.py`'s factor**,
+    sum. The time MW shows players = that rounded up to 30 ms ("a model"). **This is `track/reach.py`'s factor**,
     which neither v83 source has: question 10 is settled - ours is the rule. Its table, an ordinary attack by
     tier: 4 720 ms, 5 750, 6 810, 7 870, **8 900** (the live polearm swing ends 0.89-0.92 s), 9 960; a spear's stab
     at 4 660, 6 750, 7 810. From the stance delays above at tier 6: swing 800, stab 750 ms; at 4: 700 / 656 (MW's
@@ -700,7 +672,7 @@ servers of its family, not Classic World's.
     weapon's `attackSpeed` + the booster's change, i.e. **length = delays / (1.7 - attackSpeed / 10)**
     (`Char.cpp:147-152`, `Player.cpp:191-204`). At attackSpeed 6: / 1.1 -> stab 682 ms, swing 727 ms; at 4: / 1.3
     -> 577 / 615 ms.
-  - **`brain/reach.py`'s factor, (10 + attackSpeed) / 16:** at 6: x 1.0 -> 750 / 800 ms; at 4: x 0.875 -> 656 /
+  - **`track/reach.py`'s factor, (10 + attackSpeed) / 16:** at 6: x 1.0 -> 750 / 800 ms; at 4: x 0.875 -> 656 /
     700 ms. **This formula is in neither HC nor CO** (CO never computes a swing length). The two cross near
     attackSpeed 8 (a polearm's usual: 900 ms ours, 889 ms HC - the live swing ends of 0.89-0.92 s fit both) and
     part below it: at a spear's 6 they are 68-73 ms apart (table 3, question 10). MW's formula is ours.
@@ -738,7 +710,7 @@ servers of its family, not Classic World's.
     the AIR too: 13 of 13 swings that ended before the landing with the key down cast before it. (Replaced: only on the ground, with no lag.)
 - Fields: `assets/mcw/attacks.json` `stance_ms`, `items` (weapon id -> type, `attackSpeed`); skill 1301002 Spear
   Booster `x` = -2.
-- Ours: `brain/reach.py:94` - **same** as MW (the per-frame truncation and the 30 ms display rounding aside);
+- Ours: `track/reach.py` `swing_s` - **same** as MW (the per-frame truncation and the 30 ms display rounding aside);
   differs from HC.
 
 ### F2. When in the swing the hit lands
@@ -772,9 +744,6 @@ servers of its family, not Classic World's.
   **How often the tracker never reads such a step: 18 of 2,524 casts = 0.7 %** (the mob told all through and alive; both hunts on The Murky Swamp II 4 of 868, three on Henesys Hunting Ground II and one on Ant
   Tunnel IV 6 of 582, eight recordings; JJ2 apart, 7-8 %, NOT FOUND why; `docs/plans/simulator/step-7-unnoticed-hits.md`). The repair 7b had 6.2 % of 1,344: it took no step before 0.30 s for one, and 2.5 to 3.5 % of
   them come 0.20 to 0.30 s after the take; and it kept casts whose mob was itself not told (nothing read at 5 to 20 % of those), which is counted apart: `data/mob_holes.json`.
-- Ours: `brain/reach.py:27` `SWING_LAND_S 0.45` - **same** as a swing at factor 1 (a stab lands 50 ms earlier).
-  That the targets are fixed at the press, not at the landing: **missing** in FakeMobs
-  (`test_brain_v2.py:490-499` tests reach at the landing time).
 
 ### F3. Which mobs an attack hits
 - **The box:** the weapon type's box for the stance, from `Afterimage\<type>.img\<weapon level / 10>\<stance>`
@@ -806,8 +775,7 @@ servers of its family, not Classic World's.
 - CO checks only that the number of mobs is not above the skill's `mobCount` and that each mob is within a
   generous distance (squared distance 200,000 = 447 px for a plain attack) (`AbstractDealDamageHandler.java:
   180-253`).
-- Ours: `brain/reach.py:43-70, 99` builds the boxes from the same data against the mob's body box - **same**;
-  targeting is "strict closest" (memory, session 8) - **same** as the closest-N rule.
+- Ours: `track/reach.py` builds the boxes from the same data against the mob's body box - **same**.
 - **A claw's throw at close range (MEASURED on our footage, 2026-12-13:** the capture `20261213_101643_2#0`, 229
   casts of Lucky Seven by JenkinsJob2 at level 14; `tools/brain/close_*.py`, the tables and sheets in
   `F:\dev\maple-corpus\work\utility-plan\step2b1\`; PLAN-utility "2b-1, measured"**):**
@@ -1172,7 +1140,7 @@ differ, so HC's and CO's per-skill code does not apply by id (table 3). Values: 
 | Another player's attack shown | 400 ms after its packet | HC `Combat.cpp:270-273` |
 | Respawn round | **every ~7.1 s (measured)**; MW 7.56 s; CO 10 s (config) | PLAN-tracker.md "Step 3b"; MW; CO `config.yaml:175` |
 | A spawn point free again | 5 s after the death and no mob within 100 px (mobTime 0), or mobTime s after it | MW (CO: the `die1` length, `SpawnPoint.java:89-96`) |
-| An attack's length | each frame's delay x (10 + tier) / 16, truncated | MW = `brain/reach.py` (HC: / (1.7 - tier / 10)) |
+| An attack's length | each frame's delay x (10 + tier) / 16, truncated | MW = `track/reach.py` (HC: / (1.7 - tier / 10)) |
 | Drop expiry | 180 s (config; our footage: 120 s), swept every 10 s | CO `config.yaml:316, 322` |
 | A drop is the owner's | 15 s; untouchable its first 0.4 s | CO `MapItem.java:131-133`, `Character.java:1983` |
 | Aggro bookkeeping | every 5 s (config) | CO `config.yaml:332` |
@@ -1300,44 +1268,17 @@ HC reads none of Physics.img (its constants are in `Physics.cpp:22-28` and `Play
 
 # Table 2. Our code against the rules
 
-Here and under every rule "Ours: `tests/old_sim.py`" is the walker brain v2 was tested on (until 2026-12-28 `neuro/nav/sim.py`; it goes with PLAN-utility step 7). What plays by these rules
-today is `neuro/nav/body.py` (our body, its numbers in config `Body`) and `neuro/sim/` (the whole game: `rules.py`, `world.py`).
+What plays by these rules is `neuro/nav/body.py` (our body, its numbers in config `Body`) and `neuro/sim/` (the whole game: `rules.py`, `world.py`): where they stand is said
+under each rule. The table is the numbers kept elsewhere. (The first bot's code and its walker were compared here too, until they were deleted on 2026-12-31.)
 
 | Ours | Value | The rule | Verdict |
 |---|---|---|---|
-| `tests/old_sim.py:12` WALK_FORCE / SPEED / DRAG | 1400 / 125 / 800 | A1: MW 150 px/s at Speed 100 (RU 125) | differs (the speed); the speed stat missing |
-| `tests/old_sim.py:13` GRAVITY / FALL_SPEED / JUMP_SPEED | 2000 / 670 / 555 | A3, A4 (RU) | same; the jump stat missing |
-| `tests/old_sim.py:18-19, 66` JUMP_VX | speed x 155 / 125 at take-off | A3: + 80 % of top speed, capped at the walking speed = 150 px/s with MW's walking | close (155 measured; question 1) |
-| `tests/old_sim.py:123` air | sideways speed frozen | A4: air control 200 px/s^2 toward 8.9 px/s, drag 10 px/s^2 | differs |
-| `tests/old_sim.py:128-130` landing | speed set to 0 | A5: speed kept, then dragged at 800 | differs |
-| `tests/old_sim.py:58-63` drop through | any platform below | A6: only when the next foothold is < 600 px below | differs |
-| `tests/old_sim.py:14` CLIMB_SPEED | 125 | A7: measured 128 px/s (one rope); MW 120; HC 125 | same as measured |
-| `tests/old_sim.py:15` GRAB_DX | 10 | A7: within 10 px | same |
-| `tests/old_sim.py:16-17` ROPE_JUMP_VY / VX | 300 / 125 | A7 (RU): 277.5 / 162.5 | differs |
-| `tests/old_sim.py:117` rope grab in the air | up held, not in the first instant of a jump | A7: any tick with up held; no grab for 1 s after leaving a rope | differs |
-| `tests/old_sim.py:79-80` slopes | flat rule everywhere | A2 | differs |
 | `config.py:102-104` Nav.walk_speed / jump_speed / gravity | 125 / 555 / 2000 | A1 (MW 150), A3, A4 | walk_speed differs; the rest same |
 | `config.py:98` Nav.jump_height 70 | measured 60-80 | A3: peak 77 px at 100 % jump | same (within its margin) |
 | `config.py:100, 105` Nav.jump_reach 85, jump_vx 155 | measured | A3 with MW's walking: 150 px/s x 0.555 s = 83 px on level ground (RU's 125: 69) | close (question 1) |
 | `config.py:110` Nav.climb_speed | 125 | A7 | same |
 | `config.py:108, 111-115` rope_grab, grab_body, rope_leap, leap_drop, leap_land | measured | A7 gives the take-off speeds (277.5 up, 162.5 sideways) they follow from | not derived from the rule |
-| `brain/moves.py:14-15` WALK, DRAG | 125, 800 | A1 | same |
-| `brain/moves.py:16` LAG | 0.1 s | our own pipeline's delay: no game rule | - |
-| `perception/world.py:21, 24` gate_x 30 + vmax 160 x time | one cap for all mobs | C1: (speed + 100) x 0.625 px/s per mob (62.5 at speed 0), flyers (flySpeed + 100) x 1.25; D1: knockback up to 125 px/s for 0.25 s (~27 px) | differs: far looser than the rule for walkers |
-| `world.py:22-23, 29` gate_y 24, gate_y_air 90, jump_h 140 | - | C4: a jump is 89-98 px high, 0.57-0.63 s | same order |
-| `world.py:26` v_half_s 0.6 | - | C2: a decision every > 1.6 s; 1/3 stand, 1/3 each way; always moves after a stand or a hit | rhythm same, odds missing |
-| `world.py:38` hit_s | 0.6 s | D1: HC 0.248 s; the `hit1` animation 0.6 s | differs (question 7) |
-| `world.py:32-37, 45` lose_s, covered_s, fight_s, offscreen_s, hidden_s | timeouts | no game rule (perception limits); E3: a new mob fades in 0.32 s; D4: a body lasts its `die1` length | - |
-| `world.py:39` die_sure | - | D4 | - |
-| `brain/reach.py:94` swing length | stance ms x (10 + attackSpeed) / 16 | F1: MW each frame x (10 + tier) / 16, truncated (HC: / (1.7 - attackSpeed / 10)) | same as MW (question 10) |
-| `brain/reach.py:27` SWING_LAND_S | 0.45 s | F2: 450 ms swing, 400 ms stab (factor 1) | same for swings |
-| `brain/v2/combat.py:73` SWING_MARGIN_S 0.02 | live 0.89-0.92 vs 0.90 (polearm) | F1: at attackSpeed 8 ours gives 900 ms, HC 889 ms | fits both factors: it does not decide between them |
-| `brain/v2/combat.py:76` KNOCK_PX | 30 px in a tick | D1: ~27 px over 0.25 s | same |
-| `tests/test_brain_v2.py:487` FakeMobs speed | 40 px/s | C1: Bubbling's `speed` -> (speed + 100) x 0.625 | differs |
-| `test_brain_v2.py:510` FakeMobs turning | 0.2 % per step, never stand | C2 | differs |
-| `test_brain_v2.py:498-501` FakeMobs hit | reach tested at landing, 0.6 s hit, no push, 3 hits to die | F2 (targets fixed at the press), D1 (pushed ~27 px, 0.25 s), D3 (HP) | differs |
-| `test_brain_v2.py:515` FakeMobs dying | 0.8 s | D4: the mob's `die1` length | differs |
-| `test_brain_v2.py:472` FakeMobs respawn | own spawn, 6-9 s | E1-E2: the next ~7.1 s round at least 5 s after the death, a ready point with no mob within 100 px, up to the map's capacity | differs |
+| `track/reach.py` `swing_s`, `stance_ms`: a swing's length | stance ms x (10 + attackSpeed) / 16 | F1: MW each frame x (10 + tier) / 16, truncated (HC: / (1.7 - attackSpeed / 10)) | same as MW (question 10) |
 | `config.py:62-63` potions at 50 % / 10 % | policy | I | - |
 | the tracker's drop rule (HANDOFF: 2 minutes, 130 s at most) | from footage | H3: lifetime + 10 s sweep (Cosmic 180 s) | same mechanism |
 | `gamedata.py:140` "walkAreaX1/X2 = the x range the mob may wander" | a comment | C3: no rule found reads it | unsupported |
