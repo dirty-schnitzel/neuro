@@ -189,7 +189,7 @@ class CardVoter:
 class CardFitter(Fitter):
     EX = 2                      # more columns each side of the box
     N_EXP = 7                   # card(B) unclipped, B (BGR), 1 - the clouds' alpha
-    N_META = 4                  # + the box's parity (first)
+    N_META = 3                  # + the box's parity (first)
 
     def __init__(self, scene, map_id: int, assets, cfg: CardFitConfig | None = None, types=None, pets=()):
         """`scene`: the map's CardScene."""
@@ -207,8 +207,8 @@ class CardFitter(Fitter):
         return CardVoter(poses, self.card, c.max_entries, tints, c.step, min_range=c.min_range, near_tie=c.near_tie)
 
     # ---- stage 2
-    def _meta(self, g, fx, fy, li, C, o_min: float = 0.0) -> np.ndarray:
-        m = super()._meta(g, fx, fy, li, C, o_min)
+    def _meta(self, g, fx, fy, li, C) -> np.ndarray:
+        m = super()._meta(g, fx, fy, li, C)
         return np.concatenate([((np.asarray(fx) - self.L) & 1)[:, None].astype(np.int64), m], 1)
 
     def _run(self, frame, exp, valid, meta):
@@ -223,7 +223,7 @@ class CardFitter(Fitter):
         Rt, Qt = mt[:, :KH, None], mt[:, KH:o0, None].transpose(1, 2)
         on = (mt[:, o0:o0 + KH, None] > 0) & (mt[:, o0 + KH:2 * o0, None] > 0).transpose(1, 2)
         MYt, MXt = mt[:, 2 * o0:2 * o0 + KH, None], mt[:, 2 * o0 + KH:3 * o0, None].transpose(1, 2)
-        gt, lt = mt[:, -3], mt[:, -2]
+        gt, lt = mt[:, -2], mt[:, -1]
         clip = lambda k: torch.cat([k[..., :1].clamp(0, 255), k[..., 1:]], -1)           # noqa: E731
         I = frame[Rt, Qt].float()
         e = exp[Rt, Qt]
@@ -237,7 +237,7 @@ class CardFitter(Fitter):
         w[..., 0] = ((I[..., 0] > 0) & (I[..., 0] < 255)).float()           # a clipped brightness says no ratio
         qn = q.abs().amax(dim=3)
         rq, qq = (r * q * w).sum(dim=3), (q * q * w).sum(dim=3).clamp_(min=1e-6)
-        o = self._opacity((rq / qq).flatten(1), rq, qq, (V & (qn > c.inf)).flatten(1), mt[:, -1].float() / 1000)
+        o = self._opacity((rq / qq).flatten(1), rq, qq, (V & (qn > c.inf)).flatten(1))
         inf = on & (o[:, None, None] * qn > c.inf)
         iv = inf & V
         seen = iv & ((I - clip(B + o[:, None, None, None] * q)).abs().amax(dim=3) <= c.tol)
