@@ -3,11 +3,11 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-31 17:43
-- **Now:** every step and the code review are done and merged into `utility-build`; the two faults are being mended ("Before the last exam")
-- **Running:** an executor (an agent of the manager's session) in `.claude/worktrees/sim-fixes`, branch `sim-fixes` off `utility-build` 6a6d5c3d, since 2026-12-31
-- **Waiting on the user:** nothing now; then the merge of `sim-fixes`
-- **Blocked by:** the exam: the two fixes, and PLAN-utility's 7d (it changes `gamedata.py`)
+- **Updated:** 2026-12-31 18:15
+- **Now:** the two faults are mended on `sim-fixes` (6df5a4fd, d8345d3a), NOT PUSHED: 13 tests skip while `neuro play` is open, the rest of the gate is met ("Before the last exam")
+- **Running:** nobody; the manager runs the 13 tests as soon as `neuro play` is closed
+- **Waiting on the user:** close `neuro play` when done playing; then the merge of `sim-fixes`
+- **Blocked by:** the exam: the 13 tests, pull request 6 (`utility-build` into `dev`), and PLAN-utility's 7d (it changes `gamedata.py`)
 - **Needs:** about an hour of a quiet PC for the exam
 - **Next:** the two fixes; `neuro sim exam whole` once after 7d; `dev` by PLAN-utility's 7c merges; then the plan is closed and `sim-build` may go. Maps with other players: to be decided ("Decisions in force")
 - **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: the hang under a rope's top is mended (MV-4e, d93c0974), the 106 hunts read 40 of 40 and 66 of 66. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
@@ -613,6 +613,8 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **1. A marked hunt with an old brain breaks.** The last exam on disk (2026-12-29 10:41, engine d1baf7f2, `reports\20261229_104134_d1baf7f2`) read one hunt only, "marks 1": 19 of its 48 runs broke off, `'Where' object has no attribute 'ways'`. `neuro/sim/players/record.py:203` asks `w.ways.secs`, which dc61b7f7's `where.py` does not have;
   still so on `switch-build`. So the reviewed code has no whole exam yet. Known since step 7 (`step-7.md`: "The three marks stays: NOT USABLE"); only those three stays, none in the gate.
 - **2. The endless loop on map 10005070** (`neuro/sim/world.py`, `_set_out`): found by PLAN-utility, with the fix proposed and a test ("Decisions in force" there). No experiment on that map until then.
+- **MENDED 2026-12-31 on `sim-fixes`, each with a test seen failing first.** (1) 6df5a4fd: the way home's seconds and `late_home` are None for a brain without `ways`: not known, never "not late". (2) d8345d3a: `_set_out` asks for more than END_PX of room. *The gate:* 200 small cases, 99 endless before, 0 now; 1,568 runs over all 178 joints of 63 maps,
+  19 endless before (all on 10005070), 0 now; both hung hunts reach 600 s on the code of their day (06b46687); "marks 1" to "marks 3" 0 of 48 broken off; 18 of 18 other runs the same to the last event; the `test_sim_*` files 819 passed, 13 skipped (lab 8, film 4, app 1): OPEN. The three marks forecasts are one and the same 48 runs. Outputs: `...\simulator-plan\fixes\`.
 - **Both before the exam,** so that its hour is spent once. The hunts' commits (0d62275, 2563dbf, 315b5e96, 4697f881, 6b4f6a21, dc61b7f7) must stay reachable in git, or the exam cannot play them: merge commits, no squash.
 
 ## Stop rules
