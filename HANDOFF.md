@@ -5,8 +5,8 @@ what is true NOW and what comes NEXT. The `handoff` skill rewrites it at the end
 appended to. Everything older is in HISTORY.md (grep it; what left this file on 2026-11-21 is its last
 blocks). Rules that stay true: CLAUDE.md and .claude/rules/. Plans and their progress: PLAN-*.md.
 
-## START HERE (2026-12-29): PLAN-movement is DONE and merged into `utility-build`, as are the simulator's and the dashboard's code; PLAN-utility's steps 5b (Safety & exit) and 5c (the pet's food) are being finished
-A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-utility's 5b and 5c -> the live 2b-2, 2c -> 6, 7 -> 4 (Loot);** beside it the dashboard, and refining the bot without a plan (`docs/refinement.md` on `utility-build`). `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
+## START HERE (2026-12-31): PLAN-utility's step 7 (the switch) is at 7c: 5 live minutes, then `switch-build` is merged into `utility-build` and `dev`
+A running plan's state is its status block (the plan's first lines, kept by its manager). `/director` reads every block and writes the table below: when the two differ, the block is right. **The chain: PLAN-utility's 7c, 7d -> 4 (Loot), its last step;** beside it the dashboard, and refining the bot without a plan (`docs/refinement.md` on `utility-build`). `card-build` is done and merged into `utility-build` and `dashboard-build`. What left this file on 2026-12-19: HISTORY.md, "2026-12-19 - the director's first rewrite".
 
 **The user's goal (2026-11-19):** "have a great perception / tracking / data model in order to feed that into an
 ai to see how many hours of farming on a specific map with a specific class and style are needed to teach it to
@@ -21,14 +21,14 @@ is functional" (PLAN-utility.md + PLAN-motor.md, both APPROVED; they replace tra
 in the tracker, the data model first (`docs/state_model.md`; the discussion that led to it: HISTORY.md, the block of
 2026-11-24). **The simulator is built** (PLAN-simulator, 2026-12-28): see "What the sessions build on".
 
-### The plans now (by `/director` from the status blocks, 2026-12-29 22:56)
+### The plans now (by `/director` from the status blocks, 2026-12-31 10:23)
 | # | Plan (home) | State and step | Waits on the user | Block of |
 |---|---|---|---|---|
 | 4a | **PLAN-damage** (`utility-build`; under PLAN-utility) | **DONE 2026-12-21** (D-1 to D-6; reports in `docs/plans/damage/`). Its findings go to PLAN-utility's 2b-2 | Nothing | 12-21 |
 | 4a | **PLAN-movement** (`utility-build`) | **DONE 2026-12-29:** the final test met, the review repaired, merged by pull request 5. Refining goes on in `docs/refinement.md` | Nothing | 12-29 21:56 |
-| 4a | **PLAN-utility** (`utility-build`) | Steps 3 and 5 done. **5b (Safety & exit) being built in `safety-exit`; 5c (the pet's food) built on `pet-feed`.** Then 2b-2, 2c, 6, 7, 4 | 5c's speed row and live feeding; 2b-2 / 2c as refinement?; three one-floor rows; six small decisions; the Rudolph | 12-29 22:56 |
+| 4a | **PLAN-utility** (`utility-build`) | 5b, 5c done; 2b-2, 2c and 6 dropped. **Step 7 (the switch): 7a, 7b done, 7c running in `switch-build`,** no code on `utility-build` until it is merged. Then 7d, 4 (Loot) | 7c: 5 live minutes, two merges; the simulator's endless loop; the Rudolph | 12-31 09:56 |
 | 4a | **PLAN-motor** (`utility-build`) | **DONE 2026-12-20** (M5's two missed rows accepted as explained). A hunt on the second PC: PLAN-card-hunt | Nothing | 12-20 16:20 |
-| 4d | **PLAN-dashboard** (`dashboard-build`) | Step 5's card half done, its code in `utility-build`. **Step 12 (the channel's faults, PC View before the bot) waits to start;** then 7, 8, 9 | Start step 12, then G12.4; pause or end when the window is lost; a hung bot | 12-28 20:40 |
+| 4d | **PLAN-dashboard** (`dashboard-build`) | Step 5's card half done. **Step 12 (the channel's faults, PC View before the bot) waits to start;** then 7, 8, 9 (needs its own plan session) | Start step 12, then G12.4; a hung bot: a second Stop kills it (recommended)? | 12-30 23:45 |
 | 4f | **PLAN-simulator** (`sim-build`) | **Every step done,** all its code in `utility-build` (the block, older, says pull request 4 is open). Left: `neuro sim exam whole` once, then the close | The merge into `dev`; the simulator for maps with other players | 12-28 21:20 |
 | 4e | **PLAN-card-hunt** (`card-hunt-build`) | **DONE 2026-12-24**, every step filed (`docs/plans/card-hunt/`); its code is in `utility-build` (69a5eeb) | Nothing | 12-24 |
 | 4c | **PLAN-card-perception** (`card-build`) | DONE 2026-12-19 (finished before the blocks: it has none). Merged into `utility-build` (e46ad68) and `dashboard-build` (5e28362). Next for the card: PLAN-card-hunt | Nothing | - |
