@@ -1972,20 +1972,5 @@
   "fieldScript": "",
   "onFirstUserEnter": "",
   "onUserEnter": ""
- },
- "cover": {
-  "x0": -1050,
-  "y0": -958,
-  "w": 1830,
-  "h": 1502,
-  "layers": [
-   0,
-   1
-  ],
-  "front_backs": 0,
-  "covered": {
-   "0": 0.1991,
-   "1": 0.1365
-  }
  }
 }

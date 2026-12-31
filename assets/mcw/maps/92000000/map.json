@@ -1056,18 +1056,5 @@
   "fieldScript": "",
   "partyStandAlone": 0,
   "quarterView": 0
- },
- "cover": {
-  "x0": -1982,
-  "y0": -546,
-  "w": 3154,
-  "h": 1196,
-  "layers": [
-   0
-  ],
-  "front_backs": 20,
-  "covered": {
-   "0": 0.0233
-  }
  }
 }

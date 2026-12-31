@@ -2666,22 +2666,5 @@
   "MRBottom": 585,
   "syncEffectObjectOnEnter": 1,
   "genReturnMap": 1
- },
- "cover": {
-  "x0": -869,
-  "y0": -945,
-  "w": 3448,
-  "h": 1805,
-  "layers": [
-   1,
-   2,
-   3
-  ],
-  "front_backs": 2,
-  "covered": {
-   "1": 0.5308,
-   "2": 0.4995,
-   "3": 0.001
-  }
  }
 }

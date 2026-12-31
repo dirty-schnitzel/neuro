@@ -3207,18 +3207,5 @@
   "MRRight": 1109,
   "MRBottom": 1859,
   "personalShop": 1
- },
- "cover": {
-  "x0": -1409,
-  "y0": -320,
-  "w": 2728,
-  "h": 2440,
-  "layers": [
-   3
-  ],
-  "front_backs": 0,
-  "covered": {
-   "3": 0.0046
-  }
  }
 }

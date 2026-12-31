@@ -1544,18 +1544,5 @@
   "MRRight": 929,
   "MRBottom": 719,
   "genReturnMap": 1
- },
- "cover": {
-  "x0": -1139,
-  "y0": -800,
-  "w": 2278,
-  "h": 1720,
-  "layers": [
-   1
-  ],
-  "front_backs": 0,
-  "covered": {
-   "1": 0.3699
-  }
  }
 }

@@ -115,7 +115,7 @@ A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis t
 | `dash/` | the dashboard (PLAN-dashboard.md): `channel.py` the shared memory between the bot and it, `link.py` the bot's side (serve, record, the utility hunt), `draw.py` what the bot believes as shapes on the picture (`timings.draw`); `boxes.py`, `overlay.py`, `hole.py` draw them in the hole; its tools are in `../tools/dash/` (`replay.py` plays a finished hunt into it, a card hunt with its recorded picture: `--card STAY`, `client.py` is a headless dashboard) |
 | `card/` | the game seen through the capture card (PLAN-card-perception.md): `space.py` the card's model, `source.py` its frames + the game window found, `view.py` the live window, `record.py` `record --card`, `perceiver.py` + `readers.py` + `live.py` `serve --card --observe`, `keys.py` `neuro forward`'s keys in it |
 | `sim/` | the simulator (PLAN-simulator.md), one engine for play, experiments and later training: `rules.py`, `sheet.py` the character calculated, `world.py`, `look.py` what a player sees; `players/` (the bot, a recording's keys), `run.py`, `measures.py`, `experiment.py`, `exam.py`; `maps.py`; `draw/` + `app/` the window; `env.py` for a program that learns (`docs/sim_env.md`). Knows no character and no map by name; a run of the bot for a test or a tool: `../tests/sim_bot.py` |
-| `gamedata.py`, `cover.py` | `assets build` |
+| `gamedata.py` | `assets build` |
 
 ## Measuring
 - Tests (the user, 2026-11-23): run only the tests of the area changed when that is possible

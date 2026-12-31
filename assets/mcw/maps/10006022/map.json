@@ -5412,18 +5412,5 @@
   "VRBottom": -975,
   "VRRight": 3359,
   "personalShop": 1
- },
- "cover": {
-  "x0": -1679,
-  "y0": -3525,
-  "w": 5248,
-  "h": 2885,
-  "layers": [
-   3
-  ],
-  "front_backs": 0,
-  "covered": {
-   "3": 0.0118
-  }
  }
 }

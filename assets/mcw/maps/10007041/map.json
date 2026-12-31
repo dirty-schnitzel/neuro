@@ -2225,20 +2225,5 @@
   "onFirstUserEnter": "",
   "onUserEnter": "",
   "personalShop": 1
- },
- "cover": {
-  "x0": -2202,
-  "y0": -2219,
-  "w": 2004,
-  "h": 2791,
-  "layers": [
-   0,
-   3
-  ],
-  "front_backs": 0,
-  "covered": {
-   "0": 0.0778,
-   "3": 0.0037
-  }
  }
 }
