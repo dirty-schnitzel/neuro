@@ -12,7 +12,6 @@ from types import SimpleNamespace
 import cv2
 import pytest
 
-import neuro.runtime.hunt_v2 as hunt_v2
 import neuro.runtime.record as record
 import neuro.runtime.runner as runner
 from neuro import profile
@@ -180,6 +179,7 @@ def test_every_button_does_what_its_key_does(world, monkeypatch):
     assert cmd == "add" and world.session(rec)["labels"] == ["ui-recording"]
     assert "FLAG 2" in (rec / "log.txt").read_text(encoding="utf-8")
     names = [n for n, _, _ in world.phases]
+    names = [n for n, was in zip(names, [None, *names]) if n != was]             # (the loop and serve both say "hunt ending")
     assert names[0] == "starting up" and names[-1] == "gone" and "marking a platform" in names
     k = names.index("hunt starting")
     assert names[k:k + 4] == ["hunt starting", "hunting", "hunt ending", "idle"]

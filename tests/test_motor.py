@@ -10,6 +10,7 @@ from neuro.leonardo import CODES, DEADMAN, Leonardo
 from neuro.motor.clock import KeyClock
 from neuro.motor.motor import Motor
 from test_leonardo import FakeSerial
+from test_runner import hunting  # noqa: F401 (a fixture)
 
 
 class Rig:
@@ -428,32 +429,24 @@ def test_without_a_board_sent_is_the_write_itself():
     assert [k["t"] for k in r.d.tick()] == [r.downs("z")[0], r.ups("z")[0]]
 
 
-# ---- in the hunt loop (`--motor new`) ----------------------------------------------------------------------------
-def test_a_hunt_on_the_motor_logs_its_keys_and_hands_them_to_the_perceiver(tmp_path, monkeypatch):
+# ---- in the hunt loop --------------------------------------------------------------------------------------------
+def test_a_hunt_on_the_motor_logs_its_keys_and_hands_them_to_the_perceiver(tmp_path, monkeypatch, hunting):
     import test_runner
-    from neuro.config import Config
-    from neuro.runtime import hunt_v2, runner
+    from neuro.runtime import hunt_utility
     got = []
 
     class Sight(test_runner.FakeSight):
         def observe(self, frame, t, cursor=None, keys=None):
             got.append((t, keys))
-            return super().observe(frame, t, cursor)
+            return super().observe(frame, t, cursor, keys)
 
-    def config():
-        cfg = Config()
-        cfg.motor.use = "new"
-        return cfg
-
-    monkeypatch.setattr(runner, "_init_map", test_runner._clean_map)
-    monkeypatch.setattr(hunt_v2, "Perceiver", Sight)
-    monkeypatch.setattr(test_runner, "Config", config)
-    code, kb, out = test_runner._run(tmp_path, monkeypatch, seconds=3.0)
+    monkeypatch.setattr(hunt_utility, "Perceiver", Sight)
+    code, kb, out = test_runner._run(tmp_path, monkeypatch, seconds=1.5)
     log = (out / "log.txt").read_text(encoding="utf-8")
     assert code == 0 and "motor: " in log and "written after their due time" in log
     assert kb.events[-1] == ("release_all", None) and not kb.held
     lines = [json.loads(x) for x in (out / "keys.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert lines and all(k["inj"] for k in lines)                     # the bot walked (no mobs: its idle walk)
+    assert lines and all(k["inj"] for k in lines)                     # the bot walked at the mob far off
     handed = [k for t, keys in got for k in keys]
     assert all(keys is not None and all(k["t"] <= t for k in keys) for t, keys in got)
     assert handed == lines[:len(handed)] and len(lines) - len(handed) <= 4   # the rest came after the last frame

@@ -389,7 +389,6 @@ def test_a_recording_outside_a_corpus_is_not_filed_by_itself(tmp_path):
 
 # ---------------------------------------------------------------- serve: F5 starts a recording, F6 ends it
 from test_runner import hunting  # noqa: E402,F401 - the fixture: a clean map + a stand-in Perceiver
-import neuro.runtime.hunt_v2 as hunt_v2  # noqa: E402
 
 REC, REC_END = Config().keys.rec_start, Config().keys.rec_stop
 
@@ -416,7 +415,6 @@ def _serve_taping(tmp_path, monkeypatch, presses, quit_at=120, focus_script=None
     monkeypatch.setattr(runner, "alarm", lambda: None)
     monkeypatch.setattr(runner, "chirp", lambda up: None)
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
-    monkeypatch.setattr(hunt_v2.time, "sleep", lambda s: None)
     monkeypatch.setattr(runner, "ASSETS", FX)
     monkeypatch.setattr(record, "VideoWriter", video or FakeVideo)
     monkeypatch.setattr(record, "blip", beeps.append)

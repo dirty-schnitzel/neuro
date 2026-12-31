@@ -1,28 +1,28 @@
-import pytest
 """The live loop end-to-end with a fake screen + keyboard fed by recorded frames (no game, no real keys). Hunts run
-the real hunt loop (runtime/hunt_v2.py, BrainV2 on Ant Tunnel IV's NavMap) with a stand-in Perceiver (`FakeSight`:
-the scene camera found or not per tick, the Lie Detector seen by the real detector on the frame); observe runs the
-real Perceiver without a map."""
+the real hunt loop (runtime/hunt_utility.py: the utility brain, the Motor and its thread) with a stand-in Perceiver (`FakeSight`:
+we walk at a mob far off; the scene camera found or not per tick, the Lie Detector seen by the real detector on the
+frame); observe runs the real Perceiver without a map."""
 import json
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
 import cv2
+import pytest
 
-import neuro.runtime.hunt_v2 as hunt_v2
+import neuro.runtime.hunt_utility as hunt_utility
 import neuro.runtime.runner as runner
+from hunt_sight import CHARACTER, Sight
+from neuro import profile
 from neuro.config import Config
 from neuro.keyboard import FocusLost
 from neuro.nav.navmap import NavMap
-from neuro.perception.perceiver import Observation
 
 START, STOP = Config().keys.start, Config().keys.stop
 
 FX = Path(__file__).parent / "fixtures"
 ANT4 = 10005063
 NAV = NavMap.for_map(ANT4, Path(__file__).resolve().parents[1] / "assets" / "mcw", Config().nav)
-_P = max(NAV.platforms.values(), key=lambda p: p.right - p.left)            # we stand on the longest platform
-ME_MAP = ((_P.left + _P.right) / 2, _P.y_at((_P.left + _P.right) / 2))
 
 
 class FakeKeyboard:
@@ -81,20 +81,14 @@ class FakeScreen:
         pass
 
 
-class FakeSight:
-    """Perceiver stand-in for hunts: us on Ant Tunnel IV's longest platform, no mobs, the scene camera found except on
-    the ticks `lost(n)` names; the Lie Detector by the real detector (rig.lie) on each frame."""
-    lost = staticmethod(lambda n: False)
+class FakeSight(Sight):
+    """Perceiver stand-in for hunts (hunt_sight.py): one mob far to our right, so the bot walks; the scene camera found except on the ticks `lost(n)` names; the Lie
+    Detector by the real detector (rig.lie) on each frame."""
 
-    def __init__(self, cfg, self_tag, kit, lie_detector=None, locator=None):
-        self.lie, self.n, self.parts, self.facts = lie_detector, 0, {}, None
-
-    def observe(self, frame, t, cursor=None):
-        self.n += 1
-        found = not FakeSight.lost(self.n)
-        return Observation(t=t, me=(683.0, 400.0), lie_detector=bool(self.lie.seen(frame)), map_pos=ME_MAP,
-                           me_map=ME_MAP if found else None, scene_cam=(0.0, 0.0) if found else None,
-                           cam=(0.0, 0.0) if found else None, cam_src="exact" if found else None)
+    def observe(self, frame, t, cursor=None, keys=None):
+        obs = super().observe(frame, t, cursor, keys)
+        obs.lie_detector = bool(self.lie.seen(frame))
+        return obs
 
 
 def _clean_map(rig, say=None, frames=3, save_to=None):
@@ -107,8 +101,14 @@ def _clean_map(rig, say=None, frames=3, save_to=None):
 
 @pytest.fixture
 def hunting(monkeypatch):
+    from neuro.card import live
+    from test_utility import a_mob
+    from test_utility_combat import combat_style
     monkeypatch.setattr(runner, "_init_map", _clean_map)
-    monkeypatch.setattr(hunt_v2, "Perceiver", FakeSight)
+    monkeypatch.setattr(hunt_utility, "Perceiver", FakeSight)
+    monkeypatch.setattr(hunt_utility.styles, "load", lambda name: combat_style())
+    monkeypatch.setattr(live, "Siren", lambda: SimpleNamespace(see=lambda *a, **kw: None))         # (no sound)
+    monkeypatch.setattr(FakeSight, "mobs", (a_mob(4, 900.5, 50.0, node=1),))
     monkeypatch.setattr(FakeSight, "lost", staticmethod(lambda n: False))
     return FakeSight
 
@@ -126,9 +126,9 @@ def _run(tmp_path, monkeypatch, focus_script=None, seconds=1.5, screen=None):
     monkeypatch.setattr(runner, "alarm", lambda: None)
     monkeypatch.setattr(runner, "foreground_title", lambda: "Some Other Window ✳")
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
-    monkeypatch.setattr(hunt_v2.time, "sleep", lambda s: None)
     monkeypatch.setattr(runner, "ASSETS", FX)
     monkeypatch.setattr(runner, "bring_to_front", lambda hwnd: True)
+    monkeypatch.setattr(profile, "_active", {"name": CHARACTER, "key": None, "profile": None})
     code = runner.run(tmp_path / "run", seconds, Config())
     return code, holder["kb"], tmp_path / "run"
 
@@ -142,21 +142,30 @@ def test_loop_runs_records_and_releases_everything(tmp_path, monkeypatch, huntin
     assert code == 0
     assert kb.events[-1] == ("release_all", None) and not kb.held
     ticks = _ticks(out)
-    assert len(ticks) > 5 and all("obs" in t and "v2" in t["timings"] for t in ticks)
+    assert len(ticks) > 5 and all("obs" in t and t["timings"]["u"]["fg"] == "combat" for t in ticks)
+    assert any(t["timings"]["held"] == ["right"] for t in ticks)         # (it walked, so there was something to release)
     assert list((out / "frames").glob("*.jpg"))
 
 
 def test_focus_loss_mid_run_releases_keys_and_resumes(tmp_path, monkeypatch, hunting):
-    code, kb, out = _run(tmp_path, monkeypatch, focus_script=lambda n: not (40 <= n < 46))
+    start = []
+
+    def focused(n):                                                      # (by the clock: the Motor's own thread asks too)
+        start.append(time.perf_counter())
+        return not 0.5 <= time.perf_counter() - start[0] < 0.8
+    code, kb, out = _run(tmp_path, monkeypatch, focus_script=focused)
     log = (out / "log.txt").read_text(encoding="utf-8")
     assert "PAUSED" in log and "resumed" in log
     assert ("release_all", None) in kb.events and not kb.held
+    walk = [e for e, k in kb.events if k == "right"]
+    walk = [e for e, was in zip(walk, [None, *walk]) if e != was]        # (a held key repeats, as the keyboard's does)
+    assert walk == ["down", "up", "down", "up"]                          # let go of at the pause, pressed again after it
 
 
 def test_a_lost_scene_camera_pauses_the_hunt_until_it_is_found(tmp_path, monkeypatch, hunting):
     """The user's call 2026-11-17: the scene camera lost mid-hunt -> keys released, no presses until it is found,
     logged both ways (no camera = no mobs and no exact position)."""
-    hunting.lost = staticmethod(lambda n: 20 <= n < 30)
+    hunting.lost = staticmethod(lambda n: 10 <= n < 20)                  # (each frame looked at for the Lie Detector: ~15 a second)
     code, kb, out = _run(tmp_path, monkeypatch, seconds=3.0)
     log = (out / "log.txt").read_text(encoding="utf-8")
     assert code == 0 and "PAUSED: scene camera lost" in log and "scene camera found again after" in log
@@ -164,7 +173,7 @@ def test_a_lost_scene_camera_pauses_the_hunt_until_it_is_found(tmp_path, monkeyp
     ticks = _ticks(out)
     paused = [t for t in ticks if t["timings"]["paused"]]
     assert len(paused) == 10 and all(t["timings"]["held"] == [] for t in paused)
-    assert any(t["timings"]["held"] for t in ticks[:19])                # it was walking before (released at the loss)
+    assert any(t["timings"]["held"] for t in ticks[:9])                 # it was walking before (released at the loss)
 
 
 def test_a_hunt_waits_for_the_scene_camera_at_the_start(tmp_path, monkeypatch, hunting):
@@ -258,6 +267,7 @@ def _serve(tmp_path, monkeypatch, script, focus_script=None, max_hunts=2, observ
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
     monkeypatch.setattr(runner, "ASSETS", FX)
     monkeypatch.setenv("MAPLE_CORPUS", str(tmp_path / "corpus"))       # (never the real bank)
+    monkeypatch.setattr(profile, "_active", {"name": CHARACTER, "key": None, "profile": None})
     clips = []                                                         # serve's Lie Detector clips: who asked
 
     def clip(rig, root, facts, say):
@@ -292,18 +302,30 @@ def test_serve_platform_mode_without_marks_starts_no_hunt(tmp_path, monkeypatch,
 
 
 def test_serve_marks_toggle_only_in_platform_mode_and_bind_the_hunt(tmp_path, monkeypatch, capsys, hunting):
-    monkeypatch.setattr(runner, "_platform_here",
-                        lambda rig, say, frame=None: (rig.cfg.perception.map_id, 273, "273 (y 198)"))
-    monkeypatch.setattr(runner, "_map_name", lambda map_id: "Line 1")
-    # F9 in auto mode (refused), F10 -> platform, F9 marks, F9 unmarks, F9 marks again, F7: a hunt on 273, F8
+    from neuro.track.graph import Graph
+    g = Graph.for_map(ANT4, Path(__file__).resolve().parents[1] / "assets" / "mcw", edges=False)
+    node = int(g.ids[int((g.right[:g.n_chains] - g.left[:g.n_chains]).argmax())])      # (its longest chain)
+
+    def with_its_graph(rig, say=None, **kw):
+        _clean_map(rig, say, **kw)
+        rig.kit.graph = g
+        return True
+    monkeypatch.setattr(runner, "_init_map", with_its_graph)
+    monkeypatch.setattr(runner, "_platform_here", lambda rig, say, frame=None: (rig.cfg.perception.map_id, node, f"node {node}"))
+    monkeypatch.setattr(runner, "_map_name", lambda map_id: "Ant Tunnel IV")
+    asked = []
+    real = hunt_utility.make_brain
+    monkeypatch.setattr(hunt_utility, "make_brain", lambda *a: asked.append(a[6]) or real(*a))
+    # F9 in auto mode (refused), F10 -> platform, F9 marks, F9 unmarks, F9 marks again, F7: a hunt on that node, F8
     script = _quit_at(60, {MARK: [3, 12, 16, 20], MODE: [8], START: [30], STOP: [10]})
     code, kb, out = _serve(tmp_path, monkeypatch, script, keys=(START, STOP, MARK, MODE))
     said = capsys.readouterr().out
     assert code == 0
     assert "platform marks are for platform mode" in said
-    assert said.count("s marked 273") == 2 and said.count("s unmarked 273") == 1
+    assert said.count(f"s marked node {node}") == 2 and said.count(f"s unmarked node {node}") == 1
     (hunt,) = [p for p in out.iterdir() if p.is_dir()]
-    assert "marked platforms 273" in (hunt / "log.txt").read_text(encoding="utf-8")
+    log = (hunt / "log.txt").read_text(encoding="utf-8")
+    assert f"marked nodes {node}\n" in log and f"the area: nodes {node}" in log and asked == [frozenset({node})]
 
 
 def test_mark_reads_the_platform_from_the_frame_at_the_press_not_after_the_map_load(monkeypatch, capsys):
