@@ -2,7 +2,7 @@
  "id": 10007030,
  "name": "Lorang and Clang",
  "streetName": "Florina Road",
- "mobRate": 0.9,
+ "mobRate": 1.0,
  "isTown": false,
  "returnMap": 10007000,
  "footholds": {
@@ -2633,7 +2633,7 @@
   "town": 0,
   "returnMap": 10007000,
   "forcedReturn": 999999999,
-  "mobRate": 0.9,
+  "mobRate": 1.0,
   "bgm": "Bgm03/Beachway",
   "hideMinimap": 0,
   "moveLimit": 0,

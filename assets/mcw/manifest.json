@@ -1,6 +1,19 @@
 {
- "built": "2026-11-08T21:23:55+00:00",
+ "built": "2026-12-29T17:36:22+00:00",
+ "equips": {
+  "equips": 4025,
+  "potions": 50
+ },
  "export": "C:\\Users\\Yoav\\dev\\cw-data\\export",
+ "items": {
+  "cash": 2695,
+  "distinct": 4784,
+  "ids": 5232,
+  "linked": 268,
+  "pictures": 5244,
+  "searched": 2082,
+  "weak": 24
+ },
  "maps": {
   "1": {
    "footholds": 67,
@@ -33,7 +46,7 @@
    "street": "Rainbow Street"
   },
   "10000000": {
-   "footholds": 475,
+   "footholds": 482,
    "ladderRopes": 17,
    "minimap": true,
    "mobs": [],
@@ -62,6 +75,14 @@
    "minimap": false,
    "mobs": [],
    "name": "Lith Harbor Weapon Shop",
+   "street": "Victoria Road"
+  },
+  "10000004": {
+   "footholds": 58,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Guild Headquarters <Harbor Registry Office>",
    "street": "Victoria Road"
   },
   "10000010": {
@@ -387,7 +408,7 @@
    "street": "Victoria Road"
   },
   "10001050": {
-   "footholds": 195,
+   "footholds": 200,
    "ladderRopes": 1,
    "minimap": true,
    "mobs": [],
@@ -628,7 +649,7 @@
    "street": "Hidden Street"
   },
   "10002005": {
-   "footholds": 30,
+   "footholds": 32,
    "ladderRopes": 2,
    "minimap": false,
    "mobs": [],
@@ -1382,7 +1403,7 @@
    "street": "Warning Street"
   },
   "10003091": {
-   "footholds": 230,
+   "footholds": 228,
    "ladderRopes": 24,
    "minimap": true,
    "mobs": [
@@ -2592,7 +2613,7 @@
    "street": "Dungeon"
   },
   "10005074": {
-   "footholds": 385,
+   "footholds": 379,
    "ladderRopes": 7,
    "minimap": true,
    "mobs": [
@@ -2747,8 +2768,233 @@
    "name": "The Cursed Sanctuary",
    "street": "Dungeon"
   },
+  "10006000": {
+   "footholds": 106,
+   "ladderRopes": 2,
+   "minimap": true,
+   "mobs": [],
+   "name": "Forgotten Hollow",
+   "street": "Shallow Passage"
+  },
+  "10006001": {
+   "footholds": 10,
+   "ladderRopes": 0,
+   "minimap": false,
+   "mobs": [],
+   "name": "Cave Fairy Sanctuary",
+   "street": "Shallow Passage"
+  },
+  "10006002": {
+   "footholds": 6,
+   "ladderRopes": 1,
+   "minimap": false,
+   "mobs": [],
+   "name": "Cave Fairy Store",
+   "street": "Shallow Passage"
+  },
+  "10006003": {
+   "footholds": 77,
+   "ladderRopes": 1,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Faded Threshold",
+   "street": "Shallow Passage"
+  },
+  "10006010": {
+   "footholds": 175,
+   "ladderRopes": 5,
+   "minimap": true,
+   "mobs": [
+    54,
+    57,
+    58
+   ],
+   "name": "Primeval Forest I",
+   "street": "Shallow Passage"
+  },
+  "10006020": {
+   "footholds": 181,
+   "ladderRopes": 6,
+   "minimap": true,
+   "mobs": [
+    56,
+    57,
+    58
+   ],
+   "name": "Primeval Forest II",
+   "street": "Shallow Passage"
+  },
+  "10006022": {
+   "footholds": 325,
+   "ladderRopes": 32,
+   "minimap": true,
+   "mobs": [
+    54,
+    57,
+    59
+   ],
+   "name": "Hanging Gardens of Rot",
+   "street": "Hidden Street"
+  },
+  "10006030": {
+   "footholds": 131,
+   "ladderRopes": 2,
+   "minimap": true,
+   "mobs": [
+    55,
+    57
+   ],
+   "name": "Primeval Forest III",
+   "street": "Shallow Passage"
+  },
+  "10006031": {
+   "footholds": 117,
+   "ladderRopes": 10,
+   "minimap": true,
+   "mobs": [
+    21,
+    33,
+    38,
+    59
+   ],
+   "name": "The Valley of Death",
+   "street": "Hidden Street"
+  },
+  "10006040": {
+   "footholds": 214,
+   "ladderRopes": 11,
+   "minimap": true,
+   "mobs": [
+    55,
+    56,
+    57
+   ],
+   "name": "Forgotten Entrance I",
+   "street": "Shallow Passage"
+  },
+  "10006050": {
+   "footholds": 141,
+   "ladderRopes": 6,
+   "minimap": true,
+   "mobs": [
+    35,
+    54,
+    55
+   ],
+   "name": "Forgotten Entrance II",
+   "street": "Shallow Passage"
+  },
+  "10006060": {
+   "footholds": 137,
+   "ladderRopes": 4,
+   "minimap": true,
+   "mobs": [
+    31,
+    54,
+    55
+   ],
+   "name": "Forgotten Entrance III",
+   "street": "Shallow Passage"
+  },
+  "10006070": {
+   "footholds": 253,
+   "ladderRopes": 7,
+   "minimap": true,
+   "mobs": [
+    54,
+    57,
+    59,
+    60
+   ],
+   "name": "The End of Fleeting Light",
+   "street": "Shallow Passage"
+  },
+  "10006071": {
+   "footholds": 210,
+   "ladderRopes": 8,
+   "minimap": true,
+   "mobs": [
+    31,
+    54,
+    55
+   ],
+   "name": "Forgotten Dungeon Tunnel",
+   "street": "Shallow Passage"
+  },
+  "10006072": {
+   "footholds": 298,
+   "ladderRopes": 20,
+   "minimap": true,
+   "mobs": [
+    54,
+    55,
+    58
+   ],
+   "name": "The Faded Canopy",
+   "street": "Shallow Passage"
+  },
+  "10006080": {
+   "footholds": 171,
+   "ladderRopes": 24,
+   "minimap": true,
+   "mobs": [
+    21,
+    56,
+    59,
+    60
+   ],
+   "name": "Forbidden Entrance",
+   "street": "Shallow Passage"
+  },
+  "10006090": {
+   "footholds": 217,
+   "ladderRopes": 5,
+   "minimap": true,
+   "mobs": [
+    21,
+    34,
+    58
+   ],
+   "name": "Perilous Descent I",
+   "street": "Deep Passage"
+  },
+  "10006100": {
+   "footholds": 263,
+   "ladderRopes": 6,
+   "minimap": true,
+   "mobs": [
+    21,
+    33,
+    58,
+    60
+   ],
+   "name": "Perilous Descent II",
+   "street": "Deep Passage"
+  },
+  "10006110": {
+   "footholds": 150,
+   "ladderRopes": 4,
+   "minimap": true,
+   "mobs": [
+    58,
+    60
+   ],
+   "name": "Perilous Descent III",
+   "street": "Deep Passage"
+  },
+  "10006120": {
+   "footholds": 124,
+   "ladderRopes": 9,
+   "minimap": true,
+   "mobs": [
+    23,
+    60
+   ],
+   "name": "Decayed Tunnel I",
+   "street": "Deep Passage"
+  },
   "10006121": {
-   "footholds": 52,
+   "footholds": 78,
    "ladderRopes": 5,
    "minimap": true,
    "mobs": [
@@ -2757,8 +3003,123 @@
     62,
     700003
    ],
-   "name": null,
-   "street": null
+   "name": "Someone Else's Grave",
+   "street": "Hidden Street"
+  },
+  "10006122": {
+   "footholds": 11,
+   "ladderRopes": 0,
+   "minimap": false,
+   "mobs": [],
+   "name": "Rotten House",
+   "street": "Hidden Street"
+  },
+  "10006130": {
+   "footholds": 121,
+   "ladderRopes": 6,
+   "minimap": true,
+   "mobs": [
+    34,
+    38,
+    56,
+    59
+   ],
+   "name": "Decayed Tunnel II",
+   "street": "Deep Passage"
+  },
+  "10006140": {
+   "footholds": 197,
+   "ladderRopes": 11,
+   "minimap": true,
+   "mobs": [
+    56,
+    59,
+    61
+   ],
+   "name": "Decayed Tunnel III",
+   "street": "Deep Passage"
+  },
+  "10006141": {
+   "footholds": 216,
+   "ladderRopes": 9,
+   "minimap": true,
+   "mobs": [
+    59,
+    60
+   ],
+   "name": "Rotting Shaft I",
+   "street": "Deep Passage"
+  },
+  "10006142": {
+   "footholds": 213,
+   "ladderRopes": 9,
+   "minimap": true,
+   "mobs": [
+    27,
+    60,
+    61,
+    63
+   ],
+   "name": "Rotting Shaft II",
+   "street": "Deep Passage"
+  },
+  "10006150": {
+   "footholds": 301,
+   "ladderRopes": 7,
+   "minimap": true,
+   "mobs": [
+    28,
+    58,
+    61
+   ],
+   "name": "Lingering Regret",
+   "street": "Deep Passage"
+  },
+  "10006152": {
+   "footholds": 11,
+   "ladderRopes": 0,
+   "minimap": false,
+   "mobs": [],
+   "name": "Bygone Days",
+   "street": "Deep Passage"
+  },
+  "10006160": {
+   "footholds": 294,
+   "ladderRopes": 16,
+   "minimap": true,
+   "mobs": [
+    21,
+    38,
+    60,
+    62
+   ],
+   "name": "Precipice of Darkness",
+   "street": "Deep Passage"
+  },
+  "10006161": {
+   "footholds": 237,
+   "ladderRopes": 8,
+   "minimap": true,
+   "mobs": [
+    26,
+    62,
+    63
+   ],
+   "name": "Dilapidated Tomb",
+   "street": "Deep Passage"
+  },
+  "10006162": {
+   "footholds": 131,
+   "ladderRopes": 8,
+   "minimap": true,
+   "mobs": [
+    33,
+    56,
+    62,
+    63
+   ],
+   "name": "Another Sanctuary",
+   "street": "Deep Passage"
   },
   "10007000": {
    "footholds": 171,
@@ -2834,6 +3195,30 @@
    ],
    "name": "Hot Sand",
    "street": "Florina Road"
+  },
+  "10007041": {
+   "footholds": 145,
+   "ladderRopes": 8,
+   "minimap": true,
+   "mobs": [
+    36,
+    44
+   ],
+   "name": "Scorching Sand",
+   "street": "Hidden Street"
+  },
+  "10007042": {
+   "footholds": 223,
+   "ladderRopes": 7,
+   "minimap": true,
+   "mobs": [
+    33,
+    36,
+    44,
+    700010
+   ],
+   "name": "The King's Sandbar",
+   "street": "Hidden Street"
   },
   "1001": {
    "footholds": 225,
@@ -3398,6 +3783,98 @@
    "name": "Shortcut",
    "street": "Hidden Street"
   },
+  "80004000": {
+   "footholds": 341,
+   "ladderRopes": 1,
+   "minimap": true,
+   "mobs": [
+    800026
+   ],
+   "name": "Down and Down",
+   "street": "Hidden Street"
+  },
+  "80004100": {
+   "footholds": 1963,
+   "ladderRopes": 69,
+   "minimap": true,
+   "mobs": [
+    800026,
+    800027
+   ],
+   "name": "Deep Burrow",
+   "street": "Hidden Street"
+  },
+  "80004200": {
+   "footholds": 193,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Crossroads of Corruption",
+   "street": "Hidden Street"
+  },
+  "80004300": {
+   "footholds": 191,
+   "ladderRopes": 4,
+   "minimap": true,
+   "mobs": [
+    800029,
+    800030,
+    800031
+   ],
+   "name": "The Tricolor Halls",
+   "street": "Hidden Street"
+  },
+  "80004400": {
+   "footholds": 591,
+   "ladderRopes": 8,
+   "minimap": true,
+   "mobs": [
+    800032,
+    800033,
+    800034
+   ],
+   "name": "The Dimlit Path",
+   "street": "Hidden Street"
+  },
+  "80004500": {
+   "footholds": 109,
+   "ladderRopes": 3,
+   "minimap": true,
+   "mobs": [
+    800035
+   ],
+   "name": "The Abandoned House",
+   "street": "Hidden Street"
+  },
+  "80004600": {
+   "footholds": 10,
+   "ladderRopes": 0,
+   "minimap": false,
+   "mobs": [],
+   "name": "Zelya\u2019s Home",
+   "street": "Hidden Street"
+  },
+  "80004700": {
+   "footholds": 65,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Road\u2019s End",
+   "street": "Hidden Street"
+  },
+  "80004800": {
+   "footholds": 79,
+   "ladderRopes": 4,
+   "minimap": true,
+   "mobs": [
+    55,
+    57,
+    59,
+    60
+   ],
+   "name": "The Hidden Hollow",
+   "street": "Hidden Street"
+  },
   "88000000": {
    "footholds": 38,
    "ladderRopes": 1,
@@ -3436,14 +3913,6 @@
    "minimap": false,
    "mobs": [],
    "name": "The Manager's Room",
-   "street": "Hidden Street"
-  },
-  "900000003": {
-   "footholds": 18,
-   "ladderRopes": 0,
-   "minimap": false,
-   "mobs": [],
-   "name": "White Room",
    "street": "Hidden Street"
   },
   "90040000": {
@@ -3523,7 +3992,7 @@
    "street": "Hidden Street"
   },
   "90040020": {
-   "footholds": 146,
+   "footholds": 147,
    "ladderRopes": 3,
    "minimap": true,
    "mobs": [],
@@ -3629,6 +4098,158 @@
    "mobs": [],
    "name": "Receiving the Reward For the Event",
    "street": "Hidden Street"
+  },
+  "91000000": {
+   "footholds": 113,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Happyville",
+   "street": "Hidden Street"
+  },
+  "91000001": {
+   "footholds": 98,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "Extra Frosty Snow Zone",
+   "street": "Hidden Street"
+  },
+  "91000002": {
+   "footholds": 123,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000003": {
+   "footholds": 207,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000004": {
+   "footholds": 163,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000005": {
+   "footholds": 140,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000006": {
+   "footholds": 156,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000007": {
+   "footholds": 117,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000008": {
+   "footholds": 208,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000009": {
+   "footholds": 167,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000010": {
+   "footholds": 168,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000011": {
+   "footholds": 125,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000012": {
+   "footholds": 159,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000013": {
+   "footholds": 122,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000014": {
+   "footholds": 173,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000015": {
+   "footholds": 133,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "91000016": {
+   "footholds": 157,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "The Hill of Christmas",
+   "street": "Hidden Street"
+  },
+  "92000000": {
+   "footholds": 74,
+   "ladderRopes": 0,
+   "minimap": true,
+   "mobs": [],
+   "name": "New Year Hill",
+   "street": "Hidden Street"
+  },
+  "99999999": {
+   "footholds": 10,
+   "ladderRopes": 0,
+   "minimap": false,
+   "mobs": [],
+   "name": "White Room",
+   "street": "White Room"
   }
  },
  "mobs": {
@@ -4617,6 +5238,30 @@
    "link": null,
    "name": "Faust"
   },
+  "700009": {
+   "framebooks": {
+    "attack1": 29,
+    "die1": 11,
+    "hit1": 1,
+    "move": 5,
+    "skill1": 16,
+    "stand": 10
+   },
+   "frames": 72,
+   "level": 50,
+   "link": null,
+   "name": "King Clang"
+  },
+  "700010": {
+   "framebooks": {
+    "die1": 16,
+    "stand": 1
+   },
+   "frames": 17,
+   "level": 50,
+   "link": null,
+   "name": "King Clang"
+  },
   "8": {
    "framebooks": {
     "die1": 3,
@@ -4786,6 +5431,19 @@
    "link": 35,
    "name": "Lupin"
   },
+  "800018": {
+   "framebooks": {
+    "die1": 8,
+    "hit1": 1,
+    "move": 6,
+    "skill1": 16,
+    "stand": 6
+   },
+   "frames": 37,
+   "level": 62,
+   "link": null,
+   "name": null
+  },
   "800019": {
    "framebooks": {
     "die1": 8,
@@ -4862,6 +5520,169 @@
    "level": 15,
    "link": 800024,
    "name": "Goblin Fire"
+  },
+  "800026": {
+   "framebooks": {
+    "die1": 4,
+    "hit1": 1,
+    "move": 4,
+    "stand": 3
+   },
+   "frames": 12,
+   "level": 41,
+   "link": 54,
+   "name": "Glowshroom"
+  },
+  "800027": {
+   "framebooks": {
+    "die1": 4,
+    "fly": 2,
+    "hit1": 1
+   },
+   "frames": 7,
+   "level": 42,
+   "link": 56,
+   "name": "Golden Stirge"
+  },
+  "800028": {
+   "framebooks": {
+    "die1": 10,
+    "hit1": 1,
+    "jump": 1,
+    "move": 6,
+    "stand": 6
+   },
+   "frames": 24,
+   "level": 43,
+   "link": 55,
+   "name": "Raffle"
+  },
+  "800029": {
+   "framebooks": {
+    "die1": 7,
+    "hit1": 1,
+    "move": 4,
+    "stand": 4
+   },
+   "frames": 16,
+   "level": 44,
+   "link": 57,
+   "name": "Aqumander"
+  },
+  "800030": {
+   "framebooks": {
+    "die1": 10,
+    "hit1": 1,
+    "jump": 1,
+    "move": 6,
+    "stand": 6
+   },
+   "frames": 24,
+   "level": 45,
+   "link": 59,
+   "name": "Rafflesia"
+  },
+  "800031": {
+   "framebooks": {
+    "die1": 7,
+    "hit1": 1,
+    "move": 4,
+    "stand": 4
+   },
+   "frames": 16,
+   "level": 46,
+   "link": 60,
+   "name": "Duskmander"
+  },
+  "800032": {
+   "framebooks": {
+    "attack1": 12,
+    "die1": 7,
+    "hit1": 1,
+    "move": 6,
+    "stand": 6
+   },
+   "frames": 32,
+   "level": 47,
+   "link": 61,
+   "name": "Myewood"
+  },
+  "800033": {
+   "framebooks": {
+    "die1": 3,
+    "hit1": 1,
+    "jump": 1,
+    "move": 5,
+    "stand": 2
+   },
+   "frames": 12,
+   "level": 48,
+   "link": 62,
+   "name": "Rotten Mushroom"
+  },
+  "800034": {
+   "framebooks": {
+    "attack1": 12,
+    "die1": 8,
+    "hit1": 1,
+    "move": 12,
+    "stand": 6
+   },
+   "frames": 39,
+   "level": 49,
+   "link": 63,
+   "name": "Sporewood"
+  },
+  "800035": {
+   "framebooks": {
+    "attack1": 12,
+    "attack2": 14,
+    "attack3": 1,
+    "die1": 8,
+    "hit1": 1,
+    "move": 6,
+    "skill1": 16,
+    "skill2": 14,
+    "stand": 6
+   },
+   "frames": 78,
+   "level": 50,
+   "link": null,
+   "name": "Darkwood"
+  },
+  "800036": {
+   "framebooks": {
+    "attack1": 12,
+    "attack2": 14,
+    "attack3": 1,
+    "die1": 8,
+    "hit1": 1,
+    "move": 6,
+    "skill1": 16,
+    "skill2": 14,
+    "stand": 6
+   },
+   "frames": 78,
+   "level": 50,
+   "link": 800035,
+   "name": "Darkwood's Clone"
+  },
+  "800037": {
+   "framebooks": {
+    "attack1": 12,
+    "attack2": 14,
+    "attack3": 1,
+    "die1": 8,
+    "hit1": 1,
+    "move": 6,
+    "skill1": 16,
+    "skill2": 14,
+    "stand": 6
+   },
+   "frames": 78,
+   "level": 50,
+   "link": 800035,
+   "name": "Darkwood's Clone"
   },
   "810000": {
    "framebooks": {
@@ -4986,6 +5807,45 @@
    "level": 20,
    "link": null,
    "name": "Orange Slime"
+  },
+  "900001": {
+   "framebooks": {
+    "attack1": 6,
+    "die1": 6,
+    "hit1": 1,
+    "move": 4,
+    "stand": 4
+   },
+   "frames": 21,
+   "level": 10,
+   "link": null,
+   "name": "Turkey"
+  },
+  "900002": {
+   "framebooks": {
+    "die1": 6,
+    "hit1": 1,
+    "jump": 1,
+    "move": 8,
+    "stand": 6
+   },
+   "frames": 22,
+   "level": 10,
+   "link": null,
+   "name": "Lost Rudolph"
+  },
+  "900003": {
+   "framebooks": {
+    "die1": 6,
+    "hit1": 1,
+    "jump": 1,
+    "move": 8,
+    "stand": 6
+   },
+   "frames": 22,
+   "level": 13,
+   "link": null,
+   "name": "Delinquent Rudolph"
   },
   "91": {
    "framebooks": {
@@ -5114,5 +5974,70 @@
    "name": "Test(Undead)"
   }
  },
- "source": "Classic World client files, exported by tools/cwdata/export.ps1"
+ "pets": {
+  "5000000": "Brown Kitty",
+  "5000001": "Brown Puppy",
+  "5000002": "Pink Bunny",
+  "5000003": "Mini Kargo",
+  "5000004": "Black Kitty",
+  "5000005": "White Bunny",
+  "5000006": "Husky",
+  "5000007": "Black Pig",
+  "5000008": "Panda",
+  "5000009": "Dino Boy",
+  "5000010": "Dino Girl",
+  "5000011": "Maple Snail",
+  "5000012": "Monkey",
+  "5000013": "White Tiger",
+  "5000014": "Elephant",
+  "5000015": "Dasher",
+  "5000016": "Robot",
+  "5000017": "Mini Yeti",
+  "5000018": "Turkey",
+  "5000019": "Penguin",
+  "5000020": "Black Bunny",
+  "5000021": "Husky",
+  "5000022": "Porcupine",
+  "5000023": "Jr. Reaper",
+  "5000024": "Snowman",
+  "5000025": "Orange Tiger",
+  "5000026": "Skunk",
+  "5000027": "Kino",
+  "5000028": "Gorilla Robo",
+  "5000029": "Crys.Rudolph",
+  "5000030": "Toucan",
+  "5000031": "White Duck",
+  "5000032": "Golden Pig",
+  "5000033": "Snail",
+  "5000034": "Snail",
+  "5000054": "Snail"
+ },
+ "skills": {
+  "jobs": [
+   0,
+   100,
+   130,
+   300,
+   400,
+   410
+  ],
+  "skills": 37,
+  "skipped": [
+   "200"
+  ]
+ },
+ "slots": {
+  "actions": 48,
+  "classes": 5160,
+  "items": 5425,
+  "items_blank_in_cell": 4,
+  "labels": 71,
+  "shared": 231,
+  "skill_pictures": 306
+ },
+ "source": "Classic World client files, exported by tools/cwdata/export.ps1",
+ "weapons": {
+  "unnamed": 1,
+  "weapons": 232
+ }
 }

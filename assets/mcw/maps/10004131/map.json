@@ -3163,7 +3163,8 @@
   "MRBottom": 715,
   "fieldScript": "",
   "onFirstUserEnter": "",
-  "onUserEnter": ""
+  "onUserEnter": "",
+  "personalShop": 1
  },
  "cover": {
   "x0": -583,

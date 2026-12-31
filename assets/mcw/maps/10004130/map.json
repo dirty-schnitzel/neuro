@@ -2355,7 +2355,8 @@
   "MRLeft": -733,
   "MRTop": -621,
   "MRRight": 1003,
-  "MRBottom": 955
+  "MRBottom": 955,
+  "personalShop": 1
  },
  "cover": {
   "x0": -943,

@@ -2,7 +2,10 @@
 runs/
 captures/
 __pycache__/
+.venv/
 *.pyc
 .pytest_cache/
 .idea/
 .claude/settings.local.json
+.claude/worktrees/
+firmware/build/

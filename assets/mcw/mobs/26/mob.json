@@ -17,7 +17,6 @@
   "eva": 20,
   "undead": 0,
   "pushed": 200,
-  "elemAttr": "H2L2S3",
   "fs": 10.0,
   "summonType": 1,
   "link": "0000025",
@@ -37,7 +36,8 @@
     "effectAfter": 0,
     "afterDelay": 5000
    }
-  }
+  },
+  "elemAttr": "H2L2S3"
  },
  "framebooks": {
   "move": 4,

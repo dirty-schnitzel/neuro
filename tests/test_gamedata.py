@@ -1,4 +1,4 @@
-"""assets/mcw built from the client export (maplebrain/gamedata.py): a tiny fake export in the exporter's XML + PNG
+"""assets/mcw built from the client export (neuro/gamedata.py): a tiny fake export in the exporter's XML + PNG
 layout, then the real assets (the client's own data, built 2026-11-03)."""
 import base64
 import json
@@ -8,10 +8,9 @@ import cv2
 import numpy as np
 import pytest
 
-from maplebrain import gamedata
-from maplebrain.nav.localize import MinimapLocator
-from maplebrain.nav.navmap import NavMap
-from maplebrain.perception.sprites import SpriteDetector
+from neuro import gamedata
+from neuro.nav.localize import MinimapLocator
+from neuro.nav.navmap import NavMap
 
 MCW = Path(__file__).resolve().parents[1] / "assets" / "mcw"
 
@@ -219,9 +218,11 @@ def test_manifest(built):
 
 
 def test_the_bot_loads_a_built_map(built):
-    """What the runner does with --map: sprites, platforms, minimap locator."""
-    det = SpriteDetector.for_map(42, built)
-    assert [m.name for m in det.mobs] == ["Snail", "Blue Snail"]
+    """What the runner does with --map (runner._load_map): the mobs' data, platforms, minimap locator."""
+    m = json.loads((built / "maps" / "42" / "map.json").read_text(encoding="utf-8"))
+    names = [json.loads((built / "mobs" / str(i) / "mob.json").read_text(encoding="utf-8"))["name"]
+             for i in sorted({int(x["id"]) for x in m["mobs"]})]
+    assert names == ["Snail", "Blue Snail"]
     nav = NavMap.for_map(42, built)
     assert len(nav.platforms) == 2 and len(nav.ropes) == 2
     assert nav.spawns == [(100.0, 100.0)]                   # the hidden spawn is left out
@@ -265,3 +266,160 @@ def test_real_assets_come_from_the_client():
     m = mapj(MCW, 42)
     assert m["name"] == "Snail Hunting Ground III" and len(m["mobs"]) == 42
     assert all(p["portalName"] for p in m["portals"])
+
+
+# ------------------------------------------------------------------ skills (PLAN-tracker.md step 6)
+SKILL_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<imgdir name="130.img">
+ <imgdir name="skill">
+  <imgdir name="1301005">
+   <canvas name="icon" width="32" height="32"><vector name="origin" x="0" y="32"/></canvas>
+   <int name="weapon" value="43"/>
+   <imgdir name="action"><string name="0" value="rushT"/><string name="1" value="rushO"/></imgdir>
+   <imgdir name="common"><string name="mobCount" value="6"/></imgdir>
+   <imgdir name="level">
+    <imgdir name="1"><string name="hs" value="h1"/><int name="mpCon" value="35"/><string name="damage" value="60"/>
+     <vector name="lt" x="-200" y="-50"/><vector name="rb" x="0" y="0"/></imgdir>
+    <imgdir name="2"><string name="hs" value="h2"/><int name="mpCon" value="34"/><string name="damage" value="61"/></imgdir>
+   </imgdir>
+  </imgdir>
+  <imgdir name="1300001">
+   <int name="psd" value="1"/>
+   <imgdir name="info"><int name="type" value="50"/></imgdir>
+   <imgdir name="level"><imgdir name="1"><string name="hs" value="h1"/><int name="x" value="1"/></imgdir></imgdir>
+  </imgdir>
+ </imgdir>
+</imgdir>"""
+SKILL_STRINGS = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<imgdir name="Skill.img">
+ <imgdir name="1301005"><string name="name" value="Rush"/><string name="desc" value="Rushes."/>
+  <string name="h1" value="MP -35"/><string name="h2" value="MP -34"/></imgdir>
+ <imgdir name="1300001"><string name="name" value="Polearm Mastery"/><string name="h1" value="Speed +1"/></imgdir>
+</imgdir>"""
+
+
+def test_skills_are_built_from_the_client_files(tmp_path):
+    from neuro.gamedata import build_skills
+    (tmp_path / "Skill").mkdir()
+    (tmp_path / "String").mkdir()
+    (tmp_path / "Skill" / "130.img.xml").write_text(SKILL_XML, encoding="utf-8")
+    (tmp_path / "Skill" / "200.img.xml").write_text('<imgdir name="200.img"><imgdir name="level"/></imgdir>',
+                                                    encoding="utf-8")
+    (tmp_path / "String" / "Skill.img.xml").write_text(SKILL_STRINGS, encoding="utf-8")
+    sk = build_skills(tmp_path)
+    assert sk["skipped"] == ["200"] and set(sk["skills"]) == {"1301005", "1300001"}
+    rush = sk["skills"]["1301005"]
+    assert (rush["id"], rush["job"], rush["name"], rush["master"], rush["passive"]) == (1301005, 130, "Rush", 2, False)
+    assert rush["levels"]["1"] == {"mpCon": 35, "damage": 60, "lt": [-200, -50], "rb": [0, 0], "h": "MP -35"}
+    assert rush["levels"]["2"]["mpCon"] == 34 and rush["common"] == {"mobCount": 6}
+    assert rush["action"] == ["rushT", "rushO"] and rush["weapon"] == 43 and "icon" not in rush
+    assert sk["skills"]["1300001"]["passive"] is True and sk["skills"]["1300001"]["levels"]["1"]["x"] == 1
+
+
+# ------------------------------------------------------------------ weapons by name (PLAN-tracker.md step 6b)
+def test_weapons_are_built_with_their_classic_world_names(tmp_path):
+    from neuro.gamedata import build_weapons
+    (tmp_path / "Character").mkdir()
+    (tmp_path / "String").mkdir()
+    (tmp_path / "Character" / "weapons.json").write_text(
+        '{"01442004": {"afterImage": "poleArm", "attackSpeed": 8, "attack": 2},'
+        ' "01472007": {"afterImage": "swordOL", "attackSpeed": 3, "attack": 7},'
+        ' "01392000": {"afterImage": "swordOS", "attackSpeed": 6}}', encoding="utf-8-sig")
+    (tmp_path / "String" / "Eqp.img.xml").write_text(
+        '<imgdir name="Eqp.img"><imgdir name="ClassicWorld"><imgdir name="Weapon">'
+        '<imgdir name="1442004"><string name="name" value="Mithril Pole Arm"/></imgdir>'
+        '<imgdir name="1472007"><string name="name" value="Meba"/></imgdir></imgdir>'
+        '<imgdir name="Cap"><imgdir name="1002000"><string name="name" value="Hat"/></imgdir></imgdir>'
+        '</imgdir></imgdir>', encoding="utf-8")
+    w = build_weapons(tmp_path)
+    assert w["weapons"]["1442004"] == {"name": "Mithril Pole Arm", "class": "polearm", "afterImage": "poleArm",
+                                       "attackSpeed": 8, "attack": 2}
+    assert w["weapons"]["1472007"]["class"] == "claw" and w["weapons"]["1472007"]["afterImage"] == "swordOL"
+    assert w["unnamed"] == [1392000] and w["weapons"]["1392000"]["class"] is None
+
+
+def test_real_weapons_name_the_profiles_weapons():
+    from neuro.gamedata import load_weapons
+    w = load_weapons()
+    assert (w["1442004"]["name"], w["1442004"]["attackSpeed"]) == ("Mithril Pole Arm", 8)
+    assert w["1442001"]["name"] == "Iron Ball"            # v83 calls 1442001 the Mithril Pole Arm; Classic World not
+    assert (w["1472007"]["name"], w["1472007"]["attackSpeed"]) == ("Meba", 3)
+
+
+# ------------------------------------------------------------------ the equipment's numbers (PLAN-simulator step 4)
+def test_equips_stars_and_potions_are_built_with_their_names_and_numbers(tmp_path):
+    from neuro.gamedata import build_equips
+    for d in ("Character", "String", "Slots/item"):
+        (tmp_path / d).mkdir(parents=True)
+    (tmp_path / "Character" / "equips.json").write_text(
+        '{"Glove": {"01082037": {"reqLevel": "30", "incPDD": "14", "incLUK": "3", "incCRT": "2", "tuc": "5", "price": "3600", "scope": "-1"}, "01082999": {"cash": "1"}},'
+        ' "Stars": {"02070001": {"slotMax": "500", "incWAT": "17", "reqLevel": "10", "unitPrice": "0.7", "price": "500"}}}', encoding="utf-8-sig")
+    (tmp_path / "String" / "Eqp.img.xml").write_text(
+        '<imgdir name="Eqp.img"><imgdir name="Eqp"><imgdir name="Glove"><imgdir name="1082037"><string name="name" value="Steel Sylvia"/></imgdir></imgdir></imgdir></imgdir>', encoding="utf-8")
+    (tmp_path / "Slots" / "item" / "items.json").write_text(
+        '{"02070001": {"kind": "Consume", "name": "Wolbi Throwing Stars"}, "02010003": {"kind": "Consume", "name": "Meat", "spec": {"hp": 160}},'
+        ' "02020002": {"kind": "Consume", "name": "Cake", "spec": {"hp": 100, "mp": 100}}, "02210000": {"kind": "Consume", "name": "Shell", "spec": {"hp": 50, "time": 3600000}},'
+        ' "04000000": {"kind": "Etc", "name": "Shell"}}', encoding="utf-8-sig")
+    d = build_equips(tmp_path)
+    assert d["equips"]["1082037"] == {"name": "Steel Sylvia", "slot": "Glove", "reqLevel": 30, "incPDD": 14, "incLUK": 3, "incCRT": 2}
+    assert d["equips"]["1082999"] == {"name": None, "slot": "Glove", "cash": 1}
+    assert d["equips"]["2070001"] == {"name": "Wolbi Throwing Stars", "slot": "Stars", "slotMax": 500, "incWAT": 17, "reqLevel": 10}
+    assert d["potions"] == {"2010003": {"name": "Meat", "hp": 160}, "2020002": {"name": "Cake", "hp": 100, "mp": 100}}
+
+
+def test_real_equips_hold_the_numbers_of_the_gear_in_use():
+    """The stats window of Beeperz, as he reads it: LUK + 9 from this gear (PLAN-simulator, evidence N)."""
+    from neuro.gamedata import load_equips
+    d = load_equips()
+    e = d["equips"]
+    worn = [next(v for v in e.values() if v["name"] == n) for n in ("Dark Guise", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia")]
+    assert (sum(v.get("incLUK", 0) for v in worn), sum(v.get("incDEX", 0) for v in worn), sum(v.get("incPDD", 0) for v in worn)) == (9, 2, 109)
+    assert e["1472001"]["incWAT"] == 13 and e["2070001"]["incWAT"] == 17 and e["2070000"]["incWAT"] == 15 and len(e) > 4000
+    assert d["potions"]["2000000"] == {"name": "Red Potion", "hp": 100} and d["potions"]["2010003"]["hp"] == 160
+
+
+def test_real_skills_hold_what_the_profiles_need():
+    from neuro.gamedata import load_manifest, load_skills
+    sk = load_skills()
+    assert load_manifest()["skills"]["jobs"] == [0, 100, 130, 300, 400, 410]
+    assert sk["1001001"]["name"] == "Power Strike" and sk["1001001"]["levels"]["20"]["mpCon"] == 12
+    assert sk["1300001"]["levels"]["20"]["x"] == 20                     # Polearm Mastery: Speed +1 a level
+    haste = sk["4101001"]
+    assert haste["name"] == "Haste" and (haste["levels"]["1"]["indieSpeed"], haste["levels"]["1"]["time"]) == (10, 100)
+    assert sk["4101000"]["name"] == "Claw Booster" and sk["1000000"]["levels"]["3"]["y"] == 24
+
+
+# ------------------------------------------------------------------ the pets (PLAN-utility step 5c)
+KITTY = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<imgdir name="5000004.img"><imgdir name="info"><int name="hungry" value="3"/></imgdir>
+ <imgdir name="stand0">{canvas(0, 9, 8, 4, 8)}{canvas(1, 9, 8, 4, 8)}</imgdir>
+ <imgdir name="cry">{canvas(0, 8, 8, 4, 8)}<uol name="1" value="0"/></imgdir>
+ <imgdir name="hungry">{canvas(0, 8, 8, 5, 8)}</imgdir>
+ <imgdir name="alert">{canvas(0, 7, 7, 3, 7)}</imgdir>
+</imgdir>
+"""
+
+
+def test_a_pets_seven_poses_are_built_each_picture_once(export, tmp_path):
+    (export / "Pet").mkdir()
+    (export / "Pet/5000004.img.xml").write_text(KITTY, encoding="utf-8")
+    for name, w, h, c in (("stand0/0", 9, 8, (0, 0, 250)), ("stand0/1", 9, 8, (0, 0, 250)), ("hungry/0", 8, 8, (0, 9, 9)), ("cry/0", 8, 8, (0, 9, 9)),
+                          ("alert/0", 7, 7, (1, 1, 1))):
+        png(export / f"Pet/png/5000004/{name}.png", w, h, c)
+    (export / "Slots/item").mkdir(parents=True)
+    (export / "Slots/item/items.json").write_text(json.dumps({"05000004": {"kind": "Pet", "name": "Black Kitty"}, "02120000": {"kind": "Consume", "name": "Pet Food"}}),
+                                                  encoding="utf-8")
+    root = tmp_path / "pets_only"
+    gamedata.build_pets(export, root / "pets")
+    pets = gamedata.load_pets(root)
+    assert list(pets) == ["5000004"] and pets["5000004"]["name"] == "Black Kitty"
+    # `stand0` twice the same picture: once; `cry` is the sad picture: it counts as sad; `alert` is none of the seven
+    assert pets["5000004"]["frames"] == {"hungry": [{"file": "hungry_0.png", "origin": [5, 8]}], "stand0": [{"file": "stand0_0.png", "origin": [4, 8]}]}
+    assert (root / "pets/5000004/hungry_0.png").read_bytes() == (export / "Pet/png/5000004/hungry/0.png").read_bytes()
+    assert gamedata.load_pets(tmp_path / "nothing") == {}
+
+
+def test_every_pet_of_the_client_has_a_sad_picture_and_a_name():
+    pets = gamedata.load_pets()
+    assert len(pets) >= 36 and pets["5000004"]["name"] == "Black Kitty"
+    assert all(p["name"] and p["frames"].get("hungry") and p["frames"].get("move") for p in pets.values())

@@ -16,7 +16,6 @@
   "acc": 150,
   "eva": 35,
   "pushed": 750,
-  "elemAttr": "F2I3",
   "fs": 10.0,
   "summonType": 1,
   "hideLevel": 0,
@@ -30,7 +29,8 @@
     "elemAttr": "F",
     "afterDelay": 3000
    }
-  }
+  },
+  "elemAttr": "F2I3"
  },
  "framebooks": {
   "move": 4,

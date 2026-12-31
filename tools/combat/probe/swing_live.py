@@ -1,7 +1,7 @@
 """LIVE probe: how the game treats our attack presses and direction keys (HANDOFF "attack per press", plan step 1).
 
 Stand still on a FLAT, QUIET spot (no mobs, few players: a town is fine), the game in front. Then (elevated):
-    ..\\auto-maple\\.venv\\Scripts\\python tools\\combat\\probe\\swing_live.py runs\\probe\\swing1
+    .venv\\Scripts\\python tools\\combat\\probe\\swing_live.py runs\\probe\\swing1
 It switches to the game, waits 3 s, and runs ~45 short trials (~2.5 min) on the attack key (Keys.attack) and the
 arrows, recording a crop around us at the game's frame rate. Hands off the keyboard until it says "done".
 Then `swing_read.py runs\\probe\\swing1` reads the poses.
@@ -29,11 +29,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from maplebrain.capture import Screen, find_window  # noqa: E402
-from maplebrain.config import Keys  # noqa: E402
-from maplebrain.keyboard import _send, bring_to_front, user32  # noqa: E402
-from maplebrain.perception import hud  # noqa: E402
-from maplebrain.perception.selfpos import find_self  # noqa: E402
+from neuro.capture import Screen, find_window  # noqa: E402
+from neuro.config import Keys  # noqa: E402
+from neuro.keyboard import _send, bring_to_front, user32  # noqa: E402
+from neuro.perception import hud  # noqa: E402
+from neuro.perception.selfpos import find_self  # noqa: E402
 
 HP_STOP = 0.40                           # abort below this share of HP (mobs around: no potions here)
 HALF_W, UP, DOWN = 250, 175, 45          # crop around our tag: wide enough for the polearm's reach + a short walk
@@ -197,7 +197,7 @@ def main():
         th = threading.Thread(target=p.capture, daemon=True)
         th.start()
         time.sleep(0.5)
-        p.run(Keys.attack)
+        p.run(Keys().attack)
     except Abort as e:
         print("ABORTED:", e)
     finally:
@@ -209,7 +209,7 @@ def main():
     dur = p.times[-1] - p.times[0] if n > 1 else 0
     np.savez(out / "crops.npz", t=np.array(p.times), jpg=np.array(p.crops, dtype=object))
     (out / "events.json").write_text(json.dumps(p.events, indent=0))
-    (out / "meta.json").write_text(json.dumps({"box": p.box, "attack": Keys.attack, "frames": n,
+    (out / "meta.json").write_text(json.dumps({"box": p.box, "attack": Keys().attack, "frames": n,
                                                "fps": round(n / dur, 1) if dur else None, "capture": screen.kind}))
     print(f"done: {n} frames, {n / dur if dur else 0:.1f} fps -> {out}")
     return 0

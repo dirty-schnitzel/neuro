@@ -3328,7 +3328,8 @@
   "MRTop": -2485,
   "MRRight": 1019,
   "MRBottom": -555,
-  "personalShop": 1
+  "personalShop": 1,
+  "limitUseTrunk": 1
  },
  "cover": {
   "x0": -1319,

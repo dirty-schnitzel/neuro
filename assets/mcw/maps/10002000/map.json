@@ -14514,6 +14514,20 @@
    "mobTime": 0,
    "forcedZPage": -1,
    "forcedZMass": -1
+  },
+  {
+   "index": 12,
+   "id": 900017,
+   "x": 35,
+   "y": 118,
+   "spriteY": 118,
+   "footholdId": 178,
+   "walkAreaX1": -15,
+   "walkAreaX2": 85,
+   "hidden": false,
+   "flip": false,
+   "mobTime": 0,
+   "limitedname": "2026Happyville"
   }
  ],
  "portals": [

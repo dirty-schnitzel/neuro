@@ -2,7 +2,7 @@
  "id": 50,
  "name": "A Split Road",
  "streetName": "Maple Road",
- "mobRate": 1.0000002,
+ "mobRate": 0.9000002,
  "isTown": false,
  "returnMap": 60,
  "footholds": {
@@ -2665,7 +2665,7 @@
   "version": 10,
   "cloud": 0,
   "town": 0,
-  "mobRate": 1.0000002,
+  "mobRate": 0.9000002,
   "bgm": "Bgm00/RestNPeace",
   "returnMap": 60,
   "mapDesc": "",
@@ -2696,7 +2696,8 @@
   "MRTop": -535,
   "MRRight": 3224,
   "MRBottom": 555,
-  "personalShop": 1
+  "personalShop": 1,
+  "limitUseTrunk": 1
  },
  "cover": {
   "x0": -824,

@@ -1,0 +1,370 @@
+{
+ "id": 700010,
+ "name": "King Clang",
+ "link": null,
+ "info": {
+  "level": 50,
+  "maxHP": 13410,
+  "maxMP": 100,
+  "exp": 0,
+  "bodyAttack": 1,
+  "speed": 0,
+  "PADamage": 642,
+  "PDDamage": 100,
+  "MADamage": 706,
+  "MDDamage": 100,
+  "acc": 141,
+  "eva": 13,
+  "undead": 0,
+  "pushed": 3750,
+  "boss": 1,
+  "fs": 10.0,
+  "summonType": 0,
+  "hideLevel": 0,
+  "noFlip": 1,
+  "revive": {
+   "0": 700009
+  },
+  "elemAttr": "L3"
+ },
+ "framebooks": {
+  "stand": 1,
+  "die1": 16
+ },
+ "frames": {
+  "stand": [
+   {
+    "n": 0,
+    "file": "stand_0.png",
+    "size": [
+     142,
+     131
+    ],
+    "origin": [
+     80,
+     130
+    ],
+    "lt": [
+     -79,
+     -129
+    ],
+    "rb": [
+     63,
+     0
+    ],
+    "head": [
+     -30,
+     -95
+    ],
+    "delay": 120
+   }
+  ],
+  "die1": [
+   {
+    "n": 0,
+    "file": "die1_0.png",
+    "size": [
+     1,
+     1
+    ],
+    "origin": [
+     80,
+     130
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -29,
+     -96
+    ],
+    "delay": 150,
+    "_inlink": "stand/0"
+   },
+   {
+    "n": 1,
+    "file": "die1_1.png",
+    "size": [
+     142,
+     132
+    ],
+    "origin": [
+     80,
+     130
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -29,
+     -94
+    ],
+    "delay": 150
+   },
+   {
+    "n": 2,
+    "file": "die1_2.png",
+    "size": [
+     142,
+     132
+    ],
+    "origin": [
+     80,
+     130
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -29,
+     -95
+    ],
+    "delay": 150
+   },
+   {
+    "n": 3,
+    "file": "die1_3.png",
+    "size": [
+     148,
+     132
+    ],
+    "origin": [
+     85,
+     130
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -29,
+     -94
+    ],
+    "delay": 150
+   },
+   {
+    "n": 4,
+    "file": "die1_4.png",
+    "size": [
+     171,
+     134
+    ],
+    "origin": [
+     95,
+     132
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -29,
+     -96
+    ],
+    "delay": 150
+   },
+   {
+    "n": 5,
+    "file": "die1_5.png",
+    "size": [
+     217,
+     141
+    ],
+    "origin": [
+     114,
+     139
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -28,
+     -99
+    ],
+    "delay": 150
+   },
+   {
+    "n": 6,
+    "file": "die1_6.png",
+    "size": [
+     234,
+     153
+    ],
+    "origin": [
+     123,
+     151
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -27,
+     -105
+    ],
+    "delay": 150
+   },
+   {
+    "n": 7,
+    "file": "die1_7.png",
+    "size": [
+     236,
+     173
+    ],
+    "origin": [
+     122,
+     171
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -26,
+     -113
+    ],
+    "delay": 150
+   },
+   {
+    "n": 8,
+    "file": "die1_8.png",
+    "size": [
+     235,
+     197
+    ],
+    "origin": [
+     122,
+     195
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -26,
+     -125
+    ],
+    "delay": 150
+   },
+   {
+    "n": 9,
+    "file": "die1_9.png",
+    "size": [
+     233,
+     203
+    ],
+    "origin": [
+     121,
+     201
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -24,
+     -127
+    ],
+    "delay": 150
+   },
+   {
+    "n": 10,
+    "file": "die1_10.png",
+    "size": [
+     231,
+     202
+    ],
+    "origin": [
+     120,
+     200
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -23,
+     -130
+    ],
+    "delay": 150
+   },
+   {
+    "n": 11,
+    "file": "die1_11.png",
+    "size": [
+     231,
+     200
+    ],
+    "origin": [
+     120,
+     198
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -23,
+     -133
+    ],
+    "delay": 150
+   },
+   {
+    "n": 12,
+    "file": "die1_12.png",
+    "size": [
+     231,
+     198
+    ],
+    "origin": [
+     120,
+     196
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -23,
+     -136
+    ],
+    "delay": 150
+   },
+   {
+    "n": 13,
+    "file": "die1_13.png",
+    "size": [
+     231,
+     197
+    ],
+    "origin": [
+     120,
+     195
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -23,
+     -138
+    ],
+    "delay": 150
+   },
+   {
+    "n": 14,
+    "file": "die1_14.png",
+    "size": [
+     231,
+     195
+    ],
+    "origin": [
+     120,
+     194
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -23,
+     -143
+    ],
+    "delay": 150
+   },
+   {
+    "n": 15,
+    "file": "die1_15.png",
+    "size": [
+     231,
+     194
+    ],
+    "origin": [
+     120,
+     192
+    ],
+    "lt": null,
+    "rb": null,
+    "head": [
+     -23,
+     -146
+    ],
+    "delay": 150
+   }
+  ]
+ }
+}

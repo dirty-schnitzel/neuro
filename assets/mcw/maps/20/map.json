@@ -751,7 +751,8 @@
   "MRLeft": -299,
   "MRTop": -445,
   "MRRight": 1199,
-  "MRBottom": 405
+  "MRBottom": 405,
+  "limitUseTrunk": 1
  },
  "cover": {
   "x0": -509,

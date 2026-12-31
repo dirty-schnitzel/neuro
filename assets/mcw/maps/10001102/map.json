@@ -2,7 +2,7 @@
  "id": 10001102,
  "name": "The Entrance of Golem's Temple",
  "streetName": "Victoria Road",
- "mobRate": 1.5000001,
+ "mobRate": 1.8000002,
  "isTown": false,
  "returnMap": 10001000,
  "footholds": {
@@ -1553,16 +1553,16 @@
   },
   {
    "index": 11,
-   "id": 16,
-   "x": 77,
-   "y": -63,
-   "spriteY": -98,
-   "footholdId": 102,
-   "walkAreaX1": -47,
-   "walkAreaX2": 557,
+   "id": 28,
+   "x": 286,
+   "y": 215,
+   "spriteY": 167,
+   "footholdId": 10,
+   "walkAreaX1": -109,
+   "walkAreaX2": 919,
    "hidden": false,
    "flip": false,
-   "mobTime": 0
+   "mobTime": 180
   },
   {
    "index": 12,
@@ -1605,16 +1605,16 @@
   },
   {
    "index": 15,
-   "id": 16,
-   "x": 719,
-   "y": 215,
-   "spriteY": 200,
-   "footholdId": 12,
-   "walkAreaX1": -109,
-   "walkAreaX2": 919,
+   "id": 28,
+   "x": -39,
+   "y": -66,
+   "spriteY": -86,
+   "footholdId": 100,
+   "walkAreaX1": -47,
+   "walkAreaX2": 557,
    "hidden": false,
    "flip": false,
-   "mobTime": 0
+   "mobTime": 180
   },
   {
    "index": 16,
@@ -1692,33 +1692,8 @@
    "walkAreaX2": 557,
    "hidden": false,
    "flip": false,
-   "mobTime": 1800
-  },
-  {
-   "index": 22,
-   "id": 28,
-   "x": -39,
-   "y": -66,
-   "spriteY": -86,
-   "footholdId": 100,
-   "walkAreaX1": -47,
-   "walkAreaX2": 557,
-   "hidden": false,
-   "flip": false,
-   "mobTime": 180
-  },
-  {
-   "index": 23,
-   "id": 28,
-   "x": 286,
-   "y": 215,
-   "spriteY": 167,
-   "footholdId": 10,
-   "walkAreaX1": -109,
-   "walkAreaX2": 919,
-   "hidden": false,
-   "flip": false,
-   "mobTime": 180
+   "mobTime": 180,
+   "limitedname": ""
   }
  ],
  "npcs": [],
@@ -1815,7 +1790,7 @@
   "cloud": 0,
   "town": 0,
   "returnMap": 10001000,
-  "mobRate": 1.5000001,
+  "mobRate": 1.8000002,
   "bgm": "Bgm00/RestNPeace",
   "mapDesc": "",
   "forcedReturn": 999999999,

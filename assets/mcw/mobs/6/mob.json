@@ -17,10 +17,10 @@
   "eva": 0,
   "undead": 0,
   "pushed": 1,
-  "elemAttr": "F3",
   "fs": 10.0,
   "summonType": 1,
-  "hideLevel": 0
+  "hideLevel": 0,
+  "elemAttr": "F3"
  },
  "framebooks": {
   "move": 4,

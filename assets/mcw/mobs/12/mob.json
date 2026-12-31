@@ -12,15 +12,15 @@
   "PADamage": 40,
   "PDDamage": 0,
   "MADamage": 0,
-  "MDDamage": 30,
+  "MDDamage": 15,
   "acc": 69,
   "eva": 7,
   "undead": 0,
   "pushed": 25,
-  "elemAttr": "L3",
   "fs": 10.0,
   "summonType": 1,
-  "hideLevel": 0
+  "hideLevel": 0,
+  "elemAttr": "L3"
  },
  "framebooks": {
   "move": 5,

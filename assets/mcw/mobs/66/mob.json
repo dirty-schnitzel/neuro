@@ -17,9 +17,9 @@
   "eva": 29,
   "undead": 1,
   "pushed": 337,
-  "elemAttr": "H3",
   "fs": 10.0,
-  "summonType": 1
+  "summonType": 1,
+  "elemAttr": "H3"
  },
  "framebooks": {
   "move": 5,

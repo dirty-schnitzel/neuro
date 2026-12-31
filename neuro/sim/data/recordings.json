@@ -1,0 +1,69 @@
+{
+ "what": "The recordings the exam (neuro/sim/exam.py) holds the engine against: evidence, no rule of the engine reads it. `was`: what was other then than his profile says. before: played before the client's patch of 2026-12-09, whose numbers sim_seen.json keeps.",
+ "measured on": {
+  "damage": "nothing fitted; chosen on these recordings: that the game shows the nearest whole number, and that Claw Mastery's x counts as attack",
+  "throws": "the star's moments: REF, K1, K4, M1, M2, N5, JJ2; whom a star takes: the band nothing fitted, the mob's body in it and the floors that hide it: all of these but H1, and K2, K3, M3 (H1 checked it); the mobs our stars will kill (touches): REF, M1, N5",
+  "moves": "the mobs' walks: five recordings, REF and N5 among them; hops, following: K3, K4, N5, JJ2, M1, M2 and five more, not REF, K1, H2; our drops and what a walk key does in the air: all of these but H1, and K2, K3, M3",
+  "supply": "the round's 7.08 s and the 100 px: five captures, N5 and K1 among them; the capacity's formula is meowdb's",
+  "whole": "the card's delay: 17 live hunts of before; no rule was measured on the hunts themselves, but the hidden name tag: N5 and hunt 2 on Henesys Hunting Ground II, K1 and hunt b on Line 1. HUNTS 1, 2, a AND b ARE NOT BLIND since the repair 7b (2026-12-27): their files were read for the casts that hit nothing, the HP meters and the moves that failed, and the rules made of the recordings were checked on them"
+ },
+ "at 33": {"level": 33, "points": {"str": 4, "dex": 25, "int": 4, "luk": 152}, "skills": {"Claw Mastery": 8, "Nimble Body": 15}},
+ "at 33, whose word": "the user, 2026-12-26; Nimble Body: MAX (the user, 2026-12-10)",
+ "always on": ["Haste", "Claw Booster"],
+ "stretches": [
+  {"name": "REF, level 33", "tape": "REF", "from": 0.0, "profile": "recorded/Beeperz-2026-12-10", "was": "at 33", "before": false},
+  {"name": "REF, level 34", "tape": "REF", "from": 3509.9, "profile": "recorded/Beeperz-2026-12-10", "was": {}, "before": false},
+  {"name": "K1", "tape": "K1", "from": 0.0, "profile": "recorded/Beeperz-2026-12-22", "was": {}, "before": false},
+  {"name": "K4", "tape": "K4", "from": 0.0, "profile": "recorded/Beeperz-2026-12-22", "was": {}, "before": false},
+  {"name": "M1", "tape": "M1", "from": 0.0, "profile": "recorded/Beeperz-2026-11-26", "was": "at 33", "before": true},
+  {"name": "M2", "tape": "M2", "from": 0.0, "profile": "recorded/Beeperz-2026-11-26", "was": "at 33", "before": true},
+  {"name": "JJ2", "tape": "JJ2", "from": 0.0, "profile": "recorded/JenkinsJob2-2026-12-10", "was": {}, "before": false},
+  {"name": "N5", "tape": "N5", "from": 0.0, "profile": "recorded/Neuralz-2026-12-22", "was": {}, "before": false}
+ ],
+ "tapes": {
+  "REF": {"is": "Beeperz, Line 1"},
+  "K1": {"is": "Beeperz, Line 1"},
+  "K4": {"is": "Beeperz, Ant Tunnel IV"},
+  "M1": {"is": "Beeperz, Ant Tunnel IV"},
+  "M2": {"is": "Beeperz, Ant Tunnel IV"},
+  "N5": {"is": "Neuralz, Henesys HG II"},
+  "JJ2": {"is": "JenkinsJob2, Perion Street Corner"},
+  "H2": {"is": "the bot (Neuralz), Henesys HG II", "as": "N5"},
+  "H1": {"is": "the bot (Neuralz), Henesys HG II", "as": "N5"}
+ },
+ "touched": {
+  "BZ33": {"profile": "recorded/Beeperz-2026-12-10", "was": "at 33", "HP, MP": [1210, 1004]},
+  "BZ34": {"profile": "recorded/Beeperz-2026-12-22", "was": {}, "HP, MP": [1232, 1021]},
+  "JJ13": {"profile": "recorded/JenkinsJob2-2026-12-10", "was": {}, "HP, MP": [510, 414]},
+  "JJ14": {"profile": "recorded/JenkinsJob2-2026-12-12", "was": {"stars": ["Subi Throwing Stars"]}},
+  "JJ15": {"profile": "JenkinsJob2", "was": {}},
+  "NZ14": {"profile": "recorded/Neuralz-2026-12-22", "was": {}, "HP, MP": [532, 431]},
+  "NZ15": {"profile": "recorded/Neuralz-2026-12-22", "was": {"level": 15}, "HP, MP": [554, 448]}
+ },
+ "supply, the census of that very recording": {"K1": 17, "REF": 17, "N5": 14},
+ "followed by, on": ["recorded/Beeperz-2026-12-22", 10003061],
+ "his own hunts on a map": {"10003061": ["K1", "REF"], "10003111": ["K3", "CF"]},
+ "beside the gate": {
+  "what": "The user's two recordings of The Murky Swamp II (10003111; Jr. Necki 272 HP, Ligator 853 HP; almost nobody else there), read from the replays with the new tag reader (tools/sim/s7c_lib.py). REPORTED ONLY: the validity gate was written for the nine tapes above, no row of it reads these.",
+  "used before": {
+   "K3": "how a mob hops and follows (one of the eleven recordings); which of several mobs a star takes, that a mob our stars will kill is passed over, the floors that hide a mob; our drops and what a walk key does in the air; that the round waits on a full map; the name tag's holes here. Looked at as a check: when a mob falls, its HP meter, the hit chance (its touches are in the damage part's rows of him at 34 too). NEW here: the kills of its throws, the mobs in view, our damage, the walks as a whole",
+   "CF": "the name tag's holes on this map, nothing else of the engine (PLAN-movement's careful behaviours were measured on it: the brain's, which no tape plays)"
+  },
+  "stretches": [
+   {"name": "K3", "tape": "K3", "from": 0.0, "profile": "recorded/Beeperz-2026-12-22", "was": {}, "before": false},
+   {"name": "CF, level 34", "tape": "CF", "from": 0.0, "profile": "recorded/Beeperz-2026-12-25", "was": {}, "before": false},
+   {"name": "CF, level 35", "tape": "CF", "from": 458.15, "profile": "recorded/Beeperz-2026-12-25", "was": {"level": 35}, "before": false}
+  ],
+  "who he was": "level by the HUD's HP (1232 / 1021, from 458.15 s of CF on 1254 / 1038); points by the user's rule, at 35 the five new ones in DEX; gear, stars and mastery as the user gave them for 2026-12-22. No recorded profile names CF: the one of the day before is taken, the pet's Meat was on another key. NOT FOUND: when in CF he spent the points of level 35",
+  "tapes": {
+   "K3": {"is": "Beeperz, The Murky Swamp II"},
+   "CF": {"is": "Beeperz, the same, careful"}
+  },
+  "touched": {
+   "K3": {"profile": "recorded/Beeperz-2026-12-22", "was": {}},
+   "CF, level 34": {"profile": "recorded/Beeperz-2026-12-25", "was": {}},
+   "CF, level 35": {"profile": "recorded/Beeperz-2026-12-25", "was": {"level": 35}}
+  },
+  "supply, the census of that very recording": {"K3": 16, "CF": 17}
+ }
+}

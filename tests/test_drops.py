@@ -1,144 +1,124 @@
-"""Loot by sight (perception/drops.py): items lying on the ground bob up and down in place (the user: 'items are
-shimmering, floating and slightly moving vertically'); nothing else on the ground line does that."""
+"""perception/drops.py (PLAN-loot.md S7): the product DropFinder (fixed-size CUDA graph) against the reference
+(tools/loot/dropvote.py, eager) on the synthetic fixture (tests/fixtures/synth_drops: the live inputs stored - expected
+scene, known / world masks, front planes per layer, the fit's explained pixels, character boxes):
+- the same drops with the same facts and kinds (exclusive `votes` aside: the graph's table keeps keys in <= MAXP
+  places, the reference's <= 64);
+- drop_eval on its rows: feet exact, 0 false REST, 0 wrong identity; drop-free frames: no sighting at all;
+- every searchable picture of the catalogue, pasted alone on a plain scene, is found REST with its class and box."""
 import json
+import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 import pytest
 
-from maplebrain.perception.drops import DropSpotter
+ROOT = Path(__file__).resolve().parents[1]
+FIX = ROOT / "tests" / "fixtures" / "synth_drops"
+sys.path.insert(0, str(ROOT / "tools" / "loot"))
 
-FIX = Path(__file__).parent / "fixtures" / "drops"
-FEET = 579
-
-
-def replay(name):
-    """Feed a recorded stretch (the band around our floor, every 3rd live frame) through a fresh DropSpotter."""
-    d = FIX / name
-    seq = json.loads((d / "seq.json").read_text(encoding="utf-8"))
-    y0, y1 = seq["rows"]
-    sp, every = DropSpotter(), []
-    for fr in seq["frames"]:
-        f = np.zeros((768, 1366, 3), np.uint8)
-        f[y0:y1] = cv2.imread(str(d / fr["file"]))
-        rep = sp.update(f, fr["t"], fr["me"][1], fr["me"][0])
-        every.append([b for b, _ in rep])
-    return every, seq
+torch = pytest.importorskip("torch")
+pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA (the drop pass is a CUDA graph)")
 
 
-def centre(b):
-    return b[0] + b[2] / 2
+@pytest.fixture(scope="module")
+def meta():
+    if not FIX.exists():
+        pytest.skip("no synth_drops fixture")
+    return json.loads((FIX / "synth.json").read_text(encoding="utf-8"))
 
 
-def test_drops_on_a_crowded_map_are_found():
-    """pkg_others2m 29.5-33.5 s, map 50: spores, a Blue Snail Shell and coins we never picked up lie left of us."""
-    every, _ = replay("map50_drops")
-    items = [186, 321, 400, 426, 525]         # last frame: spore, shell, coin, spore, a thin stick (centres)
-    last = every[-1]
-    assert len(last) >= 3
-    for b in last:
-        assert min(abs(centre(b) - x) for x in items) < 15, b
-        assert 540 <= b[1] + b[3] <= FEET + 4          # lying on our floor
+@pytest.fixture(scope="module")
+def finder():
+    from neuro import gamedata
+    if not (gamedata.ROOT / "items" / "items.npz").exists():
+        pytest.skip("assets/mcw/items not built")
+    from neuro.perception.drops import DropFinder
+    fz = DropFinder()
+    fz.warm()
+    return fz
 
 
-@pytest.mark.parametrize("name", ["map50_drops", "map50_crowd_none", "map42_snails_none", "map50_own_axe_none"])
-def test_no_drop_is_ever_reported_on_a_character_or_a_mob(name):
-    """pkg_human5m 242-246 s: 7 players, Shrooms, swings, no drops. pkg_decisive1 30-34 s: snails, flowers in the
-    wind. pkg_sight1 130 s: standing still facing left, our own axe sticks out 28 px and bobs with our breathing -
-    it was 'a drop at dx -28' (walked into a step at it for 5 s, many fake pickups). Characters stand over their name
-    tags; we are at me."""
-    every, seq = replay(name)
-    for boxes, fr in zip(every, seq["frames"]):
-        for b in boxes:
-            assert abs(centre(b) - fr["me"][0]) > 45, (fr["file"], b)          # not on us (nor our weapon)
-    if name.endswith("_none"):
-        assert all(not boxes for boxes in every)
+@pytest.fixture(scope="module")
+def runs(meta, finder):
+    """Per fixture frame: (reference facts, product facts)."""
+    from dropvote import DropFinder as Ref, facts
+    from lootlib import Footholds, PLAY_H, SW
+    from synth_find import frame_inputs
+    ref = Ref(items=finder.items, cand_votes=finder.cfg.cand_votes)
+    masks, mf = np.load(FIX / "masks.npz"), np.load(FIX / "masks_fit.npz")
+    dev = finder.dev
+    out = {}
+    for name, f in meta["frames"].items():
+        img, exp, known, world, front = frame_inputs(FIX, name, f, True, {}, masks)
+        x0, y0, x1, y1 = f["window"]
+        taken = np.zeros((PLAY_H, SW), bool)
+        taken[y0:y1, x0:x1] = np.unpackbits(mf[f"{name}_taken"])[:(y1 - y0) * (x1 - x0)].reshape(y1 - y0, x1 - x0)
+        chars = np.zeros((PLAY_H, SW), bool)
+        for b in f.get("chars") or []:
+            chars[max(0, int(b[1])):max(0, int(b[3])), max(0, int(b[0])):max(0, int(b[2]))] = True
+        C, fh = tuple(f["C"]), Footholds(f["map"])
+        ft = torch.from_numpy(np.ascontiguousarray(img)).to(dev)
+        et, kt = torch.from_numpy(exp).to(dev), torch.from_numpy(known).to(dev)
+        wt = torch.from_numpy(np.ascontiguousarray(world)).to(dev)
+
+        def layer_of(sx, sy, C=C, fh=fh):
+            u = fh.under(sx + C[0], sy + C[1])
+            return u[1] if u is not None else None
+
+        a = [facts(d, C, fh) for d in ref.find(ft, et, kt, wt, mob_taken=taken, chars=chars, front=front,
+                                               layer_of=layer_of)]
+        finder.set_map(f["map"])
+        finder.launch(ft, C, et, kt, wt, front={L: torch.from_numpy(p).to(dev) for L, p in front.items()})
+        out[name] = (a, finder.fetch(taken, f.get("chars") or []))
+    return out
 
 
-def test_drops_are_followed_while_the_camera_moves():
-    """The camera slides with us; a remembered drop's box moves with the scenery, it isn't lost or doubled."""
-    every, _ = replay("map50_drops")
-    counts = [len(b) for b in every[12:]]      # (from ~2 s in: each needs a few recorded frames to be confirmed)
-    assert min(counts) >= 2 and max(counts) <= 5
+def _sig(rows):
+    return sorted(json.dumps({k: v for k, v in d.items() if k != "votes"}, sort_keys=True) for d in rows)
 
 
-# ---------------------------------------------------------------- synthetic: what counts as a drop
-def scene(seed=0):
-    rng = np.random.default_rng(seed)
-    bg = rng.integers(40, 120, (768, 1366, 3), dtype=np.uint8)
-    return cv2.GaussianBlur(bg, (0, 0), 3)                    # textured but smooth, like painted scenery
+def test_same_drops_as_the_reference(meta, runs):
+    bad = {n: (_sig(a), _sig(b)) for n, (a, b) in runs.items() if _sig(a) != _sig(b)}
+    assert not bad, {n: ([x for x in a if x not in b], [x for x in b if x not in a]) for n, (a, b) in bad.items()}
+    assert sum(len(a) for a, _ in runs.values()) >= 100
+    assert sum(d["kind"] == "rest" for _, b in runs.values() for d in b) >= 60
 
 
-def item():
-    rng = np.random.default_rng(7)
-    it = rng.integers(0, 255, (24, 24, 3), dtype=np.uint8)
-    it[:2], it[-2:], it[:, :2], it[:, -2:] = 0, 0, 0, 0       # a dark outline, like item icons
-    return it
+def test_eval_on_the_fixture(meta, runs, finder):
+    from drop_eval import evaluate
+    ev = evaluate(meta, {n: {"drops": b} for n, (_, b) in runs.items()}, finder.items)
+    assert not [k for k in ev["false"] if k[1] == "rest"]
+    assert not ev["wrong"]
+    assert set(ev["pos"]) == {(0, 0)}
+    for n, f in meta["frames"].items():
+        if f["case"] == "free":
+            assert runs[n][1] == [], n
 
 
-def put(frame, it, x, y):
-    f = frame.copy()
-    f[y:y + it.shape[0], x:x + it.shape[1]] = it
-    return f
-
-
-def feed(positions, dt=0.05):
-    """An item at (x, y) per frame on a fixed background; returns the last report."""
-    sp, bg, it, rep = DropSpotter(), scene(), item(), []
-    for i, (x, y) in enumerate(positions):
-        rep = sp.update(put(bg, it, x, y), i * dt, FEET, me_x=200)
-    return rep
-
-
-def bob(n=30, x=700):
-    return [(x, FEET - 26 + round(3 * np.sin(i * 0.6))) for i in range(n)]
-
-
-def test_an_item_bobbing_in_place_is_a_drop():
-    rep = feed(bob())
-    assert len(rep) == 1 and abs(centre(rep[0][0]) - 712) <= 2
-
-
-def test_something_sliding_sideways_is_not_a_drop():
-    assert feed([(600 + 3 * i, FEET - 26) for i in range(30)]) == []
-
-
-def test_something_perfectly_still_is_scenery_not_a_drop():
-    assert feed([(700, FEET - 26)] * 30) == []
-
-
-def test_bobbing_high_above_our_floor_is_not_a_drop():
-    """Someone climbing a rope moves only vertically too (pkg_others2m 34.4 s): drops lie on the ground."""
-    assert feed([(x, y - 45) for x, y in bob()]) == []
-
-
-def test_a_drop_picked_up_is_forgotten():
-    sp, bg, it = DropSpotter(), scene(), item()
-    t = 0.0
-    for x, y in bob():
-        sp.update(put(bg, it, x, y), t, FEET, me_x=200)
-        t += 0.05
-    assert sp.update(bg, t, FEET, me_x=200)                   # just gone: still remembered a moment
-    for _ in range(25):
-        t += 0.05
-        rep = sp.update(bg, t, FEET, me_x=200)
-    assert rep == []
-
-
-def test_a_drop_behind_our_own_body_is_not_reported_but_not_forgotten():
-    """Standing on it, our body covers it: it can't be confirmed, but it isn't 'gone' either."""
-    sp, bg, it = DropSpotter(), scene(), item()
-    t = 0.0
-    for x, y in bob():
-        sp.update(put(bg, it, x, y), t, FEET, me_x=200)
-        t += 0.05
-    for _ in range(25):                                       # we stand on it (me_x over it), it's hidden
-        sp.update(bg, t, FEET, me_x=712)
-        t += 0.05
-    assert len(sp.drops) == 1
-
-
-def test_something_bobbing_below_our_floor_is_not_a_drop():
-    """pkg_sight3: megaphone chat lines scrolling up under the ground line looked like bobbing items."""
-    assert feed([(x, y + 40) for x, y in bob()]) == []
+def test_every_catalogue_picture_found_alone(finder):
+    """Each searchable picture alone (48 a frame, 170 x 116 px apart) on a plain known scene, its bottom on a
+    foothold: found REST with its class, meso frame and box."""
+    from types import SimpleNamespace
+    from neuro.perception.drops import Footholds, PLAY_H, SW
+    fz, dev = finder, finder.dev
+    bg = np.array([23, 41, 67], np.uint8)
+    rows = {str(r): {"x1": 0, "y1": 100 + 116 * r, "x2": SW, "y2": 100 + 116 * r, "layerId": 1} for r in range(6)}
+    fz.map = SimpleNamespace(fh=Footholds({"footholds": rows}), slot_of={}, planes=None, x0=0, y0=0)
+    exp = torch.from_numpy(np.broadcast_to(bg, (PLAY_H, SW, 3)).astype(np.float32).copy()).to(dev)
+    known = torch.ones((PLAY_H, SW), dtype=torch.bool, device=dev)
+    missed, n = [], len(fz.poses)
+    for s in range(0, n, 48):
+        img = np.broadcast_to(bg, (768, SW, 3)).copy()
+        want = {}
+        for k, gi in enumerate(range(s, min(n, s + 48))):
+            p = fz.poses[gi].pic
+            h, w = p.shape[:2]
+            fx, fy = 85 + 170 * (k % 8), 100 + 116 * (k // 8)
+            x, y = fx - w // 2, fy - h
+            a = p[..., 3:4].astype(np.float64) / 255
+            img[y:y + h, x:x + w] = np.floor(img[y:y + h, x:x + w] * (1 - a) + p[..., :3] * a + 0.5).astype(np.uint8)
+            want[(x, y, w, h)] = fz.meta[gi]
+        fz.launch(torch.from_numpy(img).to(dev), (0, 0), exp, known, known)
+        got = {tuple(d["box"]): ((d["item"], d["f"]), d["kind"]) for d in fz.fetch()}
+        missed += [(m, box) for box, m in want.items() if got.get(box) != (m, "rest")]
+    assert not missed, f"{len(missed)} of {n} pictures not found REST alone: {missed[:10]}"
