@@ -97,7 +97,7 @@ own state is its status block, the plan's first lines. Where everything else liv
 .venv\Scripts\python tools\hw\motor_bench.py COM8|none   # the key clock's timing through the board (none: nothing pressed)
 .venv\Scripts\python tools\perc\replay\card_same.py replay OUT.pkl [--root DIR] | compare A.pkl B.pkl   # the perception gate: does every look see the same
 ```
-A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis tools: `tools/combat/probe/README.md`,
+A hunt writes `<out>\<date_time>_<n>\`: log.txt, ticks.jsonl, frames. Analysis tools:
 `tools/perc/replay/README.md`, `tools/play/`, `tools/nav/live_check.py`.
 
 ## Code map (`neuro/`)

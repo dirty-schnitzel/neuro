@@ -2,7 +2,6 @@
 paths:
   - "neuro/perception/**"
   - "neuro/scene.py"
-  - "neuro/cover.py"
   - "neuro/capture.py"
   - "tools/perc/**"
   - "tools/loot/**"

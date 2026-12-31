@@ -4,8 +4,8 @@
     python tools/perc/replay/compare.py RUN --live B     # the live run's own tracks (ticks.jsonl) vs a replay
     python tools/perc/replay/compare.py RUN A B [--tol 20] [--list 10] [--json]
 
-Words: a CONFIRMED track left "tentative" at least once; REAL = its best score >= 0.80 (tools/combat/probe/tracks.py:
-"strong"), WEAK = never that good (scenery, our body, a dying mob's spot: HANDOFF "weak tracks"). A track-frame is
+Words: a CONFIRMED track left "tentative" at least once; REAL = its best score >= 0.80,
+WEAK = never that good (scenery, our body, a dying mob's spot: HANDOFF "weak tracks"). A track-frame is
 one confirmed track on one frame, not offscreen; it is FOUND in the other replay when a confirmed track of the same
 mob type has its screen feet within --tol px there. Ids are not compared (they shift when one tentative differs).
 "The same tracks" on a frame = equal ids, states, poses, positions within 1 px and scores within 0.01: the GPU's
