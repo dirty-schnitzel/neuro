@@ -12,7 +12,8 @@ refused (no --holdout here on purpose). Output: OUT/track/ with OUT = CORPUS/wor
         C                the scene camera (map px of the screen's corner; None: not found this frame)
         cam, cam_src     the tracker's camera / where it came from
         me, me_map, map_pos     our tag on screen (x, y, w, h), our feet on the map (tag + camera), the minimap's
-        mobs             today's tracker (world.py): Track.as_dict per track - the baseline
+        mobs             the record's mobs (track/state.Mob.row); in replays made before 2026-12-31 the first tracker's
+                         tracks - the baseline the tracker's gates were measured against
         facts            FrameFacts.as_dict (v5, v6 since 2026-11-23: + movers, clouds): fit (the fit's mobs), fit_hints (the looks at today's tracks the
                          fit did not find), patches (D's blobs), drops, tags (players' name tags), hp / mp / exp,
                          tag, scene_share, ...

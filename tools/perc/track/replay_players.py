@@ -1,13 +1,13 @@
 """PLAN-tracker step 4b: OTHER PLAYERS AND US FROM A KEPT REPLAY - neuro/track/players.py and us.py (with
 track/graph.py's placement and the bitmap evidence's `columns`) over every frame of a capture's kept replay (dump.py),
-our keys from the capture's keys.jsonl; graded against the prototype (proto_players.py), the labels (L5, L1's us),
-nav/selfstate.SelfTracker and the 2 s players' cover.
+our keys from the capture's keys.jsonl; graded against the prototype (proto_players.py), the labels (L5, L1's us)
+and the 2 s players' cover.
 
     python tools/perc/track/replay_players.py run CAP [CAP ...] | --sound [--port] [--jobs N]
     python tools/perc/track/replay_players.py port CAP            the port against the prototype (needs `run --port`)
     python tools/perc/track/replay_players.py l5 [--final]        L5: classes, players found, the node (2 captures)
     python tools/perc/track/replay_players.py cover [CAP]         the 2 s cover: tracks, the same tag back as a new id
-    python tools/perc/track/replay_players.py us [--sound]        L1's us, our feet known, SelfState on the same frames
+    python tools/perc/track/replay_players.py us [--sound]        L1's us, our feet known
     python tools/perc/track/replay_players.py heights             the body heights of L5's pets and standing players
     python tools/perc/track/replay_players.py ms [--sound]        players + us ms a frame (the decode apart)
     python tools/perc/track/replay_players.py time CAP [--n 3000] the live Perceiver: part us_players p50 / p90
@@ -15,8 +15,7 @@ nav/selfstate.SelfTracker and the 2 s players' cover.
 Every command takes `--tag T`: the run's files are OUT/<cap>[_port]_T.pkl (step 4b try 3: `t4b3`; try 2's untagged).
 `run --cfg k=v ...`: a variant with config.Track's values changed (step 4b try 4: rule A or B alone).
 `run` writes OUT/<cap>[_port].pkl (OUT = CORPUS/work/track-plan/step4b): per frame the sorted tag list (class and track
-per tag of FrameFacts.tags, the track's place / node when seen), our state, SelfState's (SelfTracker over the same
-frames: obs.me_map, obs.map_pos and the keys held), the ms; per track its final class and life (`tracks`). `--port`:
+per tag of FrameFacts.tags, the track's place / node when seen), our state, the ms; per track its final class and life (`tracks`). `--port`:
 the prototype's own inputs - its hindsight mob-tag boxes (learn_mob_tags over the whole capture) and its ours* rule
 (every tag overlapping our last place within 2 s is ours, no width) - so its tracks can be compared one for one.
 """
@@ -129,9 +128,7 @@ def out_path(cap, port=False, tag=None) -> Path:
 
 
 def run(cap, port=False) -> dict:
-    from neuro.config import Config, Track
-    from neuro.nav.navmap import NavMap
-    from neuro.nav.selfstate import SelfTracker
+    from neuro.config import Track
     from neuro.track.graph import PLACES, Graph
     from neuro.track.players import Players
     from neuro.track.us import Us
@@ -148,9 +145,8 @@ def run(cap, port=False) -> dict:
     pl = Players(g, cfg, ui=ui, npcs=g.npcs, keep=True, mob_tags=mob_tags)
     us = Us(g, cfg)
     proto_ours = ProtoOurs() if port else None
-    st = SelfTracker(NavMap.for_map(mid, ASSETS, Config().nav))
     ks = sorted(key_log(cap), key=lambda k: k["t"])
-    ki, held = 0, set()
+    ki = 0
     d = dump.out_dir(cap)
     frames, ms, ms_us = [], [], []
     for kch in range(dump.meta(cap)["chunks"]):
@@ -162,7 +158,6 @@ def run(cap, port=False) -> dict:
             evs = []
             while ki < len(ks) and ks[ki]["t"] <= t:
                 evs.append(ks[ki])
-                held.add(ks[ki]["key"]) if ks[ki]["down"] else held.discard(ks[ki]["key"])
                 ki += 1
             f = Facts(r)
             ev = LazyBits(sh, wo)
@@ -186,14 +181,11 @@ def run(cap, port=False) -> dict:
             for tid in pl.tag_track:
                 tr = live.get(tid)
                 tplace.append(None if tr is None or tr.n != n else (PLACES[tr.place], tr.node))
-            ss = st.update(t, me_map=r.get("me_map"), map_pos=r.get("map_pos"), held=set(held))
             p = us.place
             frames.append({"n": n, "t": t, "C": r["C"] is not None, "cls": pl.tag_class, "trk": pl.tag_track,
                            "tplace": tplace, "tags": [tuple(x[:4]) for x in f.tags or []],
                            "us": None if p.x is None else (us.seen, us.tag.src, round(p.x, 1), round(p.y, 1),
                                                            PLACES[p.place], p.node, p.why, round(p.vx), round(p.vy)),
-                           "self": None if ss is None else (round(ss.t, 4) == round(t, 4), ss.src, ss.state, ss.platform,
-                                                            ss.rope, round(ss.x, 1), round(ss.y, 1)),
                            "players": [(m.id, round(m.x, 1), round(m.y, 1), m.place, m.node, m.seen) for m in pl.records]})
     tracks = pl.finish()
     trs = [{"id": tr.id, "cls": tr.cls(cfg), "w": tr.w, "h": tr.h, "n0": tr.n0, "t0": tr.t0, "end": tr.end,
@@ -435,8 +427,7 @@ def cmd_cover(cap):
 
 # ---------------------------------------------------------------------------------------------- us
 def cmd_us(caps):
-    """L1's us (13 captures): place (stand / air / rope) and the node; our feet known; SelfState against us on the
-    frames both placed us from our own tag (every difference listed by kind)."""
+    """L1's us (13 captures): place (stand / air / rope) and the node; our feet known."""
     n_l1, ok_pl, n_nd, ok_nd, miss = 0, 0, 0, 0, []
     for cap in caps:
         p = LABELS / cap / "labels" / "L1.json"
@@ -476,32 +467,6 @@ def cmd_us(caps):
         print(f"{name_of(cap)} ({cap}): our feet known {known} of {len(fr)} frames with a camera = "
               f"{100 * known / max(1, len(fr)):.2f} % (>= 97.5; our own tag {100 * tag / max(1, len(fr)):.2f} %, the "
               f"tag list +{100 * (known - tag) / max(1, len(fr)):.2f}); {res['us_stats']}")
-    # SelfState on the 30-minute capture
-    cap = cache.DESIGN
-    res = load(cap)
-    name = {"stand": "ground", "air": "air", "rope": "rope"}
-    same, n, kinds, ex = 0, 0, Counter(), {}
-    apart = Counter()
-    for f in res["frames"]:
-        u, s = f["us"], f["self"]
-        if not f["C"] or u is None or not u[0] or u[1] != "tag":
-            apart["us not from our own tag this frame"] += 1
-            continue
-        if s is None or not s[0] or s[1] != "tag":
-            apart["SelfState not from the tag this frame"] += 1
-            continue
-        n += 1
-        eq = name[u[4]] == s[2]
-        same += eq
-        if not eq:
-            k = (u[4], u[6], s[2])
-            kinds[k] += 1
-            ex.setdefault(k, []).append(f["n"])
-    print(f"SelfState ({cap}): the same place on {same} of {n} frames = {100 * same / max(1, n):.2f} % (>= 99); "
-          f"apart: {dict(apart)}")
-    print("   every difference (us place, the rule, SelfState): frames, first frames")
-    for k, v in kinds.most_common():
-        print(f"     {k}: {v}  {ex[k][:8]}")
 
 
 def pct_s(v, ps=(0, 1, 5, 50, 95, 100)):

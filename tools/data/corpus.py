@@ -830,8 +830,8 @@ def map_folder(map_id: int | None) -> str:
 
 
 def bot_keys(run: Path) -> bool:
-    """A hunt's keys are the bot's: it has no keys.jsonl (the KeyDriver), or one whose every line is marked "inj"
-    (the Motor writes its own keys there, `--motor new`; an observe run's are the player's, unmarked)."""
+    """A hunt's keys are the bot's: it has no keys.jsonl (the first bot's hunts), or one whose every line is marked "inj"
+    (the Motor writes its own keys there; an observe run's are the player's, unmarked)."""
     p = run / "keys.jsonl"
     if not p.exists():
         return True

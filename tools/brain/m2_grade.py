@@ -13,7 +13,7 @@ seeds are judged TOGETHER: a row's value = the median over the seeds.
 - the tick-phase check on the seeds' events together (each against its own run's ticks): n x R^2 <= 4.6;
 - the blind check: the sum of n x R^2 over the 60 s windows of the seeds together within Gamma(N, 1)'s 99 %;
 - nothing replayed: 0 on every seed.
-Today's KeyDriver (seeds together) is put through the same rule beside it. Reported, not gated: how a chord's two
+The old KeyDriver (seeds together; stored streams, seeds 1-9: resynth.before) is put through the same rule beside it. Reported, not gated: how a chord's two
 holds move together (r of their logs) per seed, beside the user's stretches'.
 `--noop off`: the Motor without the jump presses that do nothing (the "before" of decision 3).
 
@@ -99,7 +99,7 @@ def md_of(G: str, rec: dict, seeds: list) -> str:
     b, k = rec["bot"], rec["keydriver"]
     out = [f"### {G} (the user's own range: {', '.join(rec['pool'])})", "",
            "| row | the bot, seeds " + " / ".join(map(str, seeds)) + " | together (median) | the range: p50 / p95 / max | "
-           "share of the range at or above | | today's KeyDriver, together | |", "|---|---|---|---|---|---|---|---|"]
+           "share of the range at or above | | the old KeyDriver, together | |", "|---|---|---|---|---|---|---|---|"]
     for i, n in enumerate(L.HAND):
         r, kr = b["rows"][n], k["rows"][n]
         mark = lambda rr, t: ("not judged" if not rr["judged"] else "**BEYOND**" if n in t["beyond"] else  # noqa: E731
@@ -107,7 +107,7 @@ def md_of(G: str, rec: dict, seeds: list) -> str:
         out.append(f"| {n} | " + " / ".join(f(p["d"][i]) for p in b["per_seed"]) + f" | {f(r['value'])} | "
                    f"{f(r['null']['p50'])} / {f(r['null']['p95'])} / {f(r['null']['max'])} | {f(r['p'])} | {mark(r, b)} | "
                    f"{f(kr['value'])} | {mark(kr, k)} |")
-    out += ["", "| Row | Gate | The bot | | Today's KeyDriver | |", "|---|---|---|---|---|---|"]
+    out += ["", "| Row | Gate | The bot | | The old KeyDriver | |", "|---|---|---|---|---|---|"]
     ok = lambda m: "met" if m else "**MISSED**"   # noqa: E731
     for name, t in (("bot", b), ("kd", k)):
         t["_hand"] = f"{len(t['unusual'])} unusual of {t['judged']} judged" + (f" ({', '.join(t['unusual'])})" if t["unusual"] else "") + \
@@ -130,7 +130,7 @@ def md_of(G: str, rec: dict, seeds: list) -> str:
         f"| gestures replayed | 0 | " + " / ".join(f"{p['replayed']} of {p['played']}" for p in b["per_seed"]) + f" | {ok(b['met']['replayed'])} | - | - |",
         "", "Reported: a chord's two holds, r of their logs - the bot " + " / ".join(f"{f(p['chord_r'], 2)} (n {p['chord_n']})" for p in b["per_seed"])
         + "; the user: " + ", ".join(f"{n} {f(r, 2)} (n {c})" for n, (r, c) in rec["chord_r_user"].items())
-        + "; today's KeyDriver " + " / ".join(f(p["chord_r"], 2) for p in k["per_seed"]),
+        + "; the old KeyDriver " + " / ".join(f(p["chord_r"], 2) for p in k["per_seed"]),
         "Key events " + " / ".join(str(p["events"]) for p in b["per_seed"]) + f" (the user {rec['user_events']}); walk presses "
         + " / ".join(str(p["walk_presses"]) for p in b["per_seed"]) + f" (the user {rec['user_walk']}); intents refused "
         + " / ".join(str(p["refused"]) for p in b["per_seed"])]
@@ -159,7 +159,7 @@ def main():
         kr = s["key_role"]
         pool = MG.pool_of(null, G, set())
         bot = together([R.synth(G, style, seed) for seed in a.seeds], s, G, pool, style)
-        kd = together([R.synth(G, None, seed, "old") for seed in a.seeds], s, G, pool, None)
+        kd = together([R.before(G, seed) for seed in a.seeds], s, G, pool, None)
         cu = {}
         for n in [G] + pool["F"]:
             x = R.stretch(n)

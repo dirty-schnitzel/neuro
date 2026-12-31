@@ -1,8 +1,7 @@
-"""PLAN-motor.md step M1, the timing gate: a recorded key stream played through the Motor (or today's KeyDriver)
-and the board, read back by this PC's key hook, while the real perception runs in the main thread.
+"""PLAN-motor.md step M1, the timing gate: a recorded key stream played through the Motor and the board, read back by this PC's key hook, while the real perception runs in the main thread.
 
     .venv\\Scripts\\python tools\\hw\\motor_bench.py COM8 [--cap "20261126_202434_4#0"] [--seconds 300]
-        [--driver new|old] [--load perception|burn|none] [--switch-ms MS] [--timer-ms MS] [--lead 6] [--out NAME]
+        [--load perception|burn|none] [--switch-ms MS] [--timer-ms MS] [--lead 6] [--out NAME]
     .venv\\Scripts\\python tools\\hw\\motor_bench.py none ...        # no board, NOTHING IS PRESSED: only "written late"
     ... --stream FILE [--from S] [--seconds N]   # a key stream file in the capture's place (M2's board row:
                                                  # tools/brain/m2_board.py prints the two runs' commands)
@@ -15,11 +14,10 @@ What runs, as in a hunt:
 - the main thread: the hunt loop's part - `tools/perf/bench.py`'s replay (the Perceiver with our keys and the
   utility brain on the fixture's frames, back to back: `--load perception`; needs `assets/scene`, so run it in the main
   folder or a worktree with it linked in), once a tick `motor.tick()` (the board's heartbeat) and the presses that
-  begin within the next `LOOK` s, each asked with the driver's own verb: `tap(key, hold, after)`. Humanizing is
+  begin within the next `LOOK` s, each asked with the Motor's own verb: `tap(key, hold, after)`. Humanizing is
   off (no reaction pause, no variation), so each key event has one exact due time: down at the call + after, up
   one hold later;
-- the driver's own thread (`--driver new`: neuro/motor/clock.py; `old`: runtime/keys.py KeyDriver) -> the bot's
-  own send path (keyboard._send -> leonardo.Leonardo);
+- the key clock's own thread (neuro/motor/clock.py) -> the bot's own send path (keyboard._send -> leonardo.Leonardo);
 - the recorder's key hook in its own process, as when recording (runtime/keylog.py; time.perf_counter is one
   clock for both processes).
 
@@ -277,7 +275,6 @@ def main() -> int:
     ap.add_argument("--stream", default=None, help="a key stream file (JSON lines) in the capture's place")
     ap.add_argument("--from", dest="start", type=float, default=0.0, help="--stream: seconds after its first event")
     ap.add_argument("--seconds", type=float, default=MAX_S)
-    ap.add_argument("--driver", default="new", choices=("new", "old"))
     ap.add_argument("--load", default="perception", choices=("perception", "burn", "none"))
     ap.add_argument("--switch-ms", type=float, default=None, help="config Motor.switch_s for this run, in ms")
     ap.add_argument("--timer-ms", type=int, default=None, help="config Motor.timer_ms for this run (0 = Windows' own)")
@@ -295,7 +292,7 @@ def main() -> int:
         cfg.motor.switch_s = a.switch_ms / 1000.0
     if a.timer_ms is not None:
         cfg.motor.timer_ms = a.timer_ms
-    out = OUT / (a.out or f"{a.driver}_{a.load}" + ("" if board else "_noboard"))
+    out = OUT / (a.out or f"new_{a.load}" + ("" if board else "_noboard"))
     out.mkdir(parents=True, exist_ok=True)
     if a.stream:
         src = file_keys(a.stream)
@@ -324,7 +321,7 @@ def main() -> int:
     down = set()
 
     def send(key, up):
-        if up != (key in down):                          # the KeyDriver's own repeat of a held key: the board
+        if up != (key in down):                          # a held key's repeat (`none`, without a board): the board
             return                                       # (Leonardo.send) drops it, so it is no write
         (down.discard if up else down.add)(key)
         if board:
@@ -333,12 +330,8 @@ def main() -> int:
     focused = (lambda: leo.ok) if board else (lambda: True)
     hcfg = Humanize()
     hcfg.react_min_s = hcfg.react_max_s = hcfg.release_min_s = hcfg.release_max_s = hcfg.tap_gap_s = 0.0
-    if a.driver == "new":
-        from neuro.motor.motor import Motor
-        drv = Motor(send, focused, Exact(), hcfg, link=leo, mcfg=cfg.motor, t0=t0)
-    else:
-        from neuro.runtime.keys import KeyDriver
-        drv = KeyDriver(send, focused, Exact(), hcfg)
+    from neuro.motor.motor import Motor
+    drv = Motor(send, focused, Exact(), hcfg, link=leo, mcfg=cfg.motor, t0=t0)
     asked, ticks, status, waiting, refused = [], [], "ok", [], 0
     try:
         if board:                                        # calibration: each key once -> its name in the hook's log
@@ -356,8 +349,7 @@ def main() -> int:
             if not focused():
                 status = "the link was lost"
                 break
-            if a.driver == "new":
-                drv.tick()
+            drv.tick()
             while i < len(stream) and base + stream[i][0] - time.perf_counter() <= LOOK:
                 waiting.append(stream[i])
                 i += 1
@@ -395,17 +387,15 @@ def main() -> int:
         typed = [e for e in raw if e["key"] in back]
         other = len(raw) - len(typed)
         seen = [dict(e, key=back[e["key"]]) for e in typed[2 * len(FNAMES):] if not e.get("end")]
-    rep = {"cap": a.cap, "seconds": a.seconds, "driver": a.driver, "load": load_name, "port": a.port, "status": status,
-           "switch_ms": 1000 * cfg.motor.switch_s if a.driver == "new" else None,
-           "timer_ms": cfg.motor.timer_ms if a.driver == "new" else None,
+    rep = {"cap": a.cap, "seconds": a.seconds, "driver": "new", "load": load_name, "port": a.port, "status": status,
+           "switch_ms": 1000 * cfg.motor.switch_s, "timer_ms": cfg.motor.timer_ms,
            "ticks": pct(ticks), "presses_in_the_stream": len(stream), "presses_never_taken": refused,
            "keys_left_out": left_out, "keymap": keymap, "origin": origin, "base_t": base - t0}
     rep.update(analyse(asked, sent, seen))
     if board:
         rep.update({"board": line, "other_keys_in_the_hooks_log": other,
                     "calibration_ok": len(back) == len(FNAMES)})
-    if a.driver == "new":
-        rep["motor"] = drv.late_line()
+    rep["motor"] = drv.late_line()
     (out / "asked.jsonl").write_text("\n".join(json.dumps(x) for x in asked), encoding="utf-8")
     (out / "sent.jsonl").write_text("\n".join(json.dumps(x) for x in sent), encoding="utf-8")
     if seen is not None:                                 # the hook's events, the calibration taken off, bench keys

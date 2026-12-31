@@ -4,7 +4,6 @@ usage: make_images.py [RUN_DIR] [T0] [T1]   (default: runs/v2/press1 87.5 95 = t
   -> docs/img/vision.gif  (the bot's view of a fight: tracks, target, reach, HUD read)
      docs/img/play.gif    (the same seconds as the game shows them)
      docs/img/screen.png  (one full frame with what the bot reads called out)
-     docs/img/livemap.txt (the console map at one tick, for the README's code block)
 The GIFs hide only our own name tag (other players' names stay, the user's choice); screen.png hides every
 name tag, the chat box and the HUD's character name."""
 import json
@@ -251,10 +250,6 @@ def main(run=ROOT / "runs/v2/press1", t0=87.5, t1=95.0):
                                       and m["state"] == "live"))
     cv2.imwrite(str(OUT / "screen.png"), screen(run, best, near[win.index(best)]))   # all names hidden here
     print(f"docs/img/screen.png: t={best['obs']['t']:.2f}")
-    from neuro.livemap import View
-    view = View(10005063, 118)
-    (OUT / "livemap.txt").write_text(view.frame(best, run), encoding="utf-8")
-    print("docs/img/livemap.txt")
 
 
 if __name__ == "__main__":

@@ -58,7 +58,7 @@ PROFILE = {
 }
 POTIONS = {"end": ("mp", 150), "delete": ("hp", 198)}      # measured (block 0); Item.wz `spec` is not exported
 RECOVERY = {"hp": 10, "mp": 3}      # the recovery tick's size, one every ~10 s (measured; game_rules.md I: NOT FOUND)
-WEAPON = "poleArm"                  # config.Combat.weapon (attacks.json: the same boxes as a spear)
+WEAPON = "poleArm"                  # the spearman's (attacks.json: the same boxes as a spear)
 
 # ------------------------------------------------------------------ the rules' numbers (measured here)
 MP_SHOWN = (0.0, 0.30)              # key-down -> the client's own MP step: 0.03 .. 0.28 s, flat (block 1)

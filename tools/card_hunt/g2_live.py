@@ -1,4 +1,4 @@
-"""PLAN-card-hunt step 2, gate G2's live rows, read from one program's folder (`serve --card --arduino PORT --brain utility`
+"""PLAN-card-hunt step 2, gate G2's live rows, read from one program's folder (`serve --card --arduino PORT`
 OUT): board.jsonl (every command the board was told, the switches, the dashboard's commands with their sent time), the
 hunts (`*_card_hunt_<n>/`: ticks.jsonl, keys.jsonl, log.txt, numbers.json) and the observing runs between them
 (`*_card_<n>/`). Reads only.

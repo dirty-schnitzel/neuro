@@ -7,7 +7,7 @@ clock (no grid anywhere), and the key stream that comes out is held against the 
     python tools/brain/resynth.py final [--style FILE]       # the final state (Speed 140, Jump 120): arithmetic only
     python tools/brain/resynth.py landing                    # JJ2's landings predicted from every second frame
     python tools/brain/resynth.py cost [--style FILE]        # what a draw costs
-    python tools/brain/resynth.py run STRETCH [--driver new|old] [--seed N]   # one stretch -> keys.jsonl, ticks.jsonl
+    python tools/brain/resynth.py run STRETCH [--seeds N]    # one stretch -> STRETCH_bot_sN.jsonl, its ticks
 
 The stretches and which are fitted and graded: style_fit.stretches / FIT / GRADE (E5 c). Each graded stretch is
 re-synthesized with the facts of its own recorded state - the swing and the air time with the buffs that ran then -
@@ -22,8 +22,9 @@ THE SCRIPTED BRAIN (what stands in for PLAN-utility's):
   the user's;
 - a walk or climb key the user held is `hold()` at its own times; a change of direction is ONE `hold()` call (the
   Motor draws the turn's gap); a walk press a gesture owns (the cut's `lead`) is the gesture's.
-`--driver old`: the same presses through today's KeyDriver's verbs as brain v2 calls them (tap(key, its nominal
-length), hold(keys)), its thread waking on Windows' 15.6 ms timer - the "before" number.
+THE "BEFORE" NUMBER (`before`): the same presses through the KeyDriver, the first bot's key thread, which woke on
+Windows' 15.6 ms timer. It was deleted on 2026-12-31 (PLAN-utility step 7b); its streams of every stretch, seeds 1-9,
+were stored before, in streams\\keydriver\\.
 
 Outputs: F:\\dev\\maple-corpus\\work\\motor\\m2\\ (grade.json, grade.md, final.json, landing.json, cost.json, the
 streams in streams\\).
@@ -60,10 +61,6 @@ P = 1 / 30                              # the bot looks 30 times a second
 PROC = (0.020, 0.0016, 0.016, 0.030)    # the tick's own time, s: mean, sd, least, most (M1's live run: perception
 #                                         18 / 20 / 22 ms at p10 / p50 / p90)
 DRY = {"REF1": ("REF2", "REF4", "REF5", "REF7", "REF8"), "JJ2-1": ("JJ2-3",), "M1": ("M3",)}
-TIMER = 0.0156                          # Windows' timer: the KeyDriver's thread wakes on it (measurement 3)
-V2 = {"attack": 0.088, "jump": 0.17, "loot": 0.09, "buff": 0.09}    # brain v2's nominal press lengths (combat.py
-#                                         PRESS_S, moves.py JUMP_TAP, keys.py's example); potions 0.06-0.12, a walk
-#                                         tap 0.04-0.08 (reflexes.py, combat.py)
 
 
 class FactsAt:
@@ -238,92 +235,6 @@ def run_motor(acts: list, state, style: dict, roles: dict, t0: float, t1: float,
     return {"keys": sent, "ticks": ticks, "played": played, "handles": handles, "refused": refused, "draws": lib.draws}
 
 
-# ==================================================================================================== the KeyDriver's
-def run_keydriver(res: dict, key_role: dict, roles: dict, t0: float, t1: float, seed: int = 1) -> dict:
-    """The same presses through today's KeyDriver (runtime/keys.py) as brain v2 calls it: every press of the
-    user's a `tap(key, its nominal length)` asked at the tick before it, the held walk and climb keys `hold`; its
-    thread wakes on Windows' 15.6 ms timer."""
-    from keys_anatomy import presses
-    from neuro.runtime.keys import KeyDriver
-    now = [t0 - 1.0]
-    sent, down = [], set()
-
-    def send(key, up):
-        if up != (key in down):                            # its own repeat of a held key: no key event of the stream
-            return
-        (down.discard if up else down.add)(key)
-        sent.append({"t": now[0], "key": key, "down": not up})
-    hz = Humanizer(Humanize().jitter, seed)
-    kd = KeyDriver(send, lambda: True, hz, Humanize(seed=seed), clock=lambda: now[0])
-    rng = random.Random(seed + 7)
-    acts = []
-    for w in res["walks"]:
-        if w["b"] - w["a"] < 0.2:
-            acts.append((w["a"], "tap", w["k"], None))
-        else:
-            acts += [(w["a"], "hold+", w["k"], None), (w["b"], "hold-", w["k"], None)]
-    kept = set()                                           # (a jump key held for seconds: `hold`, as the rest)
-    for a, b, k in res["uds"]:
-        acts += [(a, "hold+", roles.get(k, k), None), (b, "hold-", roles.get(k, k), None)]
-        kept.add((roles.get(k, k), a))
-    skip = set(G.WALK + G.UPDOWN)
-    for key, v in presses(res["keys"]).items():
-        r = key_role.get(key)
-        if r is None or r in skip:
-            continue
-        acts += [(a, "tap", key, r) for a, b in v if t0 <= a < t1 and (key, a) not in kept]
-    lead = P / 2 + PROC[0] + 0.0175                        # the tick's phase, its own time, the reaction pause's mean
-    acts.sort(key=lambda a: a[0])
-    phase = rng.uniform(0, TIMER)
-    state = {"next": None, "last": now[0]}
-
-    def pump():
-        state["next"], state["last"] = kd.pump(now[0]), now[0]
-
-    def advance(until):
-        """Its thread: it waits for the next due time, and Windows wakes it on the timer's next tick; with something
-        already due that it cannot do yet (a tap behind its own key's last press) it does not wait at all."""
-        while True:
-            wait = 0.05 if state["next"] is None else max(0.0, min(0.05, state["next"] - state["last"]))
-            if wait > 0:
-                wake = phase + math.ceil((state["last"] + wait - phase) / TIMER - 1e-9) * TIMER
-            else:
-                wake = state["last"] + 0.0005
-            if wake > until:
-                break
-            now[0] = wake
-            pump()
-        now[0] = until
-
-    held, ticks, refused = set(), [], 0
-    i = k = 0
-    while t0 + k * P <= t1 + 3.0:
-        tk = t0 - 1.0 + k * P
-        advance(tk + min(max(rng.gauss(PROC[0], PROC[1]), PROC[2]), PROC[3]))
-        ticks.append(tk)
-        woke = False
-        while i < len(acts) and acts[i][0] - lead <= tk:
-            t, kind, key, role = acts[i]
-            i += 1
-            woke = True
-            if kind == "tap":
-                fam = G.family(role) if role else "walk"
-                secs = (hz.between(0.04, 0.08) if fam == "walk" else hz.between(0.06, 0.12) if fam == "pot"
-                        else V2.get(fam, 0.09))
-                if not kd.tap(key, secs):
-                    refused += 1
-            else:
-                (held.add if kind == "hold+" else held.discard)(key)
-                kd.hold(set(held))
-        if woke:
-            pump()
-        k += 1
-    kd.hold(set())
-    advance(now[0] + 2.0)
-    kd.release_all()
-    return {"keys": sent, "ticks": ticks, "refused": refused}
-
-
 # ==================================================================================================== one stretch
 _loaded: dict = {}
 
@@ -347,17 +258,21 @@ def stretch(name: str) -> dict:
     return out
 
 
-def synth(name: str, style: dict, seed: int = 1, driver: str = "new", **kw) -> dict:
+def before(name: str, seed: int = 1) -> dict:
+    """The KeyDriver's stream of a stretch, stored (the module doc): {"keys", "ticks", "refused"}."""
+    f = OUT / "streams" / "keydriver" / f"{name}_s{seed}.json"
+    if not f.exists():
+        raise SystemExit(f"{f}: no such stream - the KeyDriver is gone, its streams are stored for seeds 1-9")
+    d = json.loads(f.read_text(encoding="utf-8"))
+    return {k: d[k] for k in ("keys", "ticks", "refused")}
+
+
+def synth(name: str, style: dict, seed: int = 1, **kw) -> dict:
     s = stretch(name)
     runs = []
     for a, b in s["iv"]:
         acts = [x for x in s["acts"] if a <= x["t"] < b]
-        if driver == "new":
-            runs.append(run_motor(acts, s["state"], style, s["roles"], a, b, seed, **kw))
-        else:
-            res = {**s["res"], "walks": [w for w in s["res"]["walks"] if a <= w["a"] < b],
-                   "uds": [u for u in s["res"]["uds"] if a <= u[0] < b]}
-            runs.append(run_keydriver(res, s["key_role"], s["roles"], a, b, seed))
+        runs.append(run_motor(acts, s["state"], style, s["roles"], a, b, seed, **kw))
     out = {k: [x for r in runs for x in r[k]] for k in runs[0] if isinstance(runs[0][k], list)}
     out["refused"] = sum(r["refused"] for r in runs)
     return out
@@ -391,7 +306,7 @@ def cmd_grade(a) -> None:
             if not a.no_transfer:
                 W_fit_bot.append(L.windows(synth(f, style, a.seeds[0])["keys"], fs["iv"], fs["key_role"], L.BANK_GRID))
         W_fit = np.vstack(W_fit)
-        old = synth(name, style, a.seeds[0], "old")
+        old = before(name, a.seeds[0])
         S_old = L.stats(old["keys"], s["iv"], kr, L.BANK_GRID)
         W_old = L.windows(old["keys"], s["iv"], kr, L.BANK_GRID)
         floor_auc = L.cv_auc(W_user, W_fit)
@@ -424,9 +339,6 @@ def cmd_grade(a) -> None:
                     encoding="utf-8")
                 (OUT / "streams" / f"{name}_ticks.json").write_text(json.dumps([round(t, 5) for t in bot["ticks"]]),
                                                                     encoding="utf-8")
-                (OUT / "streams" / f"{name}_before.jsonl").write_text(
-                    "\n".join(json.dumps({"t": round(e["t"], 5), "key": e["key"], "down": e["down"]}) for e in old["keys"]),
-                    encoding="utf-8")
         result[name] = rec
         md.append(report(rec, a.seeds))
         print(md[-1], flush=True)
@@ -459,12 +371,12 @@ def report(rec: dict, seeds: list) -> str:
         f"(under 10 cases) |",
         f"| the classifier's AUC | <= the floor {f(rec['floor_auc'])} + 0.05 | **{f(r0['auc'])}** "
         f"({'met' if r0['met']['auc'] else 'MISSED'}); other seeds {', '.join(f(o['auc']) for o in others) or '-'}; "
-        f"trained on the fitted stretches' own re-synthesis and graded here: {f(r0['auc_transfer'])}; today's "
+        f"trained on the fitted stretches' own re-synthesis and graded here: {f(r0['auc_transfer'])}; the old "
         f"KeyDriver: {f(rec['before_auc'])}; windows bot / user / fitted {r0['windows']} |",
         f"| the steady rhythm | within 0.03 s of the stretch's own {rec['rhythm_user']['median']} s (n "
         f"{rec['rhythm_user']['n']}) | **{r0['rhythm']['median']} s** (n {r0['rhythm']['n']}; "
         f"{'met' if r0['met']['rhythm'] else 'MISSED'}); other seeds "
-        f"{', '.join(str(o['rhythm']['median']) for o in others) or '-'}; today's KeyDriver "
+        f"{', '.join(str(o['rhythm']['median']) for o in others) or '-'}; the old KeyDriver "
         f"{rec['rhythm_before']['median']} |",
         f"| the tick-phase R | <= sqrt(3 / n) = {r0['tick']['bound']} | **{r0['tick']['R']}** (n {r0['tick']['n']}; "
         f"{'met' if r0['tick']['met'] else 'MISSED'}); other seeds {', '.join(str(o['tick']['R']) for o in others) or '-'} |",
@@ -472,7 +384,7 @@ def report(rec: dict, seeds: list) -> str:
         f"{r0['blind']['windows']} ({'met' if r0['blind']['met'] else 'MISSED'}); other seeds "
         f"{', '.join(f'{100 * o['blind']['over_3']:.0f} %' for o in others) or '-'} |",
         f"| gestures replayed (three neighbouring events, both gaps to 0.1 ms) | 0 | {r0['replayed']} of {r0['played']} |",
-        f"| key events: the bot / the user / today's KeyDriver | reported | {r0['events']} / {rec['user_events']} / "
+        f"| key events: the bot / the user / the old KeyDriver | reported | {r0['events']} / {rec['user_events']} / "
         f"{rec['before_events']} (intents refused: {r0['refused']}; taps the KeyDriver refused: {rec['before_refused']}) |",
         f"| the device (reported): period, R on the gaps, one report | - | the bot (fake clock) {r0['device']}; the "
         f"user {rec['user_device']} |"]
@@ -679,10 +591,10 @@ def cmd_cost(a) -> None:
 
 def cmd_run(a) -> None:
     style = json.loads(Path(a.style).read_text(encoding="utf-8"))
-    r = synth(a.stretch, style, a.seeds[0], a.driver)
+    r = synth(a.stretch, style, a.seeds[0])
     d = OUT / "streams"
     d.mkdir(parents=True, exist_ok=True)
-    tag = f"{a.stretch}_{'bot' if a.driver == 'new' else 'before'}_s{a.seeds[0]}"
+    tag = f"{a.stretch}_bot_s{a.seeds[0]}"
     (d / f"{tag}.jsonl").write_text("\n".join(json.dumps({"t": round(e["t"], 5), "key": e["key"], "down": e["down"]})
                                               for e in r["keys"]), encoding="utf-8")
     (d / f"{tag}_ticks.json").write_text(json.dumps([round(t, 5) for t in r["ticks"]]), encoding="utf-8")
@@ -697,7 +609,6 @@ def main():
     ap.add_argument("--style", default=str(STYLE))
     ap.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
     ap.add_argument("--only", nargs="*", default=None)
-    ap.add_argument("--driver", default="new", choices=("new", "old"))
     ap.add_argument("--no-transfer", action="store_true")
     ap.add_argument("--dry", action="store_true", help="grade: fitted stretches in the graded ones' place (debugging)")
     a = ap.parse_args()

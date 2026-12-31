@@ -2,7 +2,7 @@
 dashboard: it presses the buttons, keeps every snapshot and line, and times each ack and phase. The user puts the game
 in front and then keeps the hands off; nothing is pressed here but the dashboard's commands.
 
-    python -m neuro serve runs\\v2\\dash_g1 --brain utility --character NAME --video      (elevated, the game in front)
+    python -m neuro serve runs\\v2\\dash_g1 --character NAME --video      (elevated, the game in front)
     python tools/dash/live_gate.py hunt --out DIR [--scale 1]      the 10-minute hunt, then every button between hunts
     python tools/dash/live_gate.py file --out DIR                  the character's file edited in a hunt and between two
     python tools/dash/live_gate.py abort --out DIR                 a hunt ended by the abort, then Exit: serve ends

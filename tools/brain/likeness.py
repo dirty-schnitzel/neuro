@@ -111,7 +111,7 @@ def count(o) -> int:
 def hand_table(bot: dict, user: dict, floor: dict, before: dict | None = None, slack: float = 0.05) -> list:
     """One row a hand statistic: the bot's and the user's value, the bot's distance to the user's stretch, the
     floor (the user's stretch against their fitted ones) and whether distance <= floor + `slack`. `before`:
-    today's KeyDriver's statistics, its distance beside. A statistic with too few cases on a side is not judged."""
+    the old KeyDriver's statistics, its distance beside. A statistic with too few cases on a side is not judged."""
     rows = []
     for name in HAND:
         if name not in user or name not in bot:
@@ -131,7 +131,7 @@ def hand_table(bot: dict, user: dict, floor: dict, before: dict | None = None, s
 def table_md(rows: list) -> str:
     f = lambda x: "-" if x is None else f"{x:.3f}"   # noqa: E731
     out = ["| statistic | the bot | the user, this stretch | the user, the fitted ones | bot - user | the floor | "
-           "floor + 0.05 | | today's KeyDriver - user |", "|---|---|---|---|---|---|---|---|---|"]
+           "floor + 0.05 | | the old KeyDriver - user |", "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         mark = "not judged" if not r["judged"] else "met" if r["met"] else "**MISSED**"
         out.append(f"| {r['stat']} | {r['bot']} | {r['user']} | {r['fitted']} | {f(r['dist'])} | {f(r['floor'])} | "

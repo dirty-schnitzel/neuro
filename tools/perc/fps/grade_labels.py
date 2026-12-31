@@ -7,7 +7,7 @@ copied with only the frames the r30 kept replay holds (fps30/labels_r30/<cap>/la
 the copies - so the 60 run graded with --subset r30 is the fair pair of the 30 run. --caps: the captures whose rows
 exist at RATE (labels of other captures are left out).
 Graders (unchanged, imported; their label directory redirected): replay_mobs.cmd_labels (L1 mobs, L2, L3, L8),
-replay_players.cmd_l5 (L5: the 30-minute capture only) and cmd_us (L1 us, our feet known, SelfState), replay_drops
+replay_players.cmd_l5 (L5: the 30-minute capture only) and cmd_us (L1 us, our feet known), replay_drops
 .cmd_l6 (L6), and a copy of replay_events.cmd_l4 (L4) whose only change is the camera read from the r60 kept replay
 (an L4 case is an event at a time; at 30 its label frame may not exist, its event does).
 """

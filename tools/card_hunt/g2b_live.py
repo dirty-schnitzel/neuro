@@ -1,5 +1,5 @@
-"""PLAN-card-hunt step 2b, gate G2b's live rows, read from one program's folder (`serve --card --arduino PORT --brain
-utility` OUT). Reads only; the x_cast row and the board's file by g2_live.py's method.
+"""PLAN-card-hunt step 2b, gate G2b's live rows, read from one program's folder (`serve --card --arduino PORT`
+OUT). Reads only; the x_cast row and the board's file by g2_live.py's method.
 
     python tools/card_hunt/g2b_live.py OUT [--since 20261221_120000] [--json FILE]
 

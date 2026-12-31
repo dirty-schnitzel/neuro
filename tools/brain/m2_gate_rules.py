@@ -1,5 +1,5 @@
 """PLAN-motor step M2: candidate RULES for the likeness gate, held against m2_gate.py's cases (the user's own
-stretches in the bot's place, today's KeyDriver, the degraded user streams) - no Motor stream is read.
+stretches in the bot's place, the old KeyDriver, the degraded user streams) - no Motor stream is read.
 
     python tools/brain/m2_gate_rules.py
 

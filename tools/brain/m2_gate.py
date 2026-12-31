@@ -1,4 +1,4 @@
-"""PLAN-motor step M2: THE REPLACEMENT GATE'S REFERENCE RANGES AND POWER, from the user's data and today's KeyDriver
+"""PLAN-motor step M2: THE REPLACEMENT GATE'S REFERENCE RANGES AND POWER, from the user's data and the old KeyDriver
 only (no stream of the new Motor is loaded, generated or read anywhere in this file).
 
     python tools/brain/m2_gate.py [--reps 1000] [--block 30] [--workers 8] [--only-null] [--report-only]
@@ -14,7 +14,7 @@ only (no stream of the new Motor is loaded, generated or read anywhere in this f
    with F neither G nor C's source; p = the share of the null's judged values at or above the candidate's; the rhythm:
    two-sided position in the null of rhythm medians, and the variant with G's own bootstrap replicates added):
    user = every ordered pair (C, G) of one state, C's keys unchanged (68; `marked` = G graded and C fitted, 16);
-   keydriver = resynth.synth(X, None, seed, "old") for every X, seeds 1-3, against G = X, and "together" = the median
+   keydriver = resynth.before(X, seed), its stored stream, for every X, seeds 1-3, against G = X, and "together" = the median
    over the seeds of each row's value; D1-D6 = a user case with one thing broken (see `degrade`).
 3. The tick checks (section 4 of the brief): blind's per-window n R^2 on the user's 14 stretches, the KeyDriver's
    streams and D2 / D3, three summaries (count over 3 ~ Binomial(N, e^-3); sum ~ Gamma(N, 1); max ~ the Exp(1) max of
@@ -443,7 +443,7 @@ def ticks_part() -> dict:
         res["user"][X] = {"z": [round(x, 4) for x in z], **summaries(z), "tick_abs_grid": tick_nr2(ev, grid_for(ev))}
         kds = []
         for seed in (1, 2, 3):
-            kd = R.synth(X, None, seed, "old")
+            kd = R.before(X, seed)
             e2 = role(s, kd["keys"])
             kds.append((e2, kd["ticks"]))
             z = blind_z(e2)
@@ -506,7 +506,7 @@ def all_cases(null: dict) -> list:
         pool = pool_of(null, X, set())
         cs = []
         for seed in (1, 2, 3):
-            kd = R.synth(X, None, seed, "old")
+            kd = R.before(X, seed)
             c = candidate(kd["keys"], s, X)
             cs.append(c)
             cases.append({"kind": f"keydriver_s{seed}", "C": f"KD({X})", "G": X, "state": STATE_OF[X],
@@ -641,7 +641,7 @@ def ticks_md(t: dict) -> str:
                      f"{tk.get('nR2', '-')} | {fmt(tk.get('p_exp'), 3) if tk.get('p_exp') is None or tk['p_exp'] >= 1e-3 else f'{tk['p_exp']:.2g}'} |")
         return o + [""]
     out += tbl("The user's 14 stretches (tick: against an absolute 1/30 s grid, no meaning for a human)", t["user"])
-    out += tbl("Today's KeyDriver (tick: against the ticks resynth returns; together: tick_pooled = one R over the "
+    out += tbl("The old KeyDriver (tick: against its own run's ticks; together: tick_pooled = one R over the "
                "three seeds' events)", t["keydriver"])
     out += tbl("D2: every event up to the next 1/30 s tick", t["D2"])
     out += tbl("D3: the next tick + 5 ms + U(0, 8 ms)", t["D3"])
@@ -668,14 +668,6 @@ def main():
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
-    # today's KeyDriver as synthesized here = the stored "before" streams (seed 1)
-    for X in ("REF1", "REF3", "REF6", "JJ2-1", "JJ2-2", "M1", "M2"):
-        kd = R.synth(X, None, 1, "old")["keys"]
-        st = [json.loads(x) for x in (R.OUT / "streams" / f"{X}_before.jsonl").read_text(encoding="utf-8").splitlines()
-              if x.strip()]
-        same = len(st) == len(kd) and all(abs(a["t"] - b["t"]) < 1e-4 and a["key"] == b["key"] and a["down"] == b["down"]
-                                          for a, b in zip(st, kd))
-        print(f"KeyDriver {X} seed 1 reproduces {X}_before.jsonl: {same} ({len(kd)} / {len(st)} events)", flush=True)
     jobs = [(F, G, a.reps, a.block) for F, G in pairs()]
     with Pool(a.workers) as p:
         for msg in p.imap_unordered(null_pair, jobs):

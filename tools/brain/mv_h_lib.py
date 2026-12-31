@@ -39,7 +39,7 @@ USER = {
     "SPC": ("20261128_194822_4#0", "melee", 139, ("q", "c", "w"), None),
 }
 # the user's own play recorded by the hunt program of the time (runs/play: ticks.jsonl by the perceiver brain v2 ran
-# on + keys.jsonl): the same instrument as the v2 hunts beside them
+# on + keys.jsonl): the same instrument as the v2 hunts beside them; served from CACHE alone (`bot`)
 PLAY = {
     "PL1": ("20261105_000802_1", "userplay", "melee", 136), "PA1": ("20261108_224651_1", "userplay", "melee", 139),
     "PA2": ("20261116_012059_1", "userplay", "melee", 139), "PA3": ("20261116_193954_1", "userplay", "melee", 139),
@@ -200,12 +200,14 @@ def bot(name) -> Stream:
     f = CACHE / f"{name}.pkl"
     if f.exists():
         return derive(pickle.loads(f.read_bytes()))
+    if name in PLAY:
+        raise SystemExit(f"{f}: gone, and nothing builds it any more - our place in it was read by the first bot's "
+                         "tracker, deleted 2026-12-31 (the tag `before-switch` has it)")
     from neuro.config import Track
     from neuro.track.graph import Graph
     from neuro.track.us import Place
-    play = name in PLAY
-    run, fam, cls, reach = PLAY[name] if play else BOT[name]
-    d = RUNS.parent / "play" / run if play else RUNS / run
+    run, fam, cls, reach = BOT[name]
+    d = RUNS / run
     log = (d / "log.txt").read_text(encoding="utf-8", errors="replace")
     mapid = int(re.search(r"map (?:recognised: )?(\d{2,9})", log)[1])
     keys = []
@@ -214,11 +216,6 @@ def bot(name) -> Stream:
     from keys_anatomy import presses
     pr = presses(sorted(keys, key=lambda e: e["t"]))
     pl = Place(Graph.for_map(mapid, ROOT / "assets" / "mcw", edges=False), Track()) if fam == "utility" else None
-    if play:                                                # the tracker that wrote v2's timings.self, on these ticks
-        from neuro.config import Config
-        from neuro.nav.navmap import NavMap
-        from neuro.nav.selfstate import SelfTracker
-        strk = SelfTracker(NavMap.for_map(mapid, ROOT / "assets" / "mcw", Config().nav))
     T, X, Y, P, N, held, ex, mp, mobs, sw, sw0 = [], [], [], [], [], [], [], [], [], [], "null"
     ne, kheld = 0, set()
     for line in open(d / "ticks.jsonl", encoding="utf-8"):
@@ -247,12 +244,6 @@ def bot(name) -> Stream:
             held.append(())
         else:
             s = tm.get("self") or {}
-            if play:
-                while ne < len(keys) and keys[ne]["t"] <= t:
-                    (kheld.add if keys[ne]["down"] else kheld.discard)(keys[ne]["key"])
-                    ne += 1
-                z = strk.update(t, me_map=o.get("me_map"), map_pos=o.get("map_pos"), held=set(kheld))
-                s = {} if z is None else dict(x=z.x, y=z.y, state=z.state, platform=z.platform, rope=z.rope)
             X.append(s.get("x") if s.get("x") is not None else np.nan)
             Y.append(s.get("y") if s.get("y") is not None else np.nan)
             st = s.get("state")
@@ -270,17 +261,13 @@ def bot(name) -> Stream:
     ok = i >= 0
     pick = lambda a, bad: np.where(ok, np.asarray(a)[np.maximum(i, 0)], bad)  # noqa: E731
     kills = _kills(T, ex)
-    if not play and fam != "utility":                       # v2's EXP also rises for other players' kills (shares):
+    if fam != "utility":                      # v2's EXP also rises for other players' kills (shares):
         ks = [float(a) for a in re.findall(r"^\s*([\d.]+)s kill #", log, re.M)]      # its log's own kills, each at
         e = np.array([t for t, _ in kills] or [-9.0])                                # the EXP step within 1 s of it
         kills_own = sorted({float(e[np.argmin(np.abs(e - k))]) if np.abs(e - k).min() < 1 else k for k in ks})
     else:
         kills_own = None
-    if play:
-        H = [_held_arr(pr, (k,), grid) for k in ("left", "right", "up", "down")]
-        atk = _swings([p for k in ("q", "c", "w", "space") for p in pr.get(k, [])], 0.8)
-        kd = np.array(sorted(a for k, v in pr.items() for a, _ in v))
-    elif pl is not None:
+    if pl is not None:
         H = [_held_arr(pr, (k,), grid) for k in ("left", "right", "up", "down")]
         atk = _mp_casts(T, mp, pr.get("space", []), 8)
         kd = np.array(sorted(a for k, v in pr.items() for a, _ in v))
@@ -296,7 +283,7 @@ def bot(name) -> Stream:
             atk = sw
         kd = None
     s = _finish(name, mapid, cls, reach, T, pick(X, np.nan).astype(float), pick(Y, np.nan).astype(float), pick(P, "?"),
-                pick(N, 0), H, atk, kills, None, [mobs[j] if j >= 0 else None for j in i], grid, not play, fam)
+                pick(N, 0), H, atk, kills, None, [mobs[j] if j >= 0 else None for j in i], grid, True, fam)
     s.kills_own = kills_own
     s.keydown = kd
     s.tick = float(np.median(np.diff(T)))

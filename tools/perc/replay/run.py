@@ -4,7 +4,7 @@ same frames (compare.py).
 
     python tools/perc/replay/run.py RUN                           # the working tree -> RUN/replay/work.jsonl
     python tools/perc/replay/run.py RUN --old HEAD                # neuro/ as committed at HEAD -> RUN/replay/HEAD.jsonl
-    python tools/perc/replay/run.py RUN --old dev --only perception/world.py,cover.py     # only these files from `dev`
+    python tools/perc/replay/run.py RUN --old dev --only track/mobs.py,track/kinds.py     # only these files from `dev`
     python tools/perc/replay/run.py RUN [--map ID] [--t0 S --t1 S] [--every K] [--out NAME]
     python tools/perc/replay/run.py RECORDING#K [--holdout]       # a segment of the recording corpus (one map of a
                                                                   # walk) -> CORPUS/work/RECORDING#K/replay/
@@ -118,7 +118,7 @@ def main():
     ap.add_argument("run", help="a run folder, or a corpus segment RECORDING#K")
     ap.add_argument("--holdout", action="store_true", help="RUN is a hold-out segment of the corpus: only at gates (the use is logged)")
     ap.add_argument("--old", default=None, metavar="REF", help="neuro's code from this git ref (default: the working tree)")
-    ap.add_argument("--only", default=None, help="with --old: only these files from REF, comma separated (perception/world.py)")
+    ap.add_argument("--only", default=None, help="with --old: only these files from REF, comma separated (track/mobs.py)")
     ap.add_argument("--map", type=int, default=None)
     ap.add_argument("--t0", type=float, default=0.0)
     ap.add_argument("--t1", type=float, default=1e9)

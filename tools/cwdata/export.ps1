@@ -280,14 +280,14 @@ foreach ($img in $ms.WzDirectory.WzImages) {
 }
 "mobs: $nMob ($nPng frames)"
 
-# attack boxes (brain-v2 reach): Character\Afterimage (per weapon type: lt/rb per attack stance) + the 1st-job skills, the assassin's 2nd (410)
+# attack boxes:Character\Afterimage (per weapon type: lt/rb per attack stance) + the 1st-job skills, the assassin's 2nd (410)
 foreach ($sub in 'Afterimage', 'Skill') { if (Test-Path "$Out\$sub") { Remove-Item -Recurse -Force "$Out\$sub" } }
 foreach ($i in (Open-Bms "$D\Character\Afterimage\Afterimage_000.wz").WzDirectory.WzImages) { Save-Xml $i "$Out\Afterimage\$($i.Name).xml" }
 foreach ($i in (Open-Ms "$D\Packs\Skill_00000.ms").WzDirectory.WzImages | ? Name -in '000.img', '100.img', '130.img', '200.img', '300.img', '400.img', '410.img') {
   Save-Xml $i "$Out\Skill\$($i.Name).xml" }
 "attack boxes: $((Get-ChildItem "$Out\Afterimage").Count) weapon types"
 
-# swing lengths (brain-v2 weapon): the body's attack stance frame delays + every weapon's afterImage type and attackSpeed
+# swing lengths:the body's attack stance frame delays + every weapon's afterImage type and attackSpeed
 foreach ($sub in 'Character') { if (Test-Path "$Out\$sub") { Remove-Item -Recurse -Force "$Out\$sub" } }
 foreach ($i in (Open-Bms "$D\Character\Character_000.wz").WzDirectory.WzImages | ? Name -eq '00002000.img') {
   Save-Xml $i "$Out\Character\$($i.Name).xml" }
