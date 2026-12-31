@@ -1,4 +1,4 @@
-"""Is the capture still aimed at the game window? Shared by every loop that grabs (run / serve / goto / watch).
+"""Is the capture still aimed at the game window? Shared by every loop that grabs (run / serve / watch).
 
 `Screen.calibrate()` aims the capture at the window's client box once (start of a hunt). The window can be dragged,
 resized, minimized or closed afterwards; `Screen.check()` (~1 microsecond) says so. Rules:

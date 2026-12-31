@@ -88,7 +88,7 @@ def test_start_releases_everything_then_sets_the_mode():
 def test_down_and_up_go_out_once():
     leo, ser, _ = link()
     leo.send("q", False)
-    leo.send("q", False)          # the KeyDriver's repeat of a held key: Windows repeats a real keyboard itself
+    leo.send("q", False)          # down already: Windows repeats a real keyboard's held key itself
     leo.send("left", False)
     leo.send("q", True)
     leo.send("q", True)
@@ -209,6 +209,8 @@ def test_a_board_that_stops_answering_loses_the_link():
     clock.t += 0.2
     assert leo.ok                              # an answer may still be on its way
     clock.t += 0.2
+    assert leo.ok and leo.unsure               # asked again: test_link_again.py
+    clock.t += 0.51
     assert not leo.ok and "no answer" in leo.error
     ser.out.clear()
     leo.send("left", False)
@@ -292,9 +294,9 @@ class BoardSerial(FakeSerial):
 
 
 def lost_link(probe_s=0.05):
-    """A link whose board went silent after the start, with one key command open."""
+    """A link whose board went silent after the start, with one key command open (lost with no asking again)."""
     clock, ser, said = Clock(), BoardSerial(), []
-    leo = Leonardo("COMx", serial_port=ser, threads=False, clock=clock, say=said.append, probe_s=probe_s)
+    leo = Leonardo("COMx", serial_port=ser, threads=False, clock=clock, say=said.append, probe_s=probe_s, retry_s=0.0)
     assert leo.ok
     ser.board = False
     leo.send("q", False)

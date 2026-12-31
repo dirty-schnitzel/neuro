@@ -15,9 +15,10 @@ commands over a serial line; the board turns each into a USB HID report. Nothing
 
 | Piece | Where |
 |---|---|
-| The PC side: `--arduino PORT [--arduino-tick MS]` on `run` / `serve` / `goto` | `neuro/leonardo.py` (the protocol in its docstring), `neuro/keyboard.py` (`use_sender`), `neuro/__main__.py`; tests `tests/test_leonardo.py` |
+| The PC side: `--arduino PORT [--arduino-tick MS]` on `run` / `serve` / `motor-check` | `neuro/leonardo.py` (the protocol in its docstring), `neuro/keyboard.py` (`use_sender`), `neuro/__main__.py`; tests `tests/test_leonardo.py` |
 | The user's keys through the board: `serve --arduino PORT --forward-keys` | `neuro/forward.py` (THE RULE in its docstring); tests `tests/test_forward.py` |
 | The user's keys typed on ANOTHER PC: `neuro forward --arduino PORT` (2026-12-07; PORT = the adapter on this PC, the board's USB plug in the other PC; Print Screen = off / on (`--switch-key`; the Keychron has no Pause: its key sends Win + C), Ctrl+C = quit while off; no game window, no bot) | `neuro/forward.py` `run_remote`, `remote_loop`, `Forwarder(remote=True)`; tests `tests/test_forward.py` (the last block). Used by hand for hours, 2026-12-07 / 08 (the user: "working great"); its two lost links: "A lost link says what kind of loss it was" |
+| The Motor in front of the board, always (PLAN-motor M1, 2026-12-08) | `neuro/motor/clock.py`, `motor.py`: each command written at its due time by the key clock's thread; while the Motor has keys to send the heartbeat comes from the hunt loop's `motor.tick` (`Leonardo.own_beat` False, `beat()`), so a loop that hangs stops feeding the board's dead-man; the bot's keys -> the hunt's keys.jsonl (`inj`, `t` = the write + 5.3 ms); tests `tests/test_motor.py`; the timing bench `tools/hw/motor_bench.py` |
 | The firmware | `firmware/leonardo_hid/leonardo_hid.ino` (commands, the queue, the 1 s dead-man), `logi_hid.h / .cpp` (the USB HID side) |
 | The board entries (the USB identity) | `firmware/hardware/neuro/avr/boards.txt`: `receiver`, `receiver_nocdc` (flashed) |
 | Build / flash | `firmware/build.ps1` (arduino-cli 1.6.0 at `C:\Users\Yoav\dev\arduino-cli\`, core `arduino:avr` 1.8.8) |
@@ -179,10 +180,14 @@ Seen by the user: after F8 the character walked right for a few seconds and the 
   dead-man's answer forgets every echo and what the user held (their next repeat is a new press); and an echo is
   the first of its direction in the queue, the older ones dropped. Serve's line at Ctrl+C counts "refused by the
   board, echoes skipped, dead-man".
+- **Asked again first (2026-12-29, PLAN-utility step 5b):** a hunt was ended by 322 ms of silence, its answers 217-401 ms late. No
+  answer for `answer_s` now means "unsure": every key is let go of (`R`, again every 0.1 s), no key-down goes out, and only an
+  answer to one of these `R` makes the link good again; none for 0.5 s (config Motor `link_retry_s`) = lost, as above.
 - Tests: `tests/test_leonardo.py` (the start, the silence, a refusal, the reader thread) and `tests/test_forward.py`
   (the review's cases 1, 2a, 2b; each fails on the old code).
 - **Not checked on the board:** the start against the real board (and a wrong port), and pulling the Leonardo's USB
-  plug during serve with `--forward-keys`: the keyboard must come back within ~0.3 s.
+  plug during serve with `--forward-keys`: the keyboard must come back within ~0.3 s (a letter pressed then reaches this PC; the
+  hunt pauses then and does not end before 0.8 s).
 
 ## A lost link says what kind of loss it was (2026-12-08)
 `neuro forward` lost the link twice on 2026-12-08 ("no answer from the board for 316 / 325 ms"; 985 of 987 and
@@ -199,6 +204,10 @@ board silent, or an answer that never reached this PC. Read from the code, not s
 
 Now a lost link prints the commands left open with their age, and the board is asked once more with `R`, past
 the lost flag (`Leonardo._probe`, on the heartbeat's thread or at `close`; a board that hears lets go at once).
+**An answer is not a delivered key (found 2026-12-17, open):** status 0 = the command arrived over the serial wire; the firmware drops
+`USB_Send`'s result. On the second PC a key was lost after every pause of about 3 minutes, answered all the same: PLAN-second-pc.md,
+"The delay over an hour, and the false starts".
+
 How to read it:
 | The line | What happened |
 |---|---|

@@ -162,3 +162,21 @@ def test_identical_minimaps_with_the_same_name_are_still_refused():
     names = {1: "Mushroom Town", 2: "Mushroom Town"}
     m = MapIdentifier({1: a, 2: a.copy()}, names=names).identify(_named_window(a[..., :3], "Mushroom Town"))
     assert m.map_id is None and m.why == "two maps look alike"
+
+
+def test_a_found_canvas_is_checked_at_its_place_and_lost_when_another_maps_is_there():
+    """PLAN-dashboard step 11: through a portal to a look-alike map (Henesys Hunting Ground II -> I, the user's card
+    recording of 2026-12-22, 163.8 s) the minimap window stays where it was; only its canvas changes."""
+    import numpy as np
+    from neuro.nav.localize import MinimapLocator
+    rng = np.random.default_rng(4)
+    mine, other = (rng.integers(0, 255, (60, 120, 3), dtype=np.uint8) for _ in range(2))
+    loc = MinimapLocator(mine, (0, 0), 4)
+
+    def frame(canvas):
+        f = np.full((768, 1366, 3), 40, np.uint8)
+        f[90:150, 50:170] = canvas
+        return f
+    assert loc.calibrate(frame(mine)) and loc.still(frame(mine)) and loc.to_map((60, 30)) is not None
+    assert not loc.still(frame(other)) and loc.lost and loc.to_map((60, 30)) is None
+    assert loc.calibrate(frame(mine)) and not loc.lost

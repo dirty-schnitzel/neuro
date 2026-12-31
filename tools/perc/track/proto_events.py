@@ -12,7 +12,7 @@ CAP = a capture of the kept replay (default: the 30-minute Line 1 capture, cache
     feet on the map, the HUD's HP / MP / EXP, the name tags (cached in CORPUS/work/track-plan/events/);
   - our keys (keys.jsonl, the same clock);
   - the truth chains (cache.py: one chain = one mob's life) as the stand-in for the tracker's mob tracks;
-  - static game data: assets/mcw (mob.json, attacks.json through brain/reach.py) and the raw skill export.
+  - static game data: assets/mcw (mob.json, attacks.json through neuro/track/reach.py) and the raw skill export.
 It prints one block per question (0 the HUD's steps, 1 cast, 2 mob_hit, 3 mob_died against EXP, 4 hits per kill,
 5 knockback, 6 hp losses, 7 what breaks the rules); `--only 1,3` prints those.
 
@@ -58,7 +58,7 @@ PROFILE = {
 }
 POTIONS = {"end": ("mp", 150), "delete": ("hp", 198)}      # measured (block 0); Item.wz `spec` is not exported
 RECOVERY = {"hp": 10, "mp": 3}      # the recovery tick's size, one every ~10 s (measured; game_rules.md I: NOT FOUND)
-WEAPON = "poleArm"                  # config.Combat.weapon (attacks.json: the same boxes as a spear)
+WEAPON = "poleArm"                  # the spearman's (attacks.json: the same boxes as a spear)
 
 # ------------------------------------------------------------------ the rules' numbers (measured here)
 MP_SHOWN = (0.0, 0.30)              # key-down -> the client's own MP step: 0.03 .. 0.28 s, flat (block 1)
@@ -68,7 +68,7 @@ LAND = {"q": (0.45, 0.72), "w": (0.45, 0.95), "e": (0.03, 0.90)}   # key-down ->
 EXP_DIE = (-0.33, 0.07)             # EXP step - the die pose began (block 3)
 BUSY = {"q": 0.84, "w": 0.84, "e": 0.43}    # a key-down this soon after a cast's is inside its swing: ignored
 SWING = {"q": (0.844, 0.900), "w": (0.844, 0.900), "e": (0.450, 0.450)}   # the swing's length: a stab, a swing
-#   = attacks.json stance_ms 750 / 800 x (10 + attackSpeed 8) / 16 (brain/reach.py); block 1 measures 0.85 / 0.92
+#   = attacks.json stance_ms 750 / 800 x (10 + attackSpeed 8) / 16 (neuro/track/reach.py); block 1 measures 0.85 / 0.92
 DIE_CUM = (0.0, 0.150, 0.333, 0.516)        # a Bubbling's die1 frames begin this long after the pose began (seen)
 SAME_BLOW = 0.25                    # a hit pose that turns into the die pose within this = the killing blow itself
 DIE_MIN = 5                         # die-pose sightings in a row that make a death in the middle of a truth chain
@@ -501,18 +501,20 @@ def landing_window(c: Cast) -> tuple:
 
 
 class Reaches:
-    """Each skill's reach against a mob kind, front-positive px from our feet (brain/reach.py's boxes: the
+    """Each skill's reach against a mob kind, front-positive px from our feet (neuro/track/reach.py's boxes: the
     weapon's stances; a skill's `range` percent stretches the far edge, a skill's own box replaces the stances)."""
 
     def __init__(self, sk: dict):
-        from neuro.brain.reach import Reach, body, boxes_vs
-        self.sk, self.r, self.body, self.boxes_vs, self.cache = sk, Reach(WEAPON), body, boxes_vs, {}
+        from neuro.gamedata import ROOT as MCW
+        from neuro.track.facts import _attacks
+        from neuro.track.reach import body, boxes_vs, weapon_boxes
+        self.sk, self.mcw, self.stances, self.body, self.boxes_vs, self.cache = sk, MCW, weapon_boxes(_attacks(None), WEAPON), body, boxes_vs, {}
 
     def box(self, key: str, kind: int):
         if (key, kind) not in self.cache:
-            mob = json.loads((self.r.root / "mobs" / str(kind) / "mob.json").read_text(encoding="utf-8"))
+            mob = json.loads((self.mcw / "mobs" / str(kind) / "mob.json").read_text(encoding="utf-8"))
             s = self.sk[key]
-            st = [s.box] if s.box else self.r.stances
+            st = [s.box] if s.box else self.stances
             st = [(ltx * s.range / 100, lty, rbx, rby) for ltx, lty, rbx, rby in st]
             self.cache[(key, kind)] = self.boxes_vs(st, self.body(mob))[1]       # "maybe": any stance reaches
         return self.cache[(key, kind)]
@@ -952,10 +954,12 @@ def block1(w: World):
         g = np.sort(np.array(g))
         print(f"     gap to the next cast's key-down after a {st} ({len(g)}, {int((g < 1.3).sum())} under 1.3 s): the shortest "
               f"{np.round(g[:6], 3).tolist()}  {hist(g[g < 1.3], 0.80, 1.30, 0.05)}")
-    from neuro.brain.reach import Reach
-    r = Reach(WEAPON)
-    print(f"     brain/reach.py for {WEAPON} (attackSpeed {r.attack_speed}): swing_s {r.swing_s:.3f} s = the swing stance; a stab = "
-          f"{0.75 * (10 + r.attack_speed) / 16:.3f} s. Measured: a new cast {min(gaps['stab']):.3f} s after a stab, {min(gaps['swing']):.3f} s after a swing")
+    from neuro.profile import active
+    from neuro.track.facts import _attacks
+    from neuro.track.reach import swing_s
+    speed = active().attack_speed
+    print(f"     track/reach.py for {WEAPON} (attackSpeed {speed}): swing_s {swing_s(_attacks(None), WEAPON, speed):.3f} s = the swing stance; a stab = "
+          f"{0.75 * (10 + speed) / 16:.3f} s. Measured: a new cast {min(gaps['stab']):.3f} s after a stab, {min(gaps['swing']):.3f} s after a swing")
     # the chosen key-down against the first reaction
     kd = {k: np.array([x["t"] for x in w.keys if x["down"] and x["key"] == k]) for k in sk}
     res, weak = Counter(), Counter()

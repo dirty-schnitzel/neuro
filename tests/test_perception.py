@@ -197,7 +197,7 @@ def test_an_error_in_the_shadow_trackers_never_ends_the_hunt(capsys):
     p.mob_tracker, p.us, p.mob_events, p.shadow_error = object(), _Boom(), ["old"], None
     p._shadow(SimpleNamespace(t=12.5))
     assert p.mob_tracker is None and p.mob_events == [] and "IndexError: an odd frame" in p.shadow_error
-    assert "the tracker's shadow stopped" in capsys.readouterr().err
+    assert "the tracker stopped (" in capsys.readouterr().err
     p._shadow(SimpleNamespace(t=13.0))                  # off from here on: no second message
     assert capsys.readouterr().err == ""
 

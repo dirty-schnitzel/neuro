@@ -1,5 +1,9 @@
 {
- "built": "2026-12-09T20:11:21+00:00",
+ "built": "2026-12-29T17:36:22+00:00",
+ "equips": {
+  "equips": 4025,
+  "potions": 50
+ },
  "export": "C:\\Users\\Yoav\\dev\\cw-data\\export",
  "items": {
   "cash": 2695,
@@ -5969,6 +5973,44 @@
    "link": 9990000,
    "name": "Test(Undead)"
   }
+ },
+ "pets": {
+  "5000000": "Brown Kitty",
+  "5000001": "Brown Puppy",
+  "5000002": "Pink Bunny",
+  "5000003": "Mini Kargo",
+  "5000004": "Black Kitty",
+  "5000005": "White Bunny",
+  "5000006": "Husky",
+  "5000007": "Black Pig",
+  "5000008": "Panda",
+  "5000009": "Dino Boy",
+  "5000010": "Dino Girl",
+  "5000011": "Maple Snail",
+  "5000012": "Monkey",
+  "5000013": "White Tiger",
+  "5000014": "Elephant",
+  "5000015": "Dasher",
+  "5000016": "Robot",
+  "5000017": "Mini Yeti",
+  "5000018": "Turkey",
+  "5000019": "Penguin",
+  "5000020": "Black Bunny",
+  "5000021": "Husky",
+  "5000022": "Porcupine",
+  "5000023": "Jr. Reaper",
+  "5000024": "Snowman",
+  "5000025": "Orange Tiger",
+  "5000026": "Skunk",
+  "5000027": "Kino",
+  "5000028": "Gorilla Robo",
+  "5000029": "Crys.Rudolph",
+  "5000030": "Toucan",
+  "5000031": "White Duck",
+  "5000032": "Golden Pig",
+  "5000033": "Snail",
+  "5000034": "Snail",
+  "5000054": "Snail"
  },
  "skills": {
   "jobs": [

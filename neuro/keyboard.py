@@ -48,6 +48,11 @@ def use_sender(sender) -> None:
     _sender = sender
 
 
+def sender():
+    """The board the keys leave through (leonardo.Leonardo), None with SendInput."""
+    return _sender
+
+
 _forwarder = None       # forward.KeyHook while the user's own keys go through the board (--forward-keys)
 
 
@@ -112,8 +117,8 @@ class Keyboard:
         self.hz = hz or Humanizer(self.hcfg.jitter, self.hcfg.seed)
 
     def focused(self) -> bool:
-        if _sender is not None and not _sender.ok:       # the Arduino's link is gone: as a lost window
-            return False
+        if _sender is not None and (not _sender.ok or getattr(_sender, "unsure", False)):     # the Arduino's link is gone, or the board is asked
+            return False                                                                    # again (leonardo.py): as a lost window
         return user32.GetForegroundWindow() == self.hwnd
 
     def _guard(self):
@@ -134,7 +139,7 @@ class Keyboard:
         self.held.discard(key)
 
     def send(self, key: str, up: bool) -> None:
-        """One raw key event, no pause, no focus check (runtime.keys.KeyDriver does its own timing + focus)."""
+        """One raw key event, no pause, no focus check (the Motor does its own timing + focus)."""
         _send(key, up)
         (self.held.discard if up else self.held.add)(key)
 

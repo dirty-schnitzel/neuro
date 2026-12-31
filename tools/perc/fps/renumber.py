@@ -32,9 +32,7 @@ def apply():
 def run(cap, port=False) -> dict:
     """replay_players.run, unchanged but for `tr.n != pl.n` (see the module doc)."""
     import replay_players as RP
-    from neuro.config import Config, Track
-    from neuro.nav.navmap import NavMap
-    from neuro.nav.selfstate import SelfTracker
+    from neuro.config import Track
     from neuro.track.graph import PLACES, Graph
     from neuro.track.players import Players
     from neuro.track.us import Us
@@ -52,9 +50,8 @@ def run(cap, port=False) -> dict:
     pl = Players(g, cfg, ui=ui, npcs=g.npcs, keep=True, mob_tags=mob_tags)
     us = Us(g, cfg)
     proto_ours = RP.ProtoOurs() if port else None
-    st = SelfTracker(NavMap.for_map(mid, RP.ASSETS, Config().nav))
     ks = sorted(RP.key_log(cap), key=lambda k: k["t"])
-    ki, held = 0, set()
+    ki = 0
     d = dump.out_dir(cap)
     frames, ms, ms_us = [], [], []
     for kch in range(dump.meta(cap)["chunks"]):
@@ -66,7 +63,6 @@ def run(cap, port=False) -> dict:
             evs = []
             while ki < len(ks) and ks[ki]["t"] <= t:
                 evs.append(ks[ki])
-                held.add(ks[ki]["key"]) if ks[ki]["down"] else held.discard(ks[ki]["key"])
                 ki += 1
             f = RP.Facts(r)
             ev = RP.LazyBits(sh, wo)
@@ -90,14 +86,11 @@ def run(cap, port=False) -> dict:
             for tid in pl.tag_track:
                 tr = live.get(tid)
                 tplace.append(None if tr is None or tr.n != pl.n else (PLACES[tr.place], tr.node))
-            ss = st.update(t, me_map=r.get("me_map"), map_pos=r.get("map_pos"), held=set(held))
             p = us.place
             frames.append({"n": n, "t": t, "C": r["C"] is not None, "cls": pl.tag_class, "trk": pl.tag_track,
                            "tplace": tplace, "tags": [tuple(x[:4]) for x in f.tags or []],
                            "us": None if p.x is None else (us.seen, us.tag.src, round(p.x, 1), round(p.y, 1),
                                                            PLACES[p.place], p.node, p.why, round(p.vx), round(p.vy)),
-                           "self": None if ss is None else (round(ss.t, 4) == round(t, 4), ss.src, ss.state, ss.platform,
-                                                            ss.rope, round(ss.x, 1), round(ss.y, 1)),
                            "players": [(m.id, round(m.x, 1), round(m.y, 1), m.place, m.node, m.seen) for m in pl.records]})
     tracks = pl.finish()
     trs = [{"id": tr.id, "cls": tr.cls(cfg), "w": tr.w, "h": tr.h, "n0": tr.n0, "t0": tr.t0, "end": tr.end,

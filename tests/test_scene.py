@@ -296,6 +296,80 @@ def test_scene_camera_follows_a_scrolling_camera_says_when_lost_and_recovers_fro
     assert cam.update(_frame(s, (230, 150)), seed=(240, 140)) == (230, 150) and cam.found
 
 
+def test_a_lost_scene_camera_comes_back_anywhere_the_minimap_says():
+    """PLAN-dashboard step 11 B: the view moved on during the loss. The minimap's camera was up to 53 px off (12,700
+    looks), so it is looked for 64 px around; the next look follows from there, with no leap added."""
+    s, _, _ = _world()
+    other, _, _ = _world(seed=5)
+    big = {"w": 720, "h": 560}
+    cam = sc.SceneCamera(s, h=560)
+    assert cam.update(_frame(s, (-60, -20), **big), seed=(-50, -30)) == (-60, -20)
+    assert cam.update(_frame(other, (60, 60), **big)) is None
+    there = _frame(s, (80, 90), **big)
+    assert cam.update(there) is None                                          # no minimap: not found, as before
+    assert cam.update(there, seed=(133, 37)) == (80, 90) and cam.found and cam.misses == 0
+    assert cam.step == (0, 0) and cam.update(_frame(s, (86, 88), **big)) == (86, 88)
+
+
+def test_a_lost_scene_camera_is_swept_for_while_our_tag_is_not_seen():
+    """Another player's tag over ours for seconds (20261210_103325_2#0, t 2773.9): the minimap's dot says where we are
+    on the map, not where on the screen. The camera is looked for window by window over the screen's places."""
+    s, _, _ = _world()
+    big = {"w": 720, "h": 560}
+    for C, us in (((80, 90), (360, 390)), ((80, 90), (30, 200)), ((-60, -20), (700, 540))):
+        cam = sc.SceneCamera(s, h=560)
+        cam.C, cam.misses = (C[0] + 300, C[1] + 200), 9
+        f, dot = _frame(s, C, **big), (C[0] + us[0] + 20, C[1] + us[1] - 25)
+        n = next(i for i in range(60) if cam.update(f, dot=dot) is not None)
+        assert cam.C == C and n <= 30 and not cam.weak
+    cam = sc.SceneCamera(s, h=560)
+    other = _frame(_world(seed=5)[0], (60, 60), **big)
+    assert all(cam.update(other, dot=(300, 300)) is None for _ in range(60))
+
+
+def _tiled_world():
+    """A floor that repeats every 90 px (the client's floor tiles) over things that do not."""
+    rng = np.random.default_rng(7)
+    canvas = np.zeros((700, 1300, 4), np.uint8)
+    canvas[100:240, :, :3] = np.tile(rng.integers(0, 255, (140, 90, 3), dtype=np.uint8), (1, 15, 1))[:, :1300]
+    canvas[100:240, :, 3] = 255
+    for _ in range(45):
+        x, y, w, h = int(rng.integers(0, 1200)), int(rng.integers(260, 640)), int(rng.integers(40, 100)), int(rng.integers(30, 60))
+        canvas[y:y + h, x:x + w, :3] = rng.integers(0, 255, (h, w, 3), dtype=np.uint8)
+        canvas[y:y + h, x:x + w, 3] = 255
+    pic = np.zeros((60, 80, 4), np.uint8)
+    pic[..., :3], pic[..., 3] = rng.integers(0, 16, (60, 80, 3), dtype=np.uint8) * 17, 255
+    return sc.Scene({"x0": -100, "y0": -50, "w": 1300, "h": 700, "backs": [_back()]}, canvas, [pic], device="cpu")
+
+
+def test_a_weak_match_far_from_the_minimaps_camera_is_not_the_camera():
+    """The card run 20261221_151919_card_2: "back" one floor tile (90 px) over at a share of 0.22, 35 s long. A weak
+    match beside the minimap's camera: the better of the two looks wins, and a weak one away from it is refused. With
+    no minimap (the Lie Detector's window over our tag, true cameras at 0.31-0.45) a weak match stays the camera."""
+    s = _tiled_world()
+    C, alias = (150, 60), (330, 60)
+    f = _frame(s, C, clutter=0)
+    got, share, _ = s.locate(f, alias, h=420)
+    assert got == alias and 0.2 < share < 0.5                                 # two tiles over: a weak match
+
+    def lost():
+        cam = sc.SceneCamera(s, h=420)
+        cam.C, cam.misses = (alias[0] + 9, alias[1]), 5
+        return cam
+    assert lost().update(f) is None                                           # after a loss a weak match is none
+    assert lost().update(f, seed=(C[0] + 40, C[1] - 30)) == C                 # the minimap does: the right one
+    assert lost().update(f, seed=(C[0], C[1] + 250)) is None                  # nothing by the minimap: no camera
+    assert lost().update(f, seed=(alias[0] + 30, alias[1])) is None           # after a loss a weak match never counts:
+    #       a look-alike map (Henesys Hunting Ground I from II's Perceiver, the user's recording of 2026-12-22, 148-166 s)
+    #       matched 0.20-0.45 where the minimap - read with the other map's canvas - put us
+    cam = lost()
+    cam.misses = 0
+    assert cam.update(f) == alias and cam.weak                                # followed there (a leap in one look) ...
+    assert cam.update(f, seed=(C[0] + 40, C[1] - 30)) == C and not cam.weak   # ... until the minimap is read
+    cam.C, cam.share = C, 0.95                                                # a sure match needs no minimap
+    assert cam.update(f, seed=(C[0] + 500, C[1])) == C
+
+
 # ------------------------------------------------------------------ movers (PLAN-moving-scenery.md step 2)
 def test_build_gives_a_type_4_back_its_mover_law():
     """scene.json: a type 4 back (sideways-moving) carries `mover` with its speed, 5 x rx px a second (measured,

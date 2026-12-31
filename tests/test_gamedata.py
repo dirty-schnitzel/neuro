@@ -346,6 +346,38 @@ def test_real_weapons_name_the_profiles_weapons():
     assert (w["1472007"]["name"], w["1472007"]["attackSpeed"]) == ("Meba", 3)
 
 
+# ------------------------------------------------------------------ the equipment's numbers (PLAN-simulator step 4)
+def test_equips_stars_and_potions_are_built_with_their_names_and_numbers(tmp_path):
+    from neuro.gamedata import build_equips
+    for d in ("Character", "String", "Slots/item"):
+        (tmp_path / d).mkdir(parents=True)
+    (tmp_path / "Character" / "equips.json").write_text(
+        '{"Glove": {"01082037": {"reqLevel": "30", "incPDD": "14", "incLUK": "3", "incCRT": "2", "tuc": "5", "price": "3600", "scope": "-1"}, "01082999": {"cash": "1"}},'
+        ' "Stars": {"02070001": {"slotMax": "500", "incWAT": "17", "reqLevel": "10", "unitPrice": "0.7", "price": "500"}}}', encoding="utf-8-sig")
+    (tmp_path / "String" / "Eqp.img.xml").write_text(
+        '<imgdir name="Eqp.img"><imgdir name="Eqp"><imgdir name="Glove"><imgdir name="1082037"><string name="name" value="Steel Sylvia"/></imgdir></imgdir></imgdir></imgdir>', encoding="utf-8")
+    (tmp_path / "Slots" / "item" / "items.json").write_text(
+        '{"02070001": {"kind": "Consume", "name": "Wolbi Throwing Stars"}, "02010003": {"kind": "Consume", "name": "Meat", "spec": {"hp": 160}},'
+        ' "02020002": {"kind": "Consume", "name": "Cake", "spec": {"hp": 100, "mp": 100}}, "02210000": {"kind": "Consume", "name": "Shell", "spec": {"hp": 50, "time": 3600000}},'
+        ' "04000000": {"kind": "Etc", "name": "Shell"}}', encoding="utf-8-sig")
+    d = build_equips(tmp_path)
+    assert d["equips"]["1082037"] == {"name": "Steel Sylvia", "slot": "Glove", "reqLevel": 30, "incPDD": 14, "incLUK": 3, "incCRT": 2}
+    assert d["equips"]["1082999"] == {"name": None, "slot": "Glove", "cash": 1}
+    assert d["equips"]["2070001"] == {"name": "Wolbi Throwing Stars", "slot": "Stars", "slotMax": 500, "incWAT": 17, "reqLevel": 10}
+    assert d["potions"] == {"2010003": {"name": "Meat", "hp": 160}, "2020002": {"name": "Cake", "hp": 100, "mp": 100}}
+
+
+def test_real_equips_hold_the_numbers_of_the_gear_in_use():
+    """The stats window of Beeperz, as he reads it: LUK + 9 from this gear (PLAN-simulator, evidence N)."""
+    from neuro.gamedata import load_equips
+    d = load_equips()
+    e = d["equips"]
+    worn = [next(v for v in e.values() if v["name"] == n) for n in ("Dark Guise", "Dark Nightshift", "Dark Sneak Pants", "Red Enamel Boots", "Steel Sylvia")]
+    assert (sum(v.get("incLUK", 0) for v in worn), sum(v.get("incDEX", 0) for v in worn), sum(v.get("incPDD", 0) for v in worn)) == (9, 2, 109)
+    assert e["1472001"]["incWAT"] == 13 and e["2070001"]["incWAT"] == 17 and e["2070000"]["incWAT"] == 15 and len(e) > 4000
+    assert d["potions"]["2000000"] == {"name": "Red Potion", "hp": 100} and d["potions"]["2010003"]["hp"] == 160
+
+
 def test_real_skills_hold_what_the_profiles_need():
     from neuro.gamedata import load_manifest, load_skills
     sk = load_skills()
@@ -355,3 +387,39 @@ def test_real_skills_hold_what_the_profiles_need():
     haste = sk["4101001"]
     assert haste["name"] == "Haste" and (haste["levels"]["1"]["indieSpeed"], haste["levels"]["1"]["time"]) == (10, 100)
     assert sk["4101000"]["name"] == "Claw Booster" and sk["1000000"]["levels"]["3"]["y"] == 24
+
+
+# ------------------------------------------------------------------ the pets (PLAN-utility step 5c)
+KITTY = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<imgdir name="5000004.img"><imgdir name="info"><int name="hungry" value="3"/></imgdir>
+ <imgdir name="stand0">{canvas(0, 9, 8, 4, 8)}{canvas(1, 9, 8, 4, 8)}</imgdir>
+ <imgdir name="cry">{canvas(0, 8, 8, 4, 8)}<uol name="1" value="0"/></imgdir>
+ <imgdir name="hungry">{canvas(0, 8, 8, 5, 8)}</imgdir>
+ <imgdir name="alert">{canvas(0, 7, 7, 3, 7)}</imgdir>
+</imgdir>
+"""
+
+
+def test_a_pets_seven_poses_are_built_each_picture_once(export, tmp_path):
+    (export / "Pet").mkdir()
+    (export / "Pet/5000004.img.xml").write_text(KITTY, encoding="utf-8")
+    for name, w, h, c in (("stand0/0", 9, 8, (0, 0, 250)), ("stand0/1", 9, 8, (0, 0, 250)), ("hungry/0", 8, 8, (0, 9, 9)), ("cry/0", 8, 8, (0, 9, 9)),
+                          ("alert/0", 7, 7, (1, 1, 1))):
+        png(export / f"Pet/png/5000004/{name}.png", w, h, c)
+    (export / "Slots/item").mkdir(parents=True)
+    (export / "Slots/item/items.json").write_text(json.dumps({"05000004": {"kind": "Pet", "name": "Black Kitty"}, "02120000": {"kind": "Consume", "name": "Pet Food"}}),
+                                                  encoding="utf-8")
+    root = tmp_path / "pets_only"
+    gamedata.build_pets(export, root / "pets")
+    pets = gamedata.load_pets(root)
+    assert list(pets) == ["5000004"] and pets["5000004"]["name"] == "Black Kitty"
+    # `stand0` twice the same picture: once; `cry` is the sad picture: it counts as sad; `alert` is none of the seven
+    assert pets["5000004"]["frames"] == {"hungry": [{"file": "hungry_0.png", "origin": [5, 8]}], "stand0": [{"file": "stand0_0.png", "origin": [4, 8]}]}
+    assert (root / "pets/5000004/hungry_0.png").read_bytes() == (export / "Pet/png/5000004/hungry/0.png").read_bytes()
+    assert gamedata.load_pets(tmp_path / "nothing") == {}
+
+
+def test_every_pet_of_the_client_has_a_sad_picture_and_a_name():
+    pets = gamedata.load_pets()
+    assert len(pets) >= 36 and pets["5000004"]["name"] == "Black Kitty"
+    assert all(p["name"] and p["frames"].get("hungry") and p["frames"].get("move") for p in pets.values())

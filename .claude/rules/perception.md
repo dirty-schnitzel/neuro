@@ -10,7 +10,7 @@ paths:
 # Perception and tracking: standing rules
 
 - **One perception:** the scene model (the map drawn from the client files), the scene camera, the difference
-  to the frame, the fit of mob sprites over the known scenery, the tracker (`world.py`). No fallback path: a map
+  to the frame, the fit of mob sprites over the known scenery, the tracker (`neuro/track/`). No fallback path: a map
   without a clean scene model, or a window that is not native 1366x768, does not start a hunt.
 - **The targets** (the user, 2026-11-16): as close to 100 % accuracy as possible for platforms, mobs and the
   player, the picture looked at once.
@@ -22,8 +22,8 @@ paths:
 - **The reference is a look by eye.** Detection and tracking are graded against labels made by viewing frames
   (`tools/perc/label_eval.py`, labels beside the run or in the bank's `labels\`), never against another tool of
   the same family.
-- **Replays decide.** A change to perception is judged by the same recorded frames before and after
-  (`tools/perc/replay/gate.py`, `tools/perc/replay/README.md`); a live run only shows that it works. Reference
+- **Replays decide.** A change to perception is judged by the same recorded looks before and after
+  (`tools/perc/replay/card_same.py`: the card's stays and one of this PC's); a live run only shows that it works. Reference
   recordings are lossless (PNG or the bank's video): JPEG is useless for colour-exact work.
 - **A death's credit is ours / shared / theirs / unknown, with our share of the HP the meter saw lost** (the drops in
   our hit windows against those outside them; PLAN-tracker step 5, question 8 - the user, 2026-11-26) - not "our last
@@ -35,8 +35,8 @@ paths:
   Footage with an open chat gives see-through ghosts there - ask the user to minimize it.
 - **Graphics settings, the standard since 2026-11-21:** small damage numbers, own skill effects 20 %, other
   players' 0 %. The recorder cannot read the game's settings: an older capture is at the normal settings.
-- **The tracker is about to be redesigned** (HANDOFF.md): don't tune or extend `world.py`'s timeouts for the
-  long term. Drops are part of that redesign; `drops.py` runs in shadow and nothing reads it yet.
+- **The tracker** keeps a mob by evidence, not by timers (`track/mobs.py`'s header): no timeout is added to it. Drops:
+  `drops.py` runs in shadow and nothing reads it yet (PLAN-utility step 4).
 - PLAN-moving-scenery.md's step 1 (2026-11-21, branch `moving-scenery` until the user merges it) draws the
   Henesys-side forests' sky in its real colour (the export fix + `assets scene`) and Ellinia's light rays as
   ADDED (`blend`). On code without it the rays are laid over (~20 % of the play area off on The Field South of

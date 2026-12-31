@@ -28,6 +28,8 @@ class Recorder:
         self.ticks = open(self.out / "ticks.jsonl", "w", buffering=1, encoding="utf-8")
         self.log = open(self.out / "log.txt", "w", buffering=1, encoding="utf-8")
         self.every, self.n = every, 0
+        self.tee = None                                  # every `say` line goes here too (the dashboard's log ring)
+        self.flags = []                                  # the dashboard's FLAGs whose tick is the next one
         self.dropped = 0
         self._q = queue.Queue(maxsize=backlog) if every else None
         self._writer = None
@@ -52,10 +54,13 @@ class Recorder:
     def say(self, line: str) -> None:
         print(line.encode("ascii", "replace").decode())
         self.log.write(line + "\n")
+        if self.tee is not None:
+            self.tee(line)
 
     def tick(self, frame, obs, actions, mode, timings, facts=None) -> None:
         """One line of ticks.jsonl; `facts`: the Perceiver's FrameFacts of this frame (perception/facts.py: what the
-        frame showed, before any memory) -> "facts", read back with FrameFacts.from_dict."""
+        frame showed, before any memory) -> "facts", read back with FrameFacts.from_dict. `flags` (the numbers of the
+        dashboard's FLAG buttons pressed since the tick before) -> "flags"."""
         self.n += 1
         frame_file = None
         if self.every and (self.n % self.every == 0 or any(type(a).__name__ in ("Track", "Stop", "Forget") for a in actions)):
@@ -74,6 +79,8 @@ class Recorder:
         rec = {"n": self.n, "frame": frame_file, "mode": mode, "obs": asdict(obs), "timings": timings,
                "actions": [f"{type(a).__name__}{'(' + ','.join(str(v) for v in a.__dict__.values()) + ')' if a.__dict__ else ''}"
                            for a in actions]}
+        if self.flags:
+            rec["flags"], self.flags = self.flags, []
         if facts is not None:
             rec["facts"] = facts.as_dict()
         self.ticks.write(json.dumps(rec, default=str) + "\n")

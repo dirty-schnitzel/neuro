@@ -4,7 +4,7 @@ same frames (compare.py).
 
     python tools/perc/replay/run.py RUN                           # the working tree -> RUN/replay/work.jsonl
     python tools/perc/replay/run.py RUN --old HEAD                # neuro/ as committed at HEAD -> RUN/replay/HEAD.jsonl
-    python tools/perc/replay/run.py RUN --old dev --only perception/world.py,cover.py     # only these files from `dev`
+    python tools/perc/replay/run.py RUN --old dev --only track/mobs.py,track/kinds.py     # only these files from `dev`
     python tools/perc/replay/run.py RUN [--map ID] [--t0 S --t1 S] [--every K] [--out NAME]
     python tools/perc/replay/run.py RECORDING#K [--holdout]       # a segment of the recording corpus (one map of a
                                                                   # walk) -> CORPUS/work/RECORDING#K/replay/
@@ -19,7 +19,7 @@ by the working tree's tools/perf/bench.py: a REF whose Rig / _load_map differ to
 out in a worktree and run its own copy) - every ref before the old perception's deletion (58d266e and older) is
 such a ref: its replays are the gate's cache (RUN/replay/fp_*), or a worktree of it.
 
-One line per saved frame: {"n", "frame", "t", "cam", "cam_src", "me", "me_map", "map_pos", "mobs": [Track.as_dict],
+One line per saved frame: {"n", "frame", "t", "cam", "cam_src", "me", "me_map", "map_pos", "mobs": [track/state.Mob.row],
 "scene_cam", "patches", "fit", "fit_ms", "fit_hints" (FrameFacts v3), "drops", "drops_ms" (v5), "ms"}.
 Frames are saved every 3rd tick, so the replay runs at ~1/3 of the live rate: its tracks are close to the live
 run's (compare.py --live), not equal; two replays of the same code are equal row by row.
@@ -110,8 +110,7 @@ def replay(run: Path, map_id: int, frames: list, out: Path) -> dict:
                                 **{k: getattr(getattr(per, "facts", None), k, None)
                                    for k in ("fit", "fit_ms", "fit_hints", "drops", "drops_ms")},
                                 "ms": dict(getattr(per, "parts", None) or {})}) + "\n")
-    return {"frames": len(frames), "seconds": round(time.perf_counter() - t_start, 1),
-            "stats": dict(getattr(per.world, "stats", {}) or {})}
+    return {"frames": len(frames), "seconds": round(time.perf_counter() - t_start, 1)}
 
 
 def main():
@@ -119,7 +118,7 @@ def main():
     ap.add_argument("run", help="a run folder, or a corpus segment RECORDING#K")
     ap.add_argument("--holdout", action="store_true", help="RUN is a hold-out segment of the corpus: only at gates (the use is logged)")
     ap.add_argument("--old", default=None, metavar="REF", help="neuro's code from this git ref (default: the working tree)")
-    ap.add_argument("--only", default=None, help="with --old: only these files from REF, comma separated (perception/world.py)")
+    ap.add_argument("--only", default=None, help="with --old: only these files from REF, comma separated (track/mobs.py)")
     ap.add_argument("--map", type=int, default=None)
     ap.add_argument("--t0", type=float, default=0.0)
     ap.add_argument("--t1", type=float, default=1e9)
@@ -146,7 +145,6 @@ def main():
     code = f"{a.old} ({len(src.served)} modules{' only: ' + a.only if a.only else ''})" if src else "working tree"
     print(f"replay {a.run}: map {map_id}, code {code}; {r['frames']} frames in {r['seconds']} s "
           f"-> {out}")
-    print("tracker stats:", r["stats"])
 
 
 if __name__ == "__main__":

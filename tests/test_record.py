@@ -113,7 +113,7 @@ def test_a_recording_carries_the_facts_of_the_day_and_the_mouse_buttons(tmp_path
     s = json.loads((rec / "session.json").read_text(encoding="utf-8"))
     cfg = Config()
     assert code == 0 and s["by"] == "record" and s["labels"] == ["expiry", "exploration"]
-    assert s["config"]["keys"]["attack"] == cfg.keys.attack and s["config"]["combat"]["weapon"] == cfg.combat.weapon
+    assert s["config"]["keys"]["attack"] == cfg.keys.attack and s["config"]["utility"]["style"] == cfg.utility.style
     assert before - 1 <= s["epoch"] <= time.time() + 1 and s["started_utc"].endswith("+00:00")
     assert set(s["code"]) == {"commit", "branch", "dirty"} and s["capture"]["kind"] == "fake"
     assert "picture" in s["capture"] and "frames.jsonl" in s["inputs"]
@@ -334,6 +334,26 @@ def test_f7_in_an_idle_lie_detector_clip_turns_it_into_the_recording_with_no_fra
     assert f"recording #1 ended: stopped by {STOP.upper()}" in said
 
 
+def test_f7_in_an_idle_lie_detector_clip_is_refused_for_a_window_that_is_not_native(tmp_path, monkeypatch, capsys):
+    """The start key in the clip makes the same checks as the start key alone (code review of 2026-12-19): a
+    picture that is not the native 1366x768 is no recording - the clip stays a clip, filed into lie/ alone."""
+    screens, Screen, sirens, marks, cfg = _idle_lie(monkeypatch)
+
+    class Scaled(Screen):
+        box, cols = ScaledScreen.box, ScaledScreen.cols
+
+    deadline = time.perf_counter() + 10
+    f7 = lambda name, n: (name == START and FakeVideo.last is not None  # noqa: E731
+                          and 10 <= len(FakeVideo.last.frames) <= 11)
+    code, kb, inc = _record(tmp_path, monkeypatch, f7, screen=Scaled, cfg=cfg,
+                            quit_when=lambda: bool(FakeVideo.filed) or time.perf_counter() > deadline)
+    said = capsys.readouterr().out
+    (clip,) = list(inc.iterdir())
+    assert code == 0 and FakeVideo.filed == [clip] and FakeVideo.cmds == ["lie-add"]
+    assert f"{START.upper()} ignored: the game picture is 1920x1080, not the native 1366x768" in said
+    assert "recording #" not in said
+
+
 def test_gaps_line_counts_late_frames():
     line = record._gaps([1 / 60] * 98 + [0.034, 0.051])
     assert "p50 16.7" in line and "max 51.0 ms" in line and "2 over 25 ms" in line
@@ -369,7 +389,6 @@ def test_a_recording_outside_a_corpus_is_not_filed_by_itself(tmp_path):
 
 # ---------------------------------------------------------------- serve: F5 starts a recording, F6 ends it
 from test_runner import hunting  # noqa: E402,F401 - the fixture: a clean map + a stand-in Perceiver
-import neuro.runtime.hunt_v2 as hunt_v2  # noqa: E402
 
 REC, REC_END = Config().keys.rec_start, Config().keys.rec_stop
 
@@ -396,7 +415,6 @@ def _serve_taping(tmp_path, monkeypatch, presses, quit_at=120, focus_script=None
     monkeypatch.setattr(runner, "alarm", lambda: None)
     monkeypatch.setattr(runner, "chirp", lambda up: None)
     monkeypatch.setattr(runner.time, "sleep", lambda s: None)
-    monkeypatch.setattr(hunt_v2.time, "sleep", lambda s: None)
     monkeypatch.setattr(runner, "ASSETS", FX)
     monkeypatch.setattr(record, "VideoWriter", video or FakeVideo)
     monkeypatch.setattr(record, "blip", beeps.append)

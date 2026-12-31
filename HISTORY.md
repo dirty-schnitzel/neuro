@@ -5071,6 +5071,29 @@ From "Waiting on the user":
 - The review (Opus medium): fixed on the user's word - a key held on this PC when the forwarding is switched on
   stays this PC's until let go (82c20cd; its key-up was swallowed, e.g. a Ctrl left down here); merged 1ae7570.
 
+## 2026-12-10 - the amendment proposed: row 4a's status and its questions (moved from HANDOFF.md)
+Row 4a's status until the amendment was approved and PLAN-motor M1b ran:
+
+**APPROVED 2026-11-29; M1 DONE 2026-12-10; AMENDED 2026-12-10, PROPOSED until the user's OK** (the top paragraph of each plan; `motor-build` decba56): the character is a variable and the bot looks 30 times a second. Measured on five captures: the rhythm of a run of jump-shots is the swing + the user's gap (0.915 s on JenkinsJob2, 0.796 s on the reference, 0.705 s with Meba), not the jump's own cycle; walking, climbing, the jump and the reach follow the rule from Speed, Jump and Keen Eyes within 0.5-2 %; the hands are the same on both characters; the user holds the attack key when standing (22 % of JenkinsJob2's casts) and rests 23 % of the reference's time. Every number is now read from the character file (the facts), from the run, or from the style file in units that hold no character (PLAN-motor E7); every live gate is split into "works on any character" (pass / fail on JenkinsJob2, Perion Street Corner) and "like the user" (reported beside the user's). **NEXT: the user's answers (Waiting on the user), then M1b** (Opus, high; no game, no GPU). M3 needs the rate session (`bot-fps`) merged
+
+Waiting on the user, until answered on 2026-12-10 (PLAN-motor and PLAN-utility, "Questions"):
+
+- **The amendment's OK and its questions (2026-12-10; PLAN-motor 5-9, PLAN-utility 2 and 9-12):** (1) the OK, with motor
+  7 (the new step M1b), unblocks M1b; (2) utility 2, rest: like you with a cap on a rope hang's length (recommended), with
+  no cap, or short stands only - the picture `F:\dev\maple-corpus\work\utility-plan\amend\rests\timeline_REF.png`; (3) motor
+  5, 6, 8, 9 and utility 9-12. Also Beeperz's Critical Throw level (the one passive still "?").
+
+
+## 2026-12-10 - M1b's status in the order table, and the box's decision as it waited (moved from HANDOFF.md)
+The decision was taken the same day: the user kept E7's box and accepted both rows as measured (PLAN-motor.md, "Step M1b").
+
+Row 4a's status:
+**APPROVED 2026-11-29; M1 DONE 2026-12-10; the amendment (the character as a variable, the bot at 30 a second) APPROVED 2026-12-10; M1b BUILT 2026-12-10 (`motor-build` f62055c), two gate rows MISSED - stop rule 10** (PLAN-motor "Step M1b"). Built: the character's facts calculated in `track/facts.py` (walk, climb, air time, apex, hop, swing, the throw's reach and box; `Buffs`: a buff's cast and its end are `fact` events), the run's two lags in `track/measure.py` (`us.takeoff_lag_s`, `us.cast_lag_s`), the 3 % line, a throw's box and pose window from the facts in `track/events.py`. Met: the tests; the calculated walk, climb, air time, apex and hop on all 29 rows with 10 or more cases; cast gaps under the swing 1 of 2,354 (4 ms); by chance 0.54 % (JJ2) and 0.32 % (REF); `bot speed` 18.9 ms, not moved. **Missed:** the mob that reacted inside E7's box (75 px above to 110 below our feet at the star's release) on 98.35 % of casts (>= 99 % asked; M1 95.9 %, M2 97.3 %), and on the two Ant Tunnel IV captures 5-6 kills a capture are judged another's (one case apart asked; the casts and the HUD's causes identical). **NEXT: the user's decision on the box (Waiting on the user), the two rows re-run, then M2** (Opus, xhigh; offline but its last row) - beside it PLAN-utility step 1. M3 needs the rate session (`bot-fps`) merged
+
+Waiting on the user:
+- **M1b, the throw's box (PLAN-motor "Step M1b", the decision at its top):** keep E7's band (75 px above to 110 below our
+  feet at the star's release: 98.35 % of casts, 5-6 kills a capture judged another's on Ant Tunnel IV) or re-measure it (a
+  what-if, not built: 110 above to 130 below gives 99.35 %). Also Beeperz's Critical Throw level (the one passive still "?").
 ## 2026-12-10 - the Arduino path's open findings (moved from HANDOFF.md)
 - **The Arduino key path (REPORT-arduino-review.md, in `dev`):** findings 3 (a slow hook dropped by Windows: queue in
   the hook, write on a thread), 5-9; 4 is fixed by 13c84d1; the timings into a config class. Not run live: a wrong port
@@ -5123,6 +5146,48 @@ From "Waiting on the user":
 - **`motor-build`** (worktree `.claude/worktrees/motor-build`, pushed, decba56): PLAN-motor M1 (`--motor new`), the amendment
   of 2026-12-10 (both plans, the profiles, `tools/brain/amend_*.py`), 1658114 (brain v2's claw throws 0-250 px). `dev` (with
   the 12-09 client patch's assets, b190a65) is not merged into it: its HANDOFF.md is a copy of this one. `bot-fps`: the rate session's; `bot-fps-step1` (28feee3, `[candidate]`, never merged as it is): the two player fixes it graded.
+
+## 2026-12-13 - the handoff's order before 2b-0 (moved from HANDOFF.md)
+
+## START HERE (2026-12-11): PLAN-motor M2 DONE - next the merge into utility-build, utility step 1 live, M3
+**NEXT (the plan manager's order, PLAN-motor "Session prompts"): on the user's word merge `motor-build` into `utility-build`; PLAN-utility step 1's live 5 minutes (built, f02f521); M3 (Opus, medium) - Perion Street Corner's recognition first (Open items); then utility step 2 (Opus, xhigh)**
+- **To answer:** merge `motor-build` into `utility-build` (previewed: only HANDOFF.md and HISTORY.md conflict)?
+  Utility step 1's two readings (PLAN-utility "Step 1": the brain's style in its own file; the HP row on the graded
+  stretches together)? Was Beeperz's Critical Throw 0 in the recorded captures too (`profiles/recorded/`)?
+
+## 2026-12-13 - the bot's rate built and merged; 2b-0's nine lines answered (moved from HANDOFF.md)
+From "Decided by the user":
+- **2026-12-10, the bot's rate:** the live bot looks 30 times a second, a variable (`--bot-fps`, a divisor of 60; only
+  30 gated); recordings stay 60. **Built and merged: `bot-fps` is in `dev` (c1f8f2b, 2026-12-11) and from it in `motor-build` (57338d4);** its own state and what it left open: `docs/prompts/bot-fps.md`, "State", and Open items.
+From "Waiting on the user" (answered 2026-12-13: "yes all points approved" - PLAN-utility, "2b-0, measured", "The user's answers"):
+- **To answer: PLAN-utility "2b-0, measured", proposal lines 1-9** (the band and its numbers, the body test, the
+  moment, the near end and punch zone kept, the tracker's rectangle kept, the footage `--label star-shape`); the sheets:
+  `F:\dev\maple-corpus\work\utility-plan\step2b0\sheet_over_A_hit_band_none.png`, `sheet_named.png`.
+
+## 2026-12-13 - PLAN-utility 2b-0's first build stop, the moment (moved from HANDOFF.md)
+START HERE's title was: "PLAN-utility 2b-0's build STOPPED at its first check - the user's word on the moment, then the build again".
+Row 4a's status ended: "The 2b-0 build STOPPED 2026-12-13 at addition A, nothing built in neuro/ ("2b-0, the build"): the band taken at the key-down + each capture's own `us.takeoff_lag_s` is worse than the best moment on all three captures (236 / 242 against 240, 70 / 72 against 74 / 74, 912 / 938 against 917 / 942; `tools/brain/star_lag.py`). NEXT, on `utility-build`: the user's word on the moment and on a jump-shot's rise (Waiting on the user); the 2b-0 build again from part d (Opus, high); then 2b-1b, the damage plan, 2b-2, 2c, step 3" - its prompt: PLAN-utility.md, "Session prompts" ("step 2b-0, the build").
+Waiting on the user held: "**To answer: PLAN-utility "2b-0, the build", "For the user"** - (1) the moment the band is taken at: the registry's lag as measured, the lag less a frame, or the attack key's own lag measured first; (2) a jump-shot's rise: the curve at the chord's offset, or less the take-off lag." Answered 2026-12-13: 1 (b), the lag less a frame; 2, the curve at the chord's offset (PLAN-utility "2b-0, the build", "The user's answers").
+
+## 2026-12-14 - PLAN-utility 2b-0: the close's stop and its four questions (moved from HANDOFF.md)
+
+The close, 2026-12-14 ("2b-0, the close"): STOPPED at its parts g and h. The arena's fall, traced: a moving jump-shot from a standing start, `_room` judged it from `x_cast` and the gesture walked 45 px more before its take-off - not 2b-1b's item as written, and on 2b-1's code too (310 of 1,605 moving hops take off more than the 30 px margin past `x_cast`). The arena's game by the band BUILT (`tests/arena.py`, uncommitted, its tests green): no run falls, "casts at nothing" MISSED on 6 of 9 runs (JenkinsJob2 0.159-0.200 against 0.1045; of 437 dry casts 179 = the rise at the attack key off the one forecast rise, 124 = our x past `x_cast`, 86 = the mob's own walk), JenkinsJob2 waits with a mob on it 159-405 s of 600 (the suite: 1,009 passed, 3 failed - the two arena runs over the limit and the final state's strict `stuck` mark, which now passes -, 1 expected; tick 16.6 ms, not moved). NEXT, on `utility-build`: the user's word on the close's four points (Waiting on the user); then the close's continuation (the plan manager writes its prompt from the answers; the worktree is NOT clean, as expected: the build's ten files, `tests/arena.py`, `tools/brain/arena_fall.py` and `arena_air.py`); then 2b-1b, the damage plan, 2b-2, 2c, step 3** | PLAN-utility.md, "2b-0, the close", "For the user"; the continuation's prompt: not written yet
+
+- **To answer: PLAN-utility "2b-0, the close", "For the user"** - (1) the arena's fall is a gap of its own (`_room` judges a moving hop from `x_cast`; the gesture walks up to 45 px more before its take-off, from a standing start too): a fifth item on 2b-1b's list, or fixed in the close, test first; (2) with the arena's game by the band "casts at nothing" is MISSED on 6 of 9 runs and the suite fails on it: the band's arena committed with strict expected-failure marks naming the owners (2b-1b, the timed attack key's design item, PLAN-damage), or the arena back to the rectangle for the commit, or the close waits; (3) the moment the arena takes the attack key (the key-down + `us.takeoff_lag_s`): as built?; (4) 2b-2's list: three cuts proposed, each by the user's word. Promised by the user, blocking nothing: the `--label star-shape` footage ("2b-0, measured", line 9).
+
+## 2026-12-14 - 2b-1b's continuation: the stop and its five questions (moved from HANDOFF.md)
+
+## START HERE (2026-12-14): PLAN-utility 2b-0 is CLOSED by the user; **2b-1b (the forecast and the turn mark) is BUILT with its sixth change (a turning shot judged from where its own turn tap has walked us), UNCOMMITTED in the `utility-build` worktree, and its continuation STOPPED at the gates on two counts** - (1) the open loop's rows 1 and 2 are lower than the accepted ones (the side 426 -> 419 of 584, offered 451 -> 443 of 569; the kind 309 -> 310): 8 casts, all the user's walk-past-then-turn; (2) under the build's own fit the arena's JenkinsJob2, seed 1, stands under a mob for 541 s (46 casts) and three arena tests fail on that run (the suite: 3 failed, 1,020 passed, 2 expected failures; tick 16.6 ms, not moved). The row the step is gated on fell: "our x / both" 101 -> 44 dry casts (a turning jump-shot in place 59 -> 1). No commit, no live run; the numbers and five questions for the user: PLAN-utility.md, "Steps 2a-2c", the block "2b-1b, the continuation". After the user's word: a second continuation (Opus, high; branch `utility-build`; its prompt is written by the plan manager from the answers) - the marks or not, the commit, then the live 10 minutes with video; then the damage plan session, 2b-2
+
+- **2b-1b's continuation (2026-12-14), five answers** (PLAN-utility "2b-1b, the continuation", "For the user"): (1) the open loop's rows 1 and 2 accepted as measured (419 / 443 / 310; the 8 lost casts are the user's walk-past-then-turn; the session's advice: accept) or the sixth change set aside (back to 426 / 451 / 309 and 101 dry casts); (2) JenkinsJob2's seed 1, the stuck case (PLAN-damage's) taking a whole arena run - the three failing cases marked as strict expected failures naming PLAN-damage and the build committed, the build committed with 2b-1b's style kept (advised against), or the build waits uncommitted for the damage plan; (3) the body's slide after a walk key's up (the turning forecast errs 15-19 px long when we were walking away; no fact for it) - 2b-2's list, the damage plan's input, or footage to measure it; (4) the session's four readings of the sixth change; (5) the live run waits for (1) and (2). **Do not `git checkout` or clean the `utility-build` worktree: the build stands uncommitted in it** (9 changed files and 2 new tools; the style files: `F:\dev\maple-corpus\work\utility-plan\step2b1b\user.brain.before2b1b.json`, `user.brain.fit2b1b.json`, `cont\user.brain.fitcont.json` = the one in the worktree). `origin/dev`'s HANDOFF.md is the plan manager's copy.
+
+## 2026-12-17 - 2b-1b's first live run and its five questions (moved from HANDOFF.md)
+
+START HERE (2026-12-14): PLAN-utility **2b-1b (the forecast and the turn mark, six changes) is COMMITTED and pushed on `utility-build` (1875f3f, c1bbbe4; the plan's numbers c704f06); its live run STOPPED at the gate - rows 2 and 3 of step 2's seven MISSED on a run that says little** (`runs\v2\utility_step2b1b`, 609 s: no mob on the screen for 307 s running, 72 casts against 2b-1's 229; row 2 = 0.250 against 0.124, 12 of its 18 dry casts at a mob the star in flight was about to kill; row 3 = 0.042 against 0.04 on 10 gaps). The suite: 1,020 passed, 4 expected failures, 1 unexpected pass, 0 failed; tick 16.3 ms, not moved. JenkinsJob2's four arena tests carry a NON-strict expected-failure mark owned by PLAN-damage (the user, 2026-12-14); the open loop accepted at 419 / 443 / 310. Live the stuck case is short (no wait of 2 s with a mob on us; the arena: 541 s) - what the user saw is the dead zone (no shot offered within 87 px: seven waits of 2.1-3.5 s) and stars over small mobs. The numbers and five questions: PLAN-utility.md, "Steps 2a-2c", the block "2b-1b, the commit and the live run". After the user's word: the live 10 minutes again (Opus, medium; the same command into a new folder, read by the run-analyst beside this run's `analyst\`) or the close; then the damage plan session, 2b-2
+
+- **2b-1b's live run (2026-12-14), five answers** (PLAN-utility "2b-1b, the commit and the live run", "For the user"): (1) the run made again when the map is ours alone (the session's advice; `neuro run runs\v2\utility_step2b1b_2 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video` from the `utility-build` worktree with the main folder's python) or accepted with rows 2 and 3 MISSED; (2) a cast decided at a mob the star in flight kills (12 dry casts) - fixed before the baseline, the damage plan's, or 2b-2's list; (3) the dead zone (no shot within 87 px) and jump-shots over a 34 px snail held by the band's edge (19 of 64 casts inside the band had no reaction) - the damage plan's input?; (4) `test_the_arenas_approach_holds_its_walk_key` reads JenkinsJob2's run and is marked - should it read the reference's run and gate again (not checked); (5) the word on the six items and the close of 2b-1b. Found, not fixed: a potion key inside a held attack ends the hold and the brain counts a re-cast; the brain has nothing that goes looking for mobs (step 3's); `x_move`, `x_turn`, `x_back` and the turn mark are not in the tick record. The `utility-build` worktree is clean. `origin/dev`'s HANDOFF.md is the plan manager's copy.
+
+The order table, row 4a, its end: **2b-1b: COMMITTED (c1bbbe4); its live run stopped at rows 2 and 3 (START HERE; the plan, "2b-1b, the commit and the live run").** NEXT, on `utility-build`: the user's five answers (Waiting on the user); then the live run again or the close, the damage plan, 2b-2, 2c, step 3**
 
 ## 2026-12-11 - PLAN-motor M2 under its approved gate, before its close (moved from HANDOFF.md)
 Row 4a's status:
@@ -5213,6 +5278,343 @@ The title: START HERE (2026-12-13): PLAN-utility 2b is SPLIT - 2b-1 (the box at 
 ## 2026-12-14 - the landing fix's first question, answered (moved from HANDOFF.md)
 - **The landing fix, one answer (2026-12-14; PLAN-utility "2b-1b, the forecast at the landing", "For the user"):** (a) fix `x_cast`'s walk-key-down branch for the in-place and ground shots (carried to the landing, or the measured ground slide on the ground; whether `x_cast`'s other readers keep it as it stands is part of it), test first, then the prompt's parts c-d; or (b) put it on 2b-2's list. On (a) the prompt in the plan is re-run with that branch in scope.
 - The user's answer (2026-12-14): "(a) Fix it now" - built in the session after (PLAN-utility "2b-1b, the forecast at the landing, the fix").
+
+## 2026-12-15 - PLAN-card-perception.md as it stood before its rewrite (the layout of 2026-11-30 + the first-cut damage report of 2026-12-08)
+Moved here word for word when the plan was rewritten for the MS2130. Its design questions are answered in the new plan;
+its 16 guessed card models do not hold for the real card.
+
+# PLAN-card-perception - TO BE REWRITTEN (the user, 2026-12-15; the layout of 2026-11-30 below)
+
+**This layout is replaced.** It was written before the card was here. The new plan session rewrites this file from
+`docs/prompts/card-perception-plan.md`: do not execute the steps below or run the session prompts at the end. What still
+counts: the first-cut damage report's tools and method ("Findings"), and "What the code shows today". The other version,
+for the old MJPEG card (branch `card-plan`), is never merged: kept as reference until the new plan is approved.
+
+**What it is for (the user, 2026-11-30):** perception made modular - "1 perception when running on host, 1 for
+running with low quality card and possible a third one with a good quality card, while keeping tracking and all the
+rest intact." The card is the HDMI capture card of PLAN-second-pc.md (the challenge server on a second PC; this PC
+sees it only through the card). **The user's card today is an MS2109** (USB id `345F:2109`, read 2026-11-30; its
+modes by ffmpeg: 1920x1080 as MJPEG up to 60 a second, uncompressed YUY2 only up to 10 a second at 1080p): MJPEG
+only at a usable rate = PLAN-second-pc's stop rule 1. This plan's "cheap card" is the MS2130 (1080p60 YUY2,
+uncompressed) or better; the MS2109 is not planned for (its losses change with every frame: no `card()` can undo them).
+
+**This file is a layout, not yet a plan by the rules of CLAUDE.md:** its steps, gates and stop rules are drafted from
+reading the code; no prototype has run. The planner session (Fable, max; prompt at the end) measures first, then
+fixes the numbers marked "to measure", may merge, split or reorder steps, and sets the status to PROPOSED for the
+user's OK. Nothing is built in `neuro/` before that OK.
+
+## Before this plan: from PLAN-second-pc.md
+- **P1** (the picture, still): the card's chip, its formats, frames a second really delivered, the colour error
+  against test PNGs, 1:1 or scaled. Step 1 is built on its grabs.
+- **P4** (the delay, key to picture): the number every card frame's time is corrected by (step 4).
+- **Stop rule 1 of PLAN-second-pc** (MJPEG only, under 50 frames a second, or scaled) stops this plan too: the user
+  chooses another card first.
+
+## Words
+- **Host**: the game on this PC, grabbed by dxcam: native RGB, exact pixels. Today's perception.
+- **Cheap card**: a card that does not give RGB 4:4:4 - the MS2130's YUY2 (4:2:2: brightness for every pixel,
+  colour once per two pixels in a row), its RGB<->YUV conversion and possibly limited range (16-235).
+- **Good card**: a card that gives RGB 4:4:4 at 60 frames a second, 1:1.
+- **`card()`**: step 1's model of what the card does to a native frame (native RGB in -> what the card delivers out).
+- **Frame source**: where frames come from, with each frame's shown-at time (the time it was on the second PC's
+  screen) and a picture profile (exact / card model).
+- **Backend**: frame -> `FrameFacts` + the evidence bitmaps (`track/evidence.py`). Two backends: **exact** (today's)
+  and **card** (steps 5-6). The good card = a card frame source + the exact backend with a calibrated tolerance.
+- **The memory part**: everything that remembers across frames - the trackers (`track/`), `world.py` while it lives,
+  the HUD smoothing. It reads only facts and evidence.
+- **Simulated footage**: the bank's native captures passed through `card()`.
+
+## Decided (the user, 2026-11-30)
+- The tracker, the events, the brain and the Motor stay as they are. A backend is a drop-in: the same `FrameFacts`
+  fields with the same meaning, the same two bitmaps. **Any change to tracker code is a numbered finding the user
+  approves** (step 8), never a quiet patch.
+- Host play does not change: the exact backend gives identical facts and tracks after the split (step 3's gate).
+
+## What the code shows today (read 2026-11-30, branch `tracker-build` 56094a6)
+- `perception/perceiver.py` mixes the readers (frame -> readings) and the memory (World, MobTracker, Us, Players,
+  Spawns, the HUD pairs) in one class.
+- Every reader compares exact pixels: the scene camera, D (`scene.Scene.diff`, tol 4), the fit (`fit.py`, "within
+  tol"), drops (`drops.py:50`, "native pixels are exact (+-4)"), clouds (`clouds.py`, `scene_tol`); the HUD digits,
+  the hotkey reader (`slots.py`, pixel-exact), the tag templates (`selfpos.py`, `tags.py`), the HP meters' green.
+- The tracker's only pixel comparison is the evidence's live source (`track/evidence.py:125, :214`:
+  `|frame - expected| <= tol`) - perception code that lives in `track/`. Everything else in `track/` reads facts.
+- Frame times are "now" at the grab (`capture.Screen.grab`); the event windows (the star's flight +-0.12 s, meter
+  falls, HUD steps) depend on them.
+
+## Steps (one executor session each, Opus, medium unless the planner says otherwise)
+
+| # | Step | Needs the card | Can run beside PLAN-second-pc |
+|---|---|---|---|
+| 1 | The card model `card()` | P1's grabs only | after P1 |
+| 2 | The damage report on simulated footage | no | yes |
+| 3 | The seam: frame source / backend / memory | no | yes |
+| 4 | The card frame source | yes | after P4 |
+| 5 | The card-matched comparison (scene camera, D, fit, drops, clouds, evidence) | no | yes |
+| 6 | The fixed-picture readers (HUD, slots, tags, meters, Lie Detector, minimap dot) | no | yes |
+| 7 | Real card footage graded | yes | - |
+| 8 | Tracker thresholds, each one approved | yes | - |
+
+### Step 1 - the card model
+Find exactly what the card does, from P1's grabs of test pictures shown full screen on the second PC (colour bars, a
+ramp of every level per channel, 1 px lines and text, saved native game frames): the conversion matrix (BT.601 or
+BT.709), full or limited range, how the colour is halved (which pixel of a pair, averaged or taken, any filter),
+offsets and rounding. Written as `card(frame)` in `tools/hw/` (numpy and torch, the same answer).
+**Gate:** on frames not used to fit it, simulated against real card frames: p99 error <= 2 levels a channel, max
+<= to measure; the game frames' error no worse than the test pictures'. Missed: the card does something not modelled
+- stop with the numbers (the residual's picture).
+
+### Step 2 - the damage report
+Pass the bank's native captures through `card()` (the 30-minute Line 1 capture, the two assassin captures, the
+multi-hit one; their kept replays are the reference) and replay today's perception and tracker on them unchanged.
+Per reader, its loss against the exact run: the scene camera's lock and share, D's unexplained share, the fit's mobs
+found / missed / false, drops, HUD digits, hotkey slots, our tag and players' tags, HP meters, the Lie Detector, the
+minimap dot; then the trackers' graders (`gate.py`, `replay_events.py`, the mobs / drops / players replays).
+**Gate:** the table, nothing to pass - it decides which readers steps 5-6 rework and how (a reader that loses
+nothing is left alone). **Stop rule 2** if the scene camera cannot lock on simulated frames.
+
+### Step 3 - the seam
+Split `Perceiver` into a frame source (dxcam today; a frame and its shown-at time), a backend (frame -> `FrameFacts`
++ evidence; the readers and the GPU work) and the memory part. The evidence's live source moves into the backend
+(the tracker keeps the `Evidence` interface). A backend is chosen by a profile: `exact` (default) or `card`.
+**Gate:** on host footage the exact backend gives identical facts and tracks (`gate.py`, the kept replay's facts
+byte for byte on the 23 captures); pytest green; bot speed within noise of its last number. **Ordering, to settle
+with the user:** PLAN-utility step 7 rewires the trackers (`world.py` deleted); this step goes after it, or is built
+so that step 7 does not undo it.
+
+### Step 4 - the card frame source
+Grab the card's raw YUY2 (no conversion by the driver), convert it with step 1's model, cut the 1366x768 game window
+out of the 1920x1080 desktop 1:1 (found once, checked every few seconds), each frame's time = its arrival - P4's
+delay. A `record` through the card files into the bank with a `card` label and its picture profile.
+**Gate:** the window found 1:1 (no column or row off, as `capture.game_columns` checks today); frames a second as P1
+measured; dropped / repeated frames counted; the shown-at time checked against P4's jump take-off test (to measure).
+
+### Step 5 - the card-matched comparison
+One comparison core for the scene camera, D, the fit, drops, clouds and the evidence: the expected scene passed
+through `card()` before it is compared, brightness compared tightly and colour loosely (the tolerances measured in
+step 1). The approach is the planner's to prototype first (comparing in YUV, or the expected scene re-made through the
+card in RGB, and their GPU cost).
+**Gate on simulated footage:** the scene camera's lock, mobs found and drops within to measure of the exact run (step
+2's table is the before); the evidence bitmaps agree with the exact run's on to measure % of pixels; ms a tick within
+the margin the user sets. Its losses, if any, listed with frames.
+
+### Step 6 - the fixed-picture readers
+The readers that match drawn pictures: HUD digits, hotkey slots, our tag and other players' tags, the HP meters, the
+Lie Detector, the minimap dot. Each template passed through `card()` (or a reader made tolerant where step 2 shows it
+must be). Only the readers step 2 found losing.
+**Gate on simulated footage:** each reading agrees with the exact run on the same frames >= to measure (proposed
+99.5 %); a wrong reading (not "unreadable") <= to measure. HP / MP / EXP misreads matter most: the events read them.
+
+### Step 7 - real card footage graded
+The user records on the second PC through the card (a map the bank holds; the assassin on Ant Tunnel IV, the
+reference recording's map). A kept replay of it in its own folder; the tracker's graders run on it. **The pairing
+trick, the planner checks it first:** this PC's display mirrored to HDMI and grabbed by the card on this same PC gives
+every frame twice, exact and through the card, at the same moment - a perfect pair; if the mirror is 1:1, step 7 is
+graded on pairs.
+**Gate:** each grader within to measure of the paired exact run (or of the same map's local capture, unpaired); every
+gap listed with its frames.
+
+### Step 8 - tracker thresholds
+Only where step 7 shows a limit tuned on exact pixels fails on the card (the share of a body that must show the
+scene, the wait under cover, the kind vote). Each change is a numbered finding with its numbers; the user approves it
+before it is built; per-backend values in config, the host's unchanged.
+**Gate:** step 7 re-graded: its gaps closed or accepted by the user; host numbers identical.
+
+## Stop rules
+1. PLAN-second-pc's stop rule 1 (the picture lossy beyond use): this plan does not start.
+2. Step 2: the scene camera cannot lock on simulated frames - stop, the user decides (another card, or a camera
+   from the minimap only).
+3. Step 3 changes a single fact or track on host footage: stop.
+4. A step's ms a tick beyond the margin the user sets: stop with the numbers.
+5. Any change to tracker code not approved by the user: stop.
+6. No workaround for a missed number: it is a finding, written down as it is (as PLAN-second-pc rule 6).
+7. A new kept replay goes into its own folder, never over one a plan's numbers were measured on.
+
+## Ideas to measure (the user, 2026-11-30)
+1. **The bands.** Perception looks only in bands over the platforms that hold mobs: from each platform up to the
+   tallest mob's height + a jump's height (from the map's graph and the camera; flying mobs, ropes and the Lie
+   Detector window are outside it and need their own rule). For every backend, host included: fewer pixels a tick,
+   no false mobs in far scenery. It does not reduce a card's loss inside the band.
+2. **The MS2109 kept in play with a band detector.** The user's bet: the mobs' sprites, compressed or not, matched on
+   brightness inside the bands with a looser tolerance, are found through MJPEG ("come on it's a snail"). The fuller
+   form: the whole expected frame re-compressed with the quantization tables each MJPEG frame carries, compared on
+   the same 8x8 grid. What the tracker needs beyond "found" decides it: the feet within ~3 px (graph `stand_tol`), the
+   kind of look-alikes, the die / hit pose and its timing at the card's real frame rate, the HP meter's green share
+   (colour, squeezed hardest by JPEG), the cover / gone evidence (block-coarse).
+3. **The mirror test** (before step 1, on any card): this PC's display duplicated into the card over HDMI; the same
+   moments grabbed by dxcam (exact) and by the card. Measures: the card's real frames a second at 1080p MJPEG and YUY2;
+   whether the MJPEG tables change frame to frame; the residual of the exact frame re-compressed with the card's own
+   tables against what it delivered (brightness, colour); then idea 2's band search graded on the pairs - mobs found,
+   feet error px, poses right, meters read. Decides whether the MS2109 is a backend or only a test card.
+4. **Filter both sides instead of copying the encoder** (the user, 2026-11-30): the frame AND the expected scene with
+   the candidate sprites go through the same filter, then the usual subtraction and fit. Black point / range = a fixed
+   per-card calibration; a blur (Gaussian, or 2x2-8x8 averages) removes what JPEG / 4:2:2 damaged on both sides alike,
+   with no knowledge of the card's tables (fits the MS2109 and the MS2130); edge / normalized-correlation matching
+   for the kind and pose. Never sharpening (it grows the artifacts). The mirror test grades it against idea 2's
+   re-compression on the same pairs; the simpler wins if its numbers hold.
+
+## Not in this plan
+- A live hunt through the card: it needs the Leonardo sender, which PLAN-second-pc leaves to the amended PLAN-motor.
+- The good card beyond step 4's source + the exact backend + one grading run (no separate backend for it).
+- Wide maps, the CPU mode, anything of the trackers' own open items.
+
+## Open questions for the planner to bring to the user
+1. The order against PLAN-utility (step 3 against utility step 7) and against PLAN-motor.
+2. The ms a tick margin the card backend may cost.
+3. Whether the second PC's game graphics settings match `.claude/rules/perception.md` (they must; PLAN-second-pc's
+   setup says so).
+4. Which footage the user records through the card for step 7, and whether the mirrored-display pairing is usable.
+
+## Session prompts
+**The planner (Fable, max), after PLAN-second-pc's P1:** "Read PLAN-card-perception.md (a layout of 2026-11-30) and
+PLAN-second-pc.md with P1's findings. Prototype before you write: fit `card()` on P1's grabs (step 1's gate), run
+today's perception on simulated footage of two bank captures (step 2's table, a first cut), prototype the
+card-matched comparison on one capture (its loss and ms), and check the mirrored-display pairing if the card is
+here. Then rewrite this plan with measured gates, stop rules and one executor prompt a step; status PROPOSED. Build
+nothing in neuro/. Ask the user the open questions."
+
+**The MJPEG prototype (Fable, max; before the planner above, on the MS2109 the user has now):**
+```
+Read PLAN-card-perception.md (the layout and "Ideas to measure" 1-4), PLAN-second-pc.md (P1, stop rule 1) and
+.claude/rules/perception.md. Your job: find out, by prototype and numbers, whether today's perception design runs on
+the user's MS2109 (USB 345F:2109) through its 1080p MJPEG stream - and which comparison makes it work. Build nothing
+in neuro/: prototypes in tools/hw/, outputs in F:\dev\maple-corpus\work\card-mjpeg\ (its own folder).
+
+The design under test (agreed with the user 2026-11-30): the method stays - scene model -> the expected frame ->
+subtraction -> the unexplained blobs -> the fit tries every kind / pose / facing of the map's mobs -> the best
+explanation wins -> the trackers unchanged. Only the comparison changes, mostly on brightness, colour as a coarse
+check, edges counted per 8x8 block. Two comparisons to grade against each other:
+  A. FILTER BOTH SIDES (idea 4): the frame and the expected scene + candidate sprites through the same filter
+     (range / black-point calibration, then a blur - Gaussian or 2x2..8x8 averages); never sharpening.
+  B. RE-COMPRESS (idea 2): the expected frame + candidates JPEG-encoded with the quantization tables of the frame
+     that came in, on its 8x8 grid, then compared.
+Plus the bands (idea 1) as an optional mask: graded with and without.
+
+1. The mirror setup (the user supplies it; ask for it first): this PC's graphics output -> HDMI -> the MS2109,
+   Windows duplicating the display. Check before anything: the desktop is 1920x1080 on the card's side, the game's
+   client area is 1366x768 native and 1:1 in the card's frame (find its offset), the graphics settings as the rules.
+   Changing the desktop must not break the log's "1366x768 native (no resize)": if it does, stop and ask.
+2. The card measured (P1 for this card): frames a second actually delivered at 1920x1080 MJPEG (and YUY2 at its 10),
+   over 10 minutes: gaps p50 / p99 / max, repeats; whether the MJPEG quantization tables change frame to frame
+   (read them from the raw packets - ffmpeg -c:v copy or dshow raw); the decode cost per frame (CPU, nvjpeg).
+   Stop rule 1 of PLAN-second-pc applies: report it, the user decides whether to go on.
+3. The pairs: the user plays a few minutes on a map the bank holds (Ant Tunnel IV, the assassin; nothing is sent to
+   the game) while dxcam and the card grab the same moments. Pair each card frame with its dxcam frame by content
+   (the card is late by its delay: measure it, it is P4's first number). Keep the pairs.
+4. The residual: on the pairs, the card's frame against the exact frame passed through A and through B - per pixel
+   brightness / colour error, p50 / p99 / max, flat areas vs edges; how much of B's residual is the card's encoder
+   against ours.
+5. Background subtraction: on pairs with nothing new (or the scene model's own expected frame), the share of pixels
+   falsely "not background" under A and B, against today's on the exact frame. On pairs with mobs, how far the
+   unexplained blob spreads past the exact one.
+6. The fit and what the tracker needs (the decisive table), A vs B vs the exact frame, on the same pairs, graded
+   against the exact run (and by-eye labels where the exact run is unsure): mobs found / false; feet error in px
+   (the graph's stand tolerance is 3 px: p50 / p90 / max); kind right on the look-alikes (Horny / Zombie Mushroom);
+   die / hit pose and its time at the card's real frame rate; facing; the HP meter's green share; the evidence
+   ("the scene shows here") agreement per pixel and per block. Then the other readers, short: HUD numbers, hotkey
+   slots, our tag and players' tags, drops, the minimap dot, the Lie Detector's window if one is on the bank's frames.
+7. Cost: ms a tick for A and B on 60 a second of simulated footage (never judge speed on the card's rate).
+
+Then write in PLAN-card-perception.md, "Findings": the numbers of 2-7, A against B, the bands' effect, and one line
+per reader - holds / degraded (by how much) / broken. End with a recommendation in one paragraph: the MS2109 as a
+backend (with A or B), or a test card only (wait for the MS2130 / a 4:4:4 card), and what that changes in the steps.
+Rules: measure before you conclude, no workaround for a missed number (it is a finding), one GPU job at a time while
+a speed number is measured, ask the user game questions directly. Report in plain technical English.
+```
+
+**An executor (Opus), per step, after the user's OK:** written by the planner (or the plan manager) when the plan is
+approved.
+
+## Findings
+
+### A first-cut damage report, no card (2026-12-08; step 2 with a generic model in place of the fitted `card()`)
+Asked by the user before starting PLAN-motor: does a YUY2 card invalidate the bank or the plans above perception? A
+subagent passed bank frames through a generic 4:2:2 model and replayed today's perception and tracker unchanged.
+Scripts `tools/hw/cardsim_*.py` (untracked on 2026-12-08), outputs `F:\dev\maple-corpus\work\card-sim\` (tables,
+simulated dumps, graders' logs, `crops\`). **The model is not a card** (no wider chroma filter, no driver rounding, no
+range mismatch, no scaling, no timing): the real `card()` of step 1 replaces all of it.
+- **The model:** RGB -> YCbCr -> one colour value per pixel pair -> uint8 -> RGB. 16 variants: BT.601 / 709, full /
+  limited range, the pair's colour = the average (`avg`) or the left pixel's (`left`), rebuilt by repeating (`rep`)
+  or by linear interpolation (`lin`). numpy = torch bit for bit.
+- **The pixels** (200 frames of `20261126_202434_4#0`): 70 % of this art's pixels are edge pixels; 30-57 % of all
+  pixels move by more than the scene tolerance of 4 (`avg` 53-57 %, `left` 30-33 %); flat areas by 1-3 levels at
+  most; edges p99 14-34, max 255. Matrix and range change almost nothing: **how the colour is halved and rebuilt
+  decides everything**, and that is unknown until the card is here.
+- **The scene camera** (Ant Tunnel IV): lost on 3,582-3,599 of 3,600 frames with `avg-rep` (full capture: 23,466 of
+  23,537), locked on every frame with the other 12 variants, position error 0. Its landmarks are edge pixels: the
+  share matching within tolerance 4 falls from 0.84 to 0.16 (`avg-rep`; the camera's floor is 0.2), 0.23-0.31
+  (`avg-lin`), 0.44-0.53 (`left`). At tolerance 8 every variant is at 0.50 or more and the best offset is the true
+  one on 40 of 40 frames: the place is still in the picture, the exact comparison is what fails. On Line 1 the same
+  `avg-rep` locks: the result changes with the map.
+- **With a camera, the code unchanged:** the share of pixels explained 0.94 -> 0.60-0.63 (`left`), 0.36-0.39
+  (`avg-lin`); mobs matched 88-93 % (`left-rep`, with one mob fitted twice 1 px apart: 17,985 same-kind pairs within
+  6 px against 838), 56-77 % (`left-lin`), 34-46 % (`avg-lin`); drops found on 0.6 % of sightings; hotkey slots
+  unreadable on 100 %; HP meters: 4,220 of 4,631 found, the fill lost on 1,485 of 3,850; players' tags 80-89 %; the
+  minimap dot 0.3 px off (4.7 map px); HP digits unreadable in 2 of 16 variants; MP, EXP and our own tag hold in
+  every variant. **No reader returned a wrong value** - they fail as unreadable (but 0.3-2 % of matched mobs change
+  pose, stand <-> move).
+- **The tracker's graders** (exact / `601-full-left-rep` / `709-lim-avg-rep`, the primary capture): mobs found 97.5 /
+  93.2 / 4.3 %; the id kept across a cover 86.6 / 64.4 / 20.5 %; one id for life 90.8 / 67.8 / 95.8 %; a death
+  noticed p90 0 / 0.69 s / -; confirmed drops 179 / 0 / 0; deaths 249 / 301 / 0; casts and the HUD's MP / HP steps
+  identical in all three.
+- **What it says for this plan:** stop rule 2 is met by 4 of the 16 variants on Ant Tunnel IV - for the code as it
+  is, which steps 5-6 replace; whether a card-matched comparison recovers the losses is not measured here. Step 1's
+  first question on the real card is the colour's halving and rebuilding. Steps 5-6 are not worth building on a
+  guessed model: the variants differ too much.
+- **Found beside it:** some "players' tags" of the exact run are the chat notice "You received EXP (+41)" (frames
+  14459-14464, box 1226,602,139,19); `replay_events.cache` silently takes `work\track-plan\meter\read_<cap>.pkl`
+  when one exists, also for a new kept replay; `cache.chains` writes `chains.pkl` into the kept replay's folder when
+  it is missing. Not measured: the Lie Detector (never on screen), clouds and movers, the players' by-eye grader.
+
+## Status
+PROPOSED as a layout 2026-11-30. Waits on PLAN-second-pc's P1 (and P4 for step 4), then the planner session.
+
+## 2026-12-15 - row 4c before the card plan's rewrite, the lie-record line (moved from HANDOFF.md)
+| 4c | **The card perception plan, rewritten** for the MS2130 (worktree `.claude/worktrees/card-p1`, branch `card-p1` off `dev`, pushed): the scope is the challenge server only, at a stable 30 looks a second at the very least (the user, 2026-12-15). P1's findings, the card's exact model and the footage through the card (`walk3.mkv`, `farm2.mkv`) are in PLAN-second-pc.md on that branch. Can run beside the damage plan session, not while one of them measures speed on the GPU | Fable, max | **ready to start** | `docs/prompts/card-perception-plan.md` |
+- **`lie-record` is gone** (here and on origin): f907df9 (serve records every Lie Detector, unmerged) is on no branch -
+  `git branch lie-record f907df9` keeps it, on the user's word; `docs/prompts/lie-detector-miss.md` names its worktree.
+
+## 2026-12-17 - card perception, step 1 (moved from HANDOFF.md)
+| 4c | **The card perception** (PLAN-card-perception.md, rewritten 2026-12-15 for the MS2130 on branch `card-p1`; the prototype `tools/perc/card/`): the expected picture goes through the card's filter, not the card's picture back. 4 steps: 1 the card's raw frames, 2 the scene side, 3 the readers and `serve --card --observe`, 4 live footage graded. Steps 1-3 beside PLAN-utility (branch and worktree `card-build`, made off `utility-build` with `card-p1` merged in), not while one of them measures speed | Opus (1: medium, 2-3: high, 4: medium) | **APPROVED by the user 2026-12-15** (the 4 answers: the plan, "Decided by the user"; the speed gate is a limit on the card version's own speed, from measured runs). **The delay session is DONE (2026-12-16; PLAN-second-pc, P4):** key -> card frame 90 ms p50 on 2026-12-15, 107 then 70 on 2026-12-16 (the cause of the drop not known; the second PC's share about 25-62, the card's about 40, the board's 5); the user plays by `tools/hw/card_view.py` (93 ms to the screen, ffplay 112); PyAV reads the card evenly. **NEXT: step 1** (the card plugged in, the user about 20 minutes at the second PC); the plan manager runs beside it. Added to step 1: the keys played through `neuro forward` go into the card's recording (today forward logs none). Prototype: today's code loses the camera on 12,299 of 12,300 frames; through the card the camera is held on every look of 8.8 min of real footage, 221 of 231 labelled mobs found, casts and deaths as the exact replay, +2-3.5 ms a tick (Ant Tunnel IV p99 28.6 ms) | `PLAN-card-perception.md`, "Session prompts" |
+- **Card perception, step 1 (to start; the prompt: the plan's, in the `card-build` worktree):** about 20 minutes at the second PC when it asks: the game started again and the output checked (1920x1080, 60 Hz, RGB, full range), 3 x 60 presses into Notepad (does the 70 ms hold?), the game window dragged to 3 places, 20 s each, the 10-minute live read, 100 presses through `neuro forward`, 2 minutes of play by the recorder's window.
+- **`card-p1`** (worktree `.claude/worktrees/card-p1`, pushed): the card's measurements, the prototype, the plan; the plan manager's folder; to merge into `dev` on the user's word. **`card-build`** (worktree `.claude/worktrees/card-build`, pushed): off `utility-build` 378be5b + `card-p1`: the plan's steps. `card-plan` (the old card): deletable, the plan is approved.
+
+## 2026-12-17 - 2b-1b's first live run and its five questions (moved from HANDOFF.md)
+
+START HERE (2026-12-14): PLAN-utility **2b-1b (the forecast and the turn mark, six changes) is COMMITTED and pushed on `utility-build` (1875f3f, c1bbbe4; the plan's numbers c704f06); its live run STOPPED at the gate - rows 2 and 3 of step 2's seven MISSED on a run that says little** (`runs\v2\utility_step2b1b`, 609 s: no mob on the screen for 307 s running, 72 casts against 2b-1's 229; row 2 = 0.250 against 0.124, 12 of its 18 dry casts at a mob the star in flight was about to kill; row 3 = 0.042 against 0.04 on 10 gaps). The suite: 1,020 passed, 4 expected failures, 1 unexpected pass, 0 failed; tick 16.3 ms, not moved. JenkinsJob2's four arena tests carry a NON-strict expected-failure mark owned by PLAN-damage (the user, 2026-12-14); the open loop accepted at 419 / 443 / 310. Live the stuck case is short (no wait of 2 s with a mob on us; the arena: 541 s) - what the user saw is the dead zone (no shot offered within 87 px: seven waits of 2.1-3.5 s) and stars over small mobs. The numbers and five questions: PLAN-utility.md, "Steps 2a-2c", the block "2b-1b, the commit and the live run". After the user's word: the live 10 minutes again (Opus, medium; the same command into a new folder, read by the run-analyst beside this run's `analyst\`) or the close; then the damage plan session, 2b-2
+
+- **2b-1b's live run (2026-12-14), five answers** (PLAN-utility "2b-1b, the commit and the live run", "For the user"): (1) the run made again when the map is ours alone (the session's advice; `neuro run runs\v2\utility_step2b1b_2 --seconds 600 --brain utility --character JenkinsJob2 --bot-fps 30 --video` from the `utility-build` worktree with the main folder's python) or accepted with rows 2 and 3 MISSED; (2) a cast decided at a mob the star in flight kills (12 dry casts) - fixed before the baseline, the damage plan's, or 2b-2's list; (3) the dead zone (no shot within 87 px) and jump-shots over a 34 px snail held by the band's edge (19 of 64 casts inside the band had no reaction) - the damage plan's input?; (4) `test_the_arenas_approach_holds_its_walk_key` reads JenkinsJob2's run and is marked - should it read the reference's run and gate again (not checked); (5) the word on the six items and the close of 2b-1b. Found, not fixed: a potion key inside a held attack ends the hold and the brain counts a re-cast; the brain has nothing that goes looking for mobs (step 3's); `x_move`, `x_turn`, `x_back` and the turn mark are not in the tick record. The `utility-build` worktree is clean. `origin/dev`'s HANDOFF.md is the plan manager's copy.
+
+The order table, row 4a, its end: **2b-1b: COMMITTED (c1bbbe4); its live run stopped at rows 2 and 3 (START HERE; the plan, "2b-1b, the commit and the live run").** NEXT, on `utility-build`: the user's five answers (Waiting on the user); then the live run again or the close, the damage plan, 2b-2, 2c, step 3**
+
+## 2026-12-17 - 2b-1b closed, the damage plan approved: START HERE (moved from HANDOFF.md)
+
+**2b-1b (the forecast and the turn mark) is CLOSED on `utility-build`**: its build 1875f3f, c1bbbe4; its last piece, the forecast at a landing (`x_cast` with a walk key down), f8bc50c: the second live run's 54 casts went from 12 to 0 over 15 px off. The suite: 1,035 passed, 3 expected failures, 1 unexpected pass, 0 failed. **The open loop's reference is now 418 / 442 / 311**, accepted by the user 2026-12-16 with the arena's casts at nothing as measured. `bot speed` read 17.1 ms beside 16.3, with other sessions computing on the machine; the user dropped that gate for this commit only (2026-12-17), so the next session that gates on speed must measure it. The damage plan's baseline is the second live run, `runs\v2\utility_step2b1b_2` (136 casts; rows 2 and 3 of step 2's seven MISSED, accepted). **NOW: PLAN-damage.md, APPROVED by the user 2026-12-17 with three corrections** (its "The user's answers"): D-1 the arena's touch and the price, D-2 the jump-shot fitted to its target, D-3 the step (on a slope, a jump over the mob), D-4 the live 10 minutes, D-5 the slopes (needs the `star-shape` footage) - one Opus session each, high, in this worktree, the prompts in the plan. After it: 2b-2, 2c, step 3. The numbers: PLAN-utility.md, "Steps 2a-2c".
+
+## 2026-12-17 - PLAN-damage's D-1 built and accepted, its close: START HERE (moved from HANDOFF.md)
+
+**The worktree `utility-build` holds D-1 UNCOMMITTED** (the arena's touch as measured, the touch price where the body ends; a copy: `F:\dev\maple-corpus\work\utility-plan\damage\d1\d1.diff`). **Two rows missed:** JenkinsJob2's touches a kill fell 20.0 % for 25 % on the gate's three seeds (27.5 % on twenty), and the final state's casts at nothing are 0.118 for 0.1045, so the `DRY` mark stays. Every other row MET: open loop 416 / 442 / 321, the fit's own price 1.200 = the decided one. The table, the findings and **the user's answers (all three accepted 2026-12-17): PLAN-damage.md, "Step D-1, 2026-12-17"**. Not run: the whole suite, the `bot speed` comparison (owed since 2b-1b: 17.1 ms beside 16.3). **NOW: "D-1, the close"** (Opus, medium), then D-2 (the jump-shot fitted to its target), D-3 (the step), D-4 (the live 10 minutes, against `runs\v2\utility_step2b1b_2`), D-5 (the slopes: needs the `star-shape` footage) - one Opus session each, high. After them: 2b-2, 2c, step 3. The open loop's reference stays 418 / 442 / 311 until D-1 is committed.
+
+## 2026-12-17 - PLAN-damage's D-1 closed, D-2's order: START HERE (moved from HANDOFF.md)
+
+**D-1 (the arena's touch as measured, the touch price where the body ends) is COMMITTED and pushed on `utility-build`** (0bf444a; the worktree is clean), accepted by the user as measured: touches a kill on twenty seeds 27.5 % fewer on JenkinsJob2, 24.7 % on the reference, 24.0 % on the final state. The suite: 1,070 passed, 1 expected failure (`DRY`: the final state's casts at nothing, 0.118 for 0.1045), 0 failed. `bot speed`: 14.7-15.6 ms beside 16.3, not slower (2b-1b's open 17.1 is settled). **The open loop's reference is now 416 / 442 / 321.** **NOW: D-2** (Opus, high), in this order: the habit table's refit, reported first (417 / 442 / 316 expected); the rho-0 fix (after 120 s with no EXP the brain prices neither a touch nor a second); D3's build; the `DRY` mark comes off; its gate is >= 418 / 448 / 318 and casts at nothing <= 0.06. Then D-3 (the step), D-4 (the live 10 minutes, against `runs\v2\utility_step2b1b_2`), D-5 (the slopes: needs the `star-shape` footage) - one Opus session each, high. After them: 2b-2, 2c, step 3. The numbers: PLAN-damage.md, "Step D-1, 2026-12-17".
+
+## 2026-12-17 - START HERE at D-2's close (moved from HANDOFF.md)
+
+## START HERE (2026-12-17): PLAN-damage's step D-2 is DONE, every gate row met; NEXT is D-3, the step away
+
+**D-2 (the jump-shot drawn to fit its target: the attack key timed in the jump, the turn tap by the mobs' distance; rho with no EXP) is COMMITTED and pushed on `utility-build`** (fa17630; the worktree is clean). The open loop: 429 / 457 / 328 (its gate 418 / 448 / 318) - **the reference from here**. In the arena, casts at nothing 0.021-0.048 (gate 0.06); touches a kill on twenty seeds **0.855 / 0.225 / 0.199** on JenkinsJob2, the reference and the final state (D-1: 1.070 / 0.261 / 0.254): D-3 is judged against these. The suite: 1,086 passed, no expected failure left (`DRY` is off). `bot speed`: tick 14.7 ms, not moved. **NOW: D-3** (Opus, high; the step away, and the jump over a mob where a slope gives no shot), its prompt in the plan; the user: the shot habits are refitted first. Then D-4 (the live 10 minutes, against `runs\v2\utility_step2b1b_2`), D-5 (the slopes: needs the `star-shape` footage) - one Opus session each, high. After them: 2b-2, 2c, step 3. The numbers: PLAN-damage.md, "Step D-2, 2026-12-17".
+
+## 2026-12-18 - D-3 closed, D-4 next (moved from HANDOFF.md)
+
+## START HERE (2026-12-17): PLAN-damage's step D-3 is CLOSED; NEXT is D-4, the live 10 minutes (the user watches)
+
+**D-3 (the shot habits refitted; the step away from a mob too close that will survive the cast; the jump over it) is COMMITTED and pushed on `utility-build`** (f2527d5; the worktree is clean). One gate row was missed by one cast, the open loop's side row, and the user accepted it ("accept 428 as measured"). **The references from here:** the open loop 428 / 457 / 329; in the arena, touches a kill on twenty seeds **0.838 / 0.203 / 0.196** on JenkinsJob2, the reference and the final state (D-2: 0.855 / 0.225 / 0.199), the longest wait beside a mob with no shot 0.13 s (4.3 before), no fall. The suite: 1,115 passed, no expected failure. `bot speed`: tick 14.5 ms, not moved. **NOW: D-4** (Opus, high), its prompt in the plan: JenkinsJob2, Perion Street Corner's bottom platform, 10 minutes on video, against `runs\v2\utility_step2b1b_2` (0.69 touches a kill; the gate 0.45). It is the first live run of D-1, D-2 and D-3 together. Then D-5 (the slopes: needs the `star-shape` footage), Opus, high. After them: 2b-2, 2c, step 3. The numbers: PLAN-damage.md, "Step D-3, 2026-12-17".
+
+## 2026-12-19 - the card perception's row 4c and START HERE line before step 3's close (moved from HANDOFF.md)
+
+**The card perception (row 4c): step 2 (the scene side) CLOSED by the user 2026-12-18 (two simulated rows missed by a little, accepted); step 3 (the readers, `serve --card --observe`) BUILT 2026-12-17, every offline row MET; NEXT its live part with the user (10 minutes, the speed), on `card-build`.**
+
+| 4c | **The card perception** (PLAN-card-perception.md, the MS2130): the expected picture goes through the card's filter, not the card's picture back. 4 steps: 1 the card's raw frames, 2 the scene side, 3 the readers and `serve --card --observe`, 4 live footage graded. Steps 1-3 beside PLAN-utility (branch and worktree `card-build`), not while one of them measures speed | Opus (2-3: high, 4: medium) | **APPROVED by the user 2026-12-15. Step 1 CLOSED by the user 2026-12-17 (the plan, "Step 1, the build" and "The live part"):** `neuro/card/` (the exact model, the frames, the window found by itself, its window to play by), `record --card`, the keys of `neuro forward` in the recording; every gate row MET - the model exact, 60.0 a second, looks at most 16.9 ms old, 39,576 of 39,576 frames read back byte for byte, the window right at every place, 120 of 120 presses, 75 / 83 ms key -> screen against `card_view.py`'s 76 / 84 - **but the beat: 1 frame of 39,576 came 4 ms late (the plan: none over 2), accepted as measured**. **Step 2 BUILT 2026-12-17 ("Step 2, the build"): `neuro/card/` `scene.py`, `clouds.py`, `fit.py`, `drops.py`; equal to the prototype in every fact; the host identical; real footage 221 of 231 mobs. MISSED on the stricter exact simulation: mobs found 97.39 % (97.5), extra 0.47 % (0.4). Both ACCEPTED by the user 2026-12-18; step 2 CLOSED. NEXT: step 3 (Opus, high).** Before any card footage: the card's rate read (it ran at 61.3 for over an hour on 2026-12-17; its USB cable replugged put it right: PLAN-second-pc, P4) | `PLAN-card-perception.md`, "Session prompts" |
 
 ## 2026-12-19 - the card perception plan's row 4c, before the plan was done (moved from HANDOFF.md)
 | 4c | **The card perception plan, rewritten** for the MS2130 (worktree `.claude/worktrees/card-p1`, branch `card-p1` off `dev`, pushed): the scope is the challenge server only, at a stable 30 looks a second at the very least (the user, 2026-12-15). P1's findings, the card's exact model and the footage through the card (`walk3.mkv`, `farm2.mkv`) are in PLAN-second-pc.md on that branch. Can run beside the damage plan session, not while one of them measures speed on the GPU | Fable, max | **ready to start** | `docs/prompts/card-perception-plan.md` |

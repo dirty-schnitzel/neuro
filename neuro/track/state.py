@@ -67,6 +67,16 @@ class Mob:
     def as_dict(self) -> dict:
         return asdict(self)
 
+    def row(self) -> dict:
+        """THE ROW OF A HUNT'S RECORD (Observation.mobs -> ticks.jsonl `obs.mobs`): the layout every hunt has been written in, which the simulator's exam
+        (sim/hunt.py) and the tools read; until 2026-12-30 the first tracker filled it. What it names in its own words: `anim` the pose
+        without its frame's number, `platform` the graph's node it stands on, or stood on last (None: none), `src` "acq" = found by the fit on this frame, `score`
+        always 1.0 (the fit's own rule decided)."""
+        return {"id": self.id, "mob": self.kind, "kind": "mob", "state": self.state, "x": round(float(self.x), 1), "y": round(float(self.y), 1),
+                "sx": round(float(self.sx)), "sy": round(float(self.sy)), "vx": round(float(self.vx), 1), "facing": "right" if self.facing > 0 else "left",
+                "anim": self.pose.rsplit("_", 1)[0], "score": 1.0, "platform": int(self.from_node) or None, "air": self.place == "air",
+                "unseen": round(float(self.unseen_s), 2), "src": "acq" if self.seen else "none", "vis": round(float(self.vis), 2)}
+
 
 # a drop's cover (track/drops.py): sighted - "none" (fully seen), "partly" (a weak sighting or part of it unseen),
 # "drop" (partly under another drop), "scenery" (part of it under front scenery); not sighted - what the look at its

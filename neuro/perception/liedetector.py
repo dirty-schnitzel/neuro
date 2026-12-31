@@ -17,6 +17,9 @@ native scenery): the client's panel / mini-game pasted on native frames score >=
 down to 0.677 there, the old game one to 0.780 - the bar was nearly missed); the best false score on all 8641 native
 frames of the 2026-11-16 recordings fell 0.671 -> 0.496 for the gold title; every saved real one (stretched captures)
 is still caught (0.83-0.94). The bar goes back to 0.80 only on the user's word.
+
+THE PANEL OR THE GAME (`is_game`; PLAN-utility step 5b, 2026-12-29): by where the title of the last look stands. On the bank's five recorded ones every announcement's
+title was at y >= 389, every mini-game's at y <= 241. Between the two, and "Question in" (its box is anywhere): the game.
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -52,6 +55,10 @@ NAMES = (# the small gold "LIE DETECTOR" of the announcement panel and the mini-
          # the panel's 10 s were seen. Cut 1:1 from that capture (the letters + 1 px; the bar is opaque): 1.000 on
          # every look at the quiz
          "lie_detector_sound_quiz.npy")
+
+
+QUESTION = NAMES.index("lie_detector_question.npy")
+PANEL_Y = 380                                           # a title at this row or lower is an announcement's
 
 
 class GpuLieLook:
@@ -128,22 +135,29 @@ class LieDetector:
     def __init__(self, templates, min_score: float = 0.75, every_s: float = 0.3, background: bool = True):
         self.templates, self.min_score, self.every_s = list(templates), min_score, every_s
         self.next_t, self.last = -1e9, (False, 0.0, None)
+        self.answers = 0                                  # looks answered so far: `last` is the last one's
         self.pool = ThreadPoolExecutor(1, thread_name_prefix="lie") if background else None
         self.pending = None                               # the look running on the thread
         self.gpu = None                                   # GpuLieLook (use_gpu): the hunt's looks on the GPU
+        self.which = None                                 # the template of the last look's best match, its index
 
     @classmethod
     def load(cls, assets: Path, **kw) -> "LieDetector":
         return cls([np.load(assets / n) for n in NAMES], **kw)
 
+    def is_game(self) -> bool:
+        """Is what the last look saw the mini-game itself, not the announcement before it (the module's text)."""
+        there, _, at = self.last
+        return bool(there) and (at is None or at[1] < PANEL_Y or self.which == QUESTION)
+
     def score(self, frame) -> tuple[float, tuple | None]:
         """Best match of any title template: (score, top-left)."""
         gray = frame if frame.ndim == 2 else cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-        best, loc = 0.0, None
-        for tpl in self.templates:
+        best, loc, self.which = 0.0, None, None
+        for j, tpl in enumerate(self.templates):
             _, m, _, at = cv2.minMaxLoc(cv2.matchTemplate(gray, tpl, cv2.TM_CCOEFF_NORMED))
             if m > best:
-                best, loc = float(m), at
+                best, loc, self.which = float(m), at, j
         return best, loc
 
     def seen(self, frame) -> bool:
@@ -177,12 +191,14 @@ class LieDetector:
                 self.pending = None
             if t >= self.next_t or t < self.next_t - self.every_s:     # due, or a new hunt (clock restarted)
                 self.next_t = t + self.every_s
-                s, loc = self.gpu.look(frame_u8)
+                s, loc, self.which = self.gpu.looks(frame_u8)[0]
                 self.last = (s >= self.min_score, s, loc)
+                self.answers += 1
             return self.last
         if self.pending is not None and self.pending.done():
             s, loc = self.pending.result()
             self.last, self.pending = (s >= self.min_score, s, loc), None
+            self.answers += 1
         new_hunt = t < self.next_t - self.every_s
         if new_hunt and self.pending is not None:          # a look from the last hunt: wait for it, it's this frame's
             self.pending.result()                          # picture no more - look again now
@@ -194,6 +210,7 @@ class LieDetector:
             if self.pool is None:
                 s, loc = self.score(frame if gray is None else gray)
                 self.last = (s >= self.min_score, s, loc)
+                self.answers += 1
             else:
                 self.pending = self.pool.submit(self.score, frame.copy() if gray is None else gray)
         return self.last

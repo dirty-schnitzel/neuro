@@ -28,10 +28,13 @@ only: an older record's `slots` is read as {} (that reading is not this one).
 v8 (2026-11-26, PLAN-tracker step 5a): + `meters` = the HP meters over the mobs we hit (perception/meters.py: per meter
 its box's top-left, the green share or None, the frame columns seen, the `fit` mobs it may belong to) and `meters_ms`.
 Older records: None (not read).
+v9 (2026-12-26, PLAN-tracker "The hidden name tag"): + `tag_part` = our tag's place while it is not read whole
+(perception/ourselves.py). Older records: None.
+v10 (2026-12-29, PLAN-utility step 5c): + `pet` = our pet as the look for it showed it (perception/pet.py). Older records: None.
 """
 from dataclasses import asdict, dataclass, field, fields
 
-VERSION = 8
+VERSION = 10
 
 
 @dataclass
@@ -40,6 +43,8 @@ class FrameFacts:
     v: int = VERSION
     tag: tuple | None = None              # own name tag (x, y, w, h, score): selfpos.find_self
     tag_look: str | None = None           # where it was looked for: "near" (the last place) / "wide" (whole screen)
+    tag_part: tuple | None = None         # `tag` None: the whole tag's place (x, y, w, h, score, how) by what is visible of it
+                                          # and of our body: how "tag" / "both" / "body" (ourselves.py); None: not known
     hp: tuple | None = None               # HUD "HP [cur/max]" as read on this frame (None: unreadable / covered)
     mp: tuple | None = None
     exp_points: int | None = None         # HUD "EXP. n" as read on this frame
@@ -60,7 +65,8 @@ class FrameFacts:
                                           # None: no D on this frame (no clean scene / camera not found)
     fit: list | None = None               # [FitMob.to_dict()] the fit's mobs (perception/fit.py); None: not run
     fit_ms: float | None = None           # ... its ms (Fitter.ms["fit"]; the looks not counted)
-    fit_hints: list | None = None         # [Fitter.look rows] tracks the fit did not find, looked at once each
+    fit_hints: list | None = None         # tracks the fit did not find, looked at once each, in records of before 2026-12-30: for the
+                                          # first tracker, which is gone; None since
     drops: list | None = None             # [drops.DropFinder.fetch dicts] item pictures on screen; None: not run
                                           # (no scene camera / perception.drops off)
     drops_ms: dict | None = None          # ... the main thread's ms (launch / fetch / pick) + feature counts
@@ -80,22 +86,24 @@ class FrameFacts:
                                           # all), the indexes into `fit` of the mobs whose expected box it is at; None:
                                           # not read (no camera / no fit / perception.meters off)
     meters_ms: float | None = None        # ... MeterReader.read's ms
+    pet: list | None = None               # [[pose, dx, dy, ours]] the pets of our pet's kind, their feet from our tag (perception/pet.py);
+                                          # None: not looked for on this frame
 
     def as_dict(self) -> dict:
         return asdict(self)
 
     @classmethod
     def from_dict(cls, d: dict) -> "FrameFacts":
-        if d.get("v") not in (1, 2, 3, 4, 5, 6, 7, VERSION):
+        if d.get("v") not in range(1, VERSION + 1):
             raise ValueError(f"FrameFacts v{d.get('v')} (this code reads v1-v{VERSION})")
 
         def tup(v):
             return None if v is None else tuple(tup(x) if isinstance(x, list) else x for x in v)
 
         kw = {f.name: d[f.name] for f in fields(cls) if f.name in d}
-        if d.get("v") not in (7, VERSION):
+        if d.get("v") not in range(7, VERSION + 1):
             kw.pop("slots", None)                       # v1-v6: the two potion keys' "holds something", not this
-        for k in ("tag", "hp", "mp", "dot", "map_pos", "scene_cam", "lie"):
+        for k in ("tag", "tag_part", "hp", "mp", "dot", "map_pos", "scene_cam", "lie"):
             kw[k] = tup(kw.get(k))
         kw["tags"] = [tuple(x) for x in kw.get("tags") or []]
         if kw.get("patches") is not None:

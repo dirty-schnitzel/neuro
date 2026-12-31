@@ -165,6 +165,7 @@ class Graph:
         self.map_id, self.name = int(m["id"]), m.get("name", "")
         self.map_facts = map_facts(m)
         self.cfg = track or Track()
+        self._outlines = {}                             # chain id -> outline(), built when first asked
         fh = {int(k): v for k, v in m["footholds"].items()}
         self._build_nodes(m, fh)
         self._build_floors(fh)
@@ -453,6 +454,25 @@ class Graph:
     def same_floor(self, a, b) -> np.ndarray:
         fa, fb = self.floor_of(a), self.floor_of(b)
         return (fa == fb) & (fa >= 0)
+
+    def outline(self, id) -> tuple | None:
+        """Chain `id`'s surface as its corners left to right: (xs, ys, crests, xs as a list, ys as a list), straight
+        between them - a chain's footholds join end to end (on all 396 maps: PLAN-damage D-5); `crests` = the x of its
+        two ends and of every corner where the ground turns down (its slope, y down, grows there: a slope's top edge).
+        None: a rope, or not a node."""
+        id = int(id)
+        out = self._outlines.get(id)
+        if out is None:
+            k = self.index.get(id)
+            if k is None or k >= self.n_chains:
+                return None
+            lo, hi = self.seg_lo[k], self.seg_hi[k]
+            xs = np.append(self.seg_x1[lo], self.seg_x2[lo:hi])
+            ys = np.append(self.seg_y1[lo], self.seg_y2[lo:hi])
+            g = np.diff(ys) / np.diff(xs)
+            out = self._outlines[id] = (xs, ys, np.concatenate([xs[:1], xs[1:-1][g[:-1] < g[1:]], xs[-1:]]),
+                                        xs.tolist(), ys.tolist())
+        return out
 
     def surface_y(self, ids, xs) -> np.ndarray:
         """The surface y of chain `id` at x for each pair (NaN: off it, or not a chain)."""

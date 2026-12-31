@@ -5,7 +5,8 @@ collected). Its frames and keys say WHAT happened; this file says what that mean
   config    every tunable as it was (config.py): which key is the attack, the jump, the potions (`keys`), the
             weapon and its speed (`combat`) - "q went down" means nothing once the keys or the character change
   profile   the character played: its name and its profile file's text (profiles/<name>.toml) - every key's
-            skill / action / item, the skills' levels (PLAN-tracker.md step 6)
+            skill / action / item, the skills' levels (PLAN-tracker.md step 6) - AS IT IS WHEN THE RECORDING STARTS
+            (`write`: the file is edited while serve runs), with the `error` when it does not read then
   code      the git commit that recorded (and whether tracked files differed from it)
   client    when assets/mcw was built from the client export: the game data the map / mob names come from
   clock     `epoch` = the wall clock (seconds since 1970, UTC) at t = 0 of frames.jsonl / keys.jsonl
@@ -87,12 +88,15 @@ def display() -> dict:
 def _profile() -> dict:
     """The active character's profile as it was (neuro/profile.py): its name and the file's own text - the
     game keys in `config.keys` came from it."""
+    from .. import profile
+    out = {}
     try:
-        from ..profile import active
-        p = active()
-        return {"name": p.name, "file": str(p.path), "text": p.path.read_text(encoding="utf-8")}
+        path = profile.path_of(profile.active_name())
+        out = {"name": path.stem, "file": str(path), "text": path.read_text(encoding="utf-8", errors="replace")}
+        out["name"] = profile.load(path).name
     except Exception as e:                                    # noqa: BLE001 - a fact less, never a recording less
-        return {"error": str(e)}
+        out["error"] = str(e)
+    return out
 
 
 def facts(cfg, by: str, assets: Path, labels=(), capture: dict | None = None) -> dict:
@@ -110,9 +114,26 @@ def facts(cfg, by: str, assets: Path, labels=(), capture: dict | None = None) ->
 def write(out: Path, base: dict | None, epoch: float, **more) -> dict:
     """`out`/session.json = `base` + the clock of this recording (+ `more`: what only this recording knows)."""
     at = datetime.fromtimestamp(epoch, timezone.utc)
-    d = {**(base or {"v": V}), "started": at.astimezone().isoformat(timespec="milliseconds"),
+    base = base or {"v": V}
+    if "profile" in base:
+        base = {**base, "profile": _profile()}
+    d = {**base, "started": at.astimezone().isoformat(timespec="milliseconds"),
          "started_utc": at.isoformat(timespec="milliseconds"), "epoch": round(epoch, 4)}
     for k, v in more.items():
         d[k] = {**d.get(k, {}), **v} if isinstance(v, dict) and isinstance(d.get(k), dict) else v
     Path(out, "session.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     return d
+
+
+def add_labels(out: Path, labels) -> None:
+    """Labels given to a recording after it began."""
+    path = Path(out, "session.json")
+    d = json.loads(path.read_text(encoding="utf-8"))
+    d["labels"] = with_labels(d, labels)["labels"]
+    path.write_text(json.dumps(d, indent=1), encoding="utf-8")
+
+
+def with_labels(base: dict | None, labels) -> dict:
+    """`base` with these labels added (each once)."""
+    have = list((base or {}).get("labels") or ())
+    return {**(base or {"v": V}), "labels": have + [x for x in labels if x not in have]}

@@ -1,6 +1,6 @@
 """neuro/track/us.py (PLAN-tracker step 4b): our feet from our tag (or a piece of it in the tag list), placed by
-the graph's one rule, and every stuck case nav/selfstate.py's docstring lists (the same cases as test_selfstate.py,
-on Line 1 <Area 1>'s real graph: our feet = the tag's top - 1, SelfState's y = the tag's top)."""
+the graph's one rule, and every stuck case found live with the first bot, on Line 1 <Area 1>'s real graph
+(our feet = the tag's top - 1; the heights in the cases = the tag's top)."""
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -75,7 +75,7 @@ def test_a_jump_apex_next_to_a_ladder_stays_air(graph):
 
 
 def test_walk_key_held_without_moving_next_to_a_ladder_is_hanging_on_it(graph):
-    """runs/v2 09:21: under the top of ladder 778 (SelfState read it as standing on 65 via the minimap's floor; the
+    """runs/v2 09:21: under the top of ladder 778 (the first bot read it as standing on 65 via the minimap's floor; the
     exact tag there is 12 px under the floor), and at the floor's own height: walking does nothing -> on the ladder."""
     s = run(Us(graph), [(i * 0.04, 787.8, 25.4) for i in range(15)], held=("right",))
     assert s["place"] == "rope" and graph.rope_x[-1 - s["node"]] == 778
@@ -249,31 +249,123 @@ def test_our_keys_unknown_the_plain_rule(graph):
     assert us.state()["place"] == "rope" and not us.keys_known
 
 
-def test_our_tag_from_the_list_by_its_width_and_the_edge_that_kept_its_place(graph):
+def walking(us, v=50.0, until=0.1):
+    """Our exact tag for `until` seconds at 60 looks a second, walking at v px/s, at (1000, 197.5) on the last look
+    (t 0; its camera is `then`'s): our left edge is at screen x 100 + v t from there on."""
+    n = int(round(until * 60))
+    for i in range(-n, 1):
+        us.update(at(i / 60, 1000 + v * i / 60, 197.5))
+    return us
+
+
+def then(us, t, *tags):
+    """A later look without our exact tag, the camera where it was at t 0 -> our box (x, y) or None."""
+    us.update(at(t, 1000, 197.5, tags=tags, tag=None))
+    return None if us.box is None else us.box[:2]
+
+
+def test_our_tag_from_the_list_by_an_edge_where_our_motion_puts_it(graph):
     """Our tag reader missed it: a list box of our width, or a piece of it (front scenery over part of it: "Jenk",
-    "sJob") by the edge that kept its place - never another tag at our place."""
-    us = Us(graph)
-    us.update(at(0.0, 1000, 197.5))                           # exact: our tag 74 x 17 at screen (100, 300)
-    f = at(0.02, 1000, 197.5, tags=[(102, 300, 74, 17)], tag=None)
-    us.update(f)
-    assert us.tag.src == "list" and us.box[:4] == (102, 300, 74, 17) and us.state()["x"] == 1002
-    f = at(0.04, 1000, 197.5, tags=[(103, 300, 38, 17)], tag=None)              # the left piece: our left edge
-    us.update(f)
-    assert us.tag.src == "list" and us.box[:2] == (103, 300) and us.state()["x"] == 1003
-    f = at(0.06, 1000, 197.5, tags=[(141, 300, 37, 17)], tag=None)              # the right piece: our right edge
-    us.update(f)
-    assert us.tag.src == "list" and us.box[:2] == (104, 300) and us.state()["x"] == 1004
+    "sJob"), by the edge that is where our own motion puts it."""
+    us = walking(Us(graph))                                                      # 50 px/s: 1 px in 0.02 s
+    assert then(us, 0.02, (101, 300, 74, 17)) == (101, 300) and us.tag.src == "list" and us.state()["x"] == 1001
+    assert then(us, 0.06, (103, 300, 38, 17)) == (103, 300) and us.state()["x"] == 1003      # the left piece
+    assert then(us, 0.10, (142, 300, 37, 17)) == (105, 300) and us.state()["x"] == 1005      # the right piece
+    assert then(us, 0.12, (130, 300, 65, 17)) is None and not us.state()["seen"]     # another player standing there
+    assert then(us, 2.1, (205, 300, 74, 17)) is None                             # 2 s after our own tag: no more
+
+
+def test_a_wider_box_is_never_our_place(graph):
+    """The user's captures K1-K4 of 2026-12-22: the pet's whole tag near our last place (a floor above us at 0.2 s,
+    beside us, over ours) and our tag run together with another's; what lies in a wider box is not known."""
+    for t, box in ((0.2, (105, 180, 84, 19)), (0.033, (96, 320, 84, 19)), (0.033, (100, 300, 84, 19)),
+                   (0.033, (100, 300, 140, 19)), (0.033, (40, 300, 134, 17))):
+        us = walking(Us(graph), v=0.0)
+        assert then(us, t, box) is None, box
+        assert us.state()["x"] == 1000 and not us.state()["seen"]
+
+
+def test_a_piece_with_no_edge_of_ours_is_not_our_place(graph):
+    """K1, K2: the middle of our tag between a ladder's two rails, and a piece of the pet's tag beside us: neither
+    edge of the box is an edge of our tag. And a walk: the cut edge stands still while ours goes on."""
+    assert then(walking(Us(graph), v=0.0), 0.05, (113, 300, 46, 17)) is None     # 13 and 15 px inside our edges
+    assert then(walking(Us(graph), v=0.0), 0.05, (64, 300, 51, 17)) is None      # the pet's, its left part
+    us = walking(Us(graph), v=150.0)                                             # our left edge at 115 by 0.1 s
+    assert then(us, 0.1, (100, 300, 40, 17)) is None
+    assert then(us, 0.1, (115, 300, 40, 17)) == (115, 300)
+
+
+def test_the_list_needs_our_own_speed(graph):
+    """One sighting tells no speed: where our edges are by now is not known, so no box can be told to be ours."""
     us = Us(graph)
     us.update(at(0.0, 1000, 197.5))
-    us.update(at(0.02, 1000, 197.5, tags=[(130, 300, 65, 17)], tag=None))       # another player standing there
-    assert us.box is None and not us.state()["seen"]
-    us.update(at(2.1, 1000, 197.5, tags=[(100, 300, 74, 17)], tag=None))         # 2 s after our own tag: no more
-    assert us.box is None
+    assert then(us, 0.02, (100, 300, 74, 17)) is None
 
 
-def test_facing_is_the_last_walk_key(graph):
+def test_where_our_hidden_tag_must_be(graph):
+    """`near` (the players' tracker reads it): our tag not found, the box where it is by now, for ours_list_s."""
+    us = walking(Us(graph), v=150.0)
+    assert us.near is None                                                       # found: no need
+    assert then(us, 0.1) is None and us.near == (pytest.approx(115), 300, 74, 17)
+    assert then(us, 2.1) is None and us.near is None
     us = Us(graph)
-    us.update(at(0.0, 1000, 197.5), [{"t": 0, "key": "left", "down": True}, {"t": 0, "key": "left", "down": False}])
+    us.update(at(0.0, 1000, 197.5))
+    assert then(us, 0.02) is None and us.near == (100, 300, 74, 17)              # no speed known: where it was
+
+
+def pressed(us, *events, until=None, casts=()):
+    """Our key events [(t, key, down)] a look of 1/30 s at a time, `casts` = [(t, until)] told once they began -> the side at the end."""
+    end, k = until if until is not None else max(t for t, _, _ in events) + 0.05, 0
+    for n in range(int(end * 30) + 2):
+        t = n / 30
+        now = [{"t": a, "key": key, "down": down} for a, key, down in events[k:] if a <= t]
+        k += len(now)
+        us.update(at(t, 1000, 197.5), now)
+        for a, b in casts:
+            if t - 1 / 30 < a <= t:
+                us.cast(a, b)
+    return us.state()["facing"]
+
+
+@pytest.mark.parametrize("held, tapped, side", [("right", "left", 1), ("left", "right", -1)])
+def test_a_walk_key_tapped_while_the_other_is_held_turns_nobody(graph, held, tapped, side):
+    """The hunt of 2026-12-28, 50.20 s: right held, left down for 41 ms, 4.3 s of walking and four throws to the right (game_rules.md A5)."""
+    tap = [(0.1, held, True), (0.88, tapped, True), (0.9215, tapped, False)]
+    assert pressed(Us(graph), *tap) == side
+    assert pressed(Us(graph), *tap[:2], until=0.90) == side                     # both down: the side he had
+    assert pressed(Us(graph), *tap, (5.2, held, False), until=5.5) == side      # ... and once both are up
+
+
+def test_a_roll_of_the_walk_keys_turns_at_the_old_ones_release(graph):
+    roll = [(0.1, "right", True), (0.50, "left", True), (0.60, "right", False)]
+    assert pressed(Us(graph), *roll[:2], until=0.57) == 1
+    assert pressed(Us(graph), *roll) == -1
+    assert pressed(Us(graph), *roll, (0.9, "left", False)) == -1
+
+
+def test_both_walk_keys_let_go_leave_the_side_of_the_one_down_alone_last(graph):
+    both = [(0.1, "left", True), (0.5, "right", True)]
+    assert pressed(Us(graph), *both, (0.7, "left", False), (0.8, "right", False)) == 1
+    assert pressed(Us(graph), *both, (0.7, "left", False), (0.7, "right", False)) == -1
+    assert pressed(Us(graph), *both, (0.7, "right", False), (0.8, "left", False)) == -1
+
+
+def test_a_walk_key_let_go_or_pressed_in_a_swing_turns_us_at_its_end(graph):
+    swing = [(1.0, 1.6)]
+    held = [(0.1, "right", True), (0.9, "left", True), (1.2, "right", False)]
+    assert pressed(Us(graph), *held, until=1.5, casts=swing) == 1               # the left one alone down, but he swings
+    assert pressed(Us(graph), *held, until=1.7, casts=swing) == -1
+    assert pressed(Us(graph), *held, (1.4, "left", False), until=1.7, casts=swing) == 1         # up before the end: nothing
+
+
+def test_a_walk_key_that_was_down_when_the_swing_began_keeps_its_side(graph):
+    """A turn before the throw's key counts, though the throw is known only afterwards (its MP step)."""
+    assert pressed(Us(graph), (0.1, "right", True), (0.3, "right", False), (0.90, "left", True), until=1.3, casts=[(1.0, 1.6)]) == -1
+
+
+def test_facing_follows_the_walk_keys_and_no_other(graph):
+    us = Us(graph)
+    us.update(at(0.05, 1000, 197.5), [{"t": 0, "key": "left", "down": True}, {"t": 0.04, "key": "left", "down": False}])
     assert us.state()["facing"] == -1
     us.update(at(0.1, 1000, 197.5), [{"t": 0.05, "key": "q", "down": True}])
     assert us.state()["facing"] == -1
@@ -299,3 +391,25 @@ def test_hp_mp_exp_held_while_unreadable(graph):
     us.update(at(0.1, 1000, 197.5))
     s = us.state()
     assert s["hp"] == [500, 600] and s["mp"] == [100, 120] and s["exp"] == 1234
+
+
+def test_a_place_by_the_visible_part_of_our_tag_is_our_place(graph):
+    """FrameFacts.tag_part (perception/ourselves.py): the tag not read whole, its place known from what is visible of it and of us."""
+    us = Us(graph)
+    run(us, [(i * 0.04, 1000 + i * 5, 198.5) for i in range(5)])
+    f = at(0.2, 1025, 198.5, tag=None, tags=[(97, 300, 90, 19)])          # (a wider box beside it: another's)
+    f.tag_part = (*TAG, 0.71, "tag")
+    us.update(f)
+    s = us.state()
+    assert s["seen"] and s["src"] == "part" and s["x"] == 1025 and s["node"] == 273 and s["vx"] == pytest.approx(125, abs=1)
+    assert us.near is None and us.box == (*TAG, None) and not us.exact
+    us.update(at(0.24, 1030, 198.5))
+    assert us.exact
+
+
+def test_the_exact_tag_goes_before_its_visible_part(graph):
+    us = Us(graph)
+    f = at(0.0, 1004, 197.5)
+    f.tag_part = (500, 300, 74, 17, 0.7, "body")
+    us.update(f)
+    assert us.state()["src"] == "tag" and us.state()["x"] == 1004

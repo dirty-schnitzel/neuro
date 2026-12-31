@@ -9,6 +9,7 @@
 #   Afterimage\<weapon>.img.xml     attack boxes per weapon type (lt/rb per stance); Skill\<job>.img.xml skills
 #   String\Map.img.xml, Mob.img.xml, Skill.img.xml, Eqp.img.xml  names
 #   Character\weapons.json           every weapon: afterImage, attackSpeed, attack (its stance list's number)
+#   Character\equips.json            every equip's and throwing star's numbers (export_equips.ps1, called at the end)
 #   Slots\...                        the quickslot bar's pictures (export_slots.ps1, called at the end)
 #   Item\png\<8-digit id>_raw.png, Item\items.json  what a drop shows (item pictures; the section below)
 # Run (R2R off, see load.ps1): $env:DOTNET_ReadyToRun=0; pwsh -NoProfile -File tools\cwdata\export.ps1
@@ -165,8 +166,11 @@ Export-Sets "$D\Effect\Effect_*.wz" "$Out\Effect" @('BasicEff.img')
 
 # the Lie Detector's windows (PLAN-perception.md step 2.8: native title templates, perception/liedetector.py)
 #   UI\AntiMacro.img.xml + UI\png\AntiMacro\..., UI\LieDetector.img.xml + UI\png\LieDetector\...
+# and the status bar's (PLAN-dashboard, the look: the dashboard's palette assets/dash/palette.json was measured on
+# the frames and checked against these pictures; tools/dash/look/): UI\StatusBar.img.xml + UI\png\StatusBar\...,
+# UI\StatusBar3.img.xml + UI\png\StatusBar3\...
 if (Test-Path "$Out\UI") { Remove-Item -Recurse -Force "$Out\UI" }
-Export-Sets "$D\UI\UI_*.wz" "$Out\UI" @('AntiMacro.img', 'LieDetector.img')
+Export-Sets "$D\UI\UI_*.wz" "$Out\UI" @('AntiMacro.img', 'LieDetector.img', 'StatusBar.img', 'StatusBar3.img')
 
 # what a DROP shows (PLAN-loot.md S1): the picture the client draws for an item lying on the ground = info/iconRaw,
 # 1:1 and opaque (info/icon = the same + a shadow, drawn in windows only: not exported)
@@ -276,14 +280,14 @@ foreach ($img in $ms.WzDirectory.WzImages) {
 }
 "mobs: $nMob ($nPng frames)"
 
-# attack boxes (brain-v2 reach): Character\Afterimage (per weapon type: lt/rb per attack stance) + the 1st-job skills, the assassin's 2nd (410)
+# attack boxes:Character\Afterimage (per weapon type: lt/rb per attack stance) + the 1st-job skills, the assassin's 2nd (410)
 foreach ($sub in 'Afterimage', 'Skill') { if (Test-Path "$Out\$sub") { Remove-Item -Recurse -Force "$Out\$sub" } }
 foreach ($i in (Open-Bms "$D\Character\Afterimage\Afterimage_000.wz").WzDirectory.WzImages) { Save-Xml $i "$Out\Afterimage\$($i.Name).xml" }
 foreach ($i in (Open-Ms "$D\Packs\Skill_00000.ms").WzDirectory.WzImages | ? Name -in '000.img', '100.img', '130.img', '200.img', '300.img', '400.img', '410.img') {
   Save-Xml $i "$Out\Skill\$($i.Name).xml" }
 "attack boxes: $((Get-ChildItem "$Out\Afterimage").Count) weapon types"
 
-# swing lengths (brain-v2 weapon): the body's attack stance frame delays + every weapon's afterImage type and attackSpeed
+# swing lengths:the body's attack stance frame delays + every weapon's afterImage type and attackSpeed
 foreach ($sub in 'Character') { if (Test-Path "$Out\$sub") { Remove-Item -Recurse -Force "$Out\$sub" } }
 foreach ($i in (Open-Bms "$D\Character\Character_000.wz").WzDirectory.WzImages | ? Name -eq '00002000.img') {
   Save-Xml $i "$Out\Character\$($i.Name).xml" }
@@ -308,6 +312,8 @@ foreach ($s in Get-ChildItem "$D\String" -Filter '*_000.wz' -Recurse) {
 $global:LASTEXITCODE = 0
 & "$PSScriptRoot\export_slots.ps1" -Out $Out
 if ($LASTEXITCODE) { $fails.Add("export_slots.ps1 failed ($LASTEXITCODE)") }
+& "$PSScriptRoot\export_equips.ps1" -Out $Out
+if ($LASTEXITCODE) { $fails.Add("export_equips.ps1 failed ($LASTEXITCODE)") }
 
 "failed: $($fails.Count)"; $fails | % { "  $_" }
 "done in $([int]((Get-Date) - $t0).TotalSeconds) s -> $Out"

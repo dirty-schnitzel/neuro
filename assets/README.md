@@ -29,6 +29,8 @@ mcw/items/items.npz         what a DROP shows (PLAN-loot.md): every distinct ite
                             09000000-3), BGRA packed: pix, start, hw, org, item (class id), f (meso frame), delay,
                             n_feat / kept (the vote's features / usable ones), weak, cash (every id showing it is a
                             cash-shop item: never drops, not searched). Read with gamedata.load_items()
+mcw/pets/pets.json          every pet: name, its seven poses with their origins; pets/<id>/<pose>_<n>.png: the client's
+                            pictures, each different one once (neuro/perception/pet.py: does our pet look sad?)
 mcw/slots/pack.npz, .json   the hotkey reader's pictures (neuro/perception/slots.py, PLAN-tracker step 7): the
                             quickslot bar's two panels, its 71 key labels ("0" and "O" share one), the amount digits,
                             every item's info/icon (WITH its shadow), every skill's icon / disabled / mouse-over and
@@ -73,7 +75,18 @@ x1.00, width x0.98, 1 px). The live Snail matches `hit1_0.png` exactly.
    `assets/scene` (not in git, so nothing shows when it is stale: until 2026-11-21 only the 5 maps of the replay
    gate's clips had been rebuilt since 2026-11-16, every other map lacked the fit's front planes and the
    2026-11-18 patch's 28 maps had none).
-5. `.venv\Scripts\python -m pytest`, then commit `assets/mcw` (it's in git: the diff shows the patch).
+5. **The simulator's pictures** (~10 s; not in git, needs step 4's scene models of its maps):
+   ```powershell
+   $env:DOTNET_ReadyToRun=0; pwsh -NoProfile -File tools\cwdata\export_look.ps1
+   .venv\Scripts\python -m neuro assets look
+   ```
+   -> `assets/look`: characters part by part, stars, skills' effects, damage numbers, and the scenery of three maps,
+   layer by layer (`neuro/sim/draw/build.py` says what is in it). Any other map with a scene is built by `neuro sim`
+   itself when it is played for the first time (0.7 s, 5 s at most); `assets look --all` builds all 243 at once
+   (200 s, 470 MB).
+   More gear than the characters wear: `export_look.ps1 -Ids 01472007,...`, then `assets look --parts` - the menu names
+   the command for a piece that counts and is not drawn. The 413 pieces a thief can wear (2026-12-27: 34 s, 46 MB) are out.
+6. `.venv\Scripts\python -m pytest`, then commit `assets/mcw` (it's in git: the diff shows the patch).
 
 ## After a game patch
 

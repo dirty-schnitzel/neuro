@@ -222,7 +222,7 @@ def test_the_hunts_stop_with_f8_held_leaves_nothing_down():
     clock.t += 0.6
     assert fwd.event(*F8, up=False) is True                    # the user's F8: typed by the board
     fwd.event(*F8, up=False)
-    leo.release_all()                                          # KeyDriver.release_all -> the bot's keys, one by one
+    leo.release_all()                                          # the Motor's release_all -> the bot's keys, one by one
     leo.release_all()
     clock.t += 0.002
     assert fwd.event(*RIGHT, up=False) is False                # the stale repeat
@@ -262,6 +262,9 @@ def test_a_silent_board_gives_the_keyboard_back():
     assert fwd.event(*CTRL, up=False) is False                 # Ctrl+C reaches the console
     assert fwd.event(*C, up=False) is False
     assert fwd.event(*C, up=True) is False and fwd.event(*CTRL, up=True) is False
+    assert leo.unsure and not fwd.phys                         # (it is asked again meanwhile: test_link_again.py)
+    clock.t += 0.51
+    assert fwd.event(*CTRL, up=False) is False
     assert not leo.ok and not fwd.phys
 
 
@@ -392,7 +395,7 @@ def test_the_loop_ends_when_the_link_is_lost():
     ser.board = False
     fwd.event(*Q, up=False)                                    # a command with no answer
     clock.t += 0.5
-    rc = remote_loop(fwd, leo, Presses(()), said.append, sleep=lambda s: None, polls=100)
+    rc = remote_loop(fwd, leo, Presses(()), said.append, sleep=lambda s: setattr(clock, "t", clock.t + s), polls=100)     # (asked again first: 0.5 s)
     assert rc == 1 and "lost" in said[-1]
     assert fwd.event(*Q, up=False) is False                    # the keyboard is this PC's again
 

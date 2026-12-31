@@ -12,7 +12,8 @@ refused (no --holdout here on purpose). Output: OUT/track/ with OUT = CORPUS/wor
         C                the scene camera (map px of the screen's corner; None: not found this frame)
         cam, cam_src     the tracker's camera / where it came from
         me, me_map, map_pos     our tag on screen (x, y, w, h), our feet on the map (tag + camera), the minimap's
-        mobs             today's tracker (world.py): Track.as_dict per track - the baseline
+        mobs             the record's mobs (track/state.Mob.row); in replays made before 2026-12-31 the first tracker's
+                         tracks - the baseline the tracker's gates were measured against
         facts            FrameFacts.as_dict (v5, v6 since 2026-11-23: + movers, clouds): fit (the fit's mobs), fit_hints (the looks at today's tracks the
                          fit did not find), patches (D's blobs), drops, tags (players' name tags), hp / mp / exp,
                          tag, scene_share, ...
@@ -218,8 +219,7 @@ def dump(cap, t0: float, t1: float, force: bool) -> None:
          "t": [fr[0][2], fr[-1][2]] if fr else None, "observe_s": round(gpu_s, 1), "decode_s": round(dec_s, 1),
          "wall_s": round(time.perf_counter() - t_start, 1), "bytes": nbytes, "code": commit,
          "neuro_dirty": bool(dirty), "made": time.strftime("%Y-%m-%dT%H:%M:%S"), "kept": KEPT,
-         "self_tag": SELF_TAG,
-         "tracker_stats": dict(getattr(per.world, "stats", {}) or {})}
+         "self_tag": SELF_TAG}
     (out / "meta.json").write_text(json.dumps(m, indent=1), encoding="utf-8")
     print(f"{cap}: map {c.map_id}, {n_done} frames ({no_cam} without a camera); observe {gpu_s:.0f} s, decode "
           f"{dec_s:.0f} s, {nbytes / 1e9:.2f} GB -> {out}", flush=True)

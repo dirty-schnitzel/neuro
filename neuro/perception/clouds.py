@@ -149,14 +149,15 @@ class Clouds:
         return float(share[b]), int(n[b]), float(o[b]), x + int(dx[b]), y + int(dy[b])
 
     # ---- the cloud layer
-    def layer(self, clouds):
-        """[(k, x, y, o)] screen places -> (P premultiplied colour (h, w, 3) half, A alpha (h, w, 1) half)."""
+    def layer(self, clouds, pics=None):
+        """[(k, x, y, o)] screen places -> (P premultiplied colour (h, w, 3) half, A alpha (h, w, 1) half). `pics`: the
+        pictures to draw instead of `half` (the same alphas in other colours: neuro/card)."""
         torch = self.torch
         P = torch.zeros((PLAY_H, SW, 3), dtype=torch.half, device=self.dev)
         A = torch.zeros((PLAY_H, SW, 1), dtype=torch.half, device=self.dev)
         one = torch.ones((), dtype=torch.half, device=self.dev)
         for k, x, y, o in clouds:
-            s, a = self.half[k]
+            s, a = (pics or self.half)[k]
             h, w = a.shape[:2]
             x0, y0, x1, y1 = max(0, x), max(0, y), min(SW, x + w), min(PLAY_H, y + h)
             if x1 <= x0 or y1 <= y0:
@@ -174,6 +175,13 @@ class Clouds:
         f = f[:PLAY_H]
         und = ((f.half() - P) / (1 - A).clamp(min=0.05)).round_().clamp_(0, 255).to(self.torch.uint8)
         return self.torch.where(A > 0.004, und, f), A[..., 0] > amax
+
+    def clear(self, frame, ek):
+        """This frame's clouds out of the comparison (after `update`, with clouds on screen) -> (the frame, (expected,
+        known) to compare from here on, the pixels under a cloud too thick: not known): the frame undone. (neuro/card:
+        the clouds drawn into the expected picture instead.)"""
+        und, thick = self.undo(frame)
+        return und, (ek[0], ek[1] & ~thick), thick
 
     # ---- new clouds
     def alpha_hat(self, f, E, valid):
