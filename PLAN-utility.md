@@ -1478,6 +1478,14 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step7\7b\`. Deleted: 24 files of
 - **A test that fails by chance, 1 of 80 runs on the old code and on the new:** `test_hunt_utility`'s `test_the_loop_drinks_under_the_line...`. Not touched.
 - **For 7d's list:** `tests/fixtures/v3_gate.json`, `docs/img/livemap.txt`, the fit's opacity floor (always 0 now), `mapascii.py`'s `marked`, `perc/replay/gate.py`, config `Safety.mp_potion_at`, `Nav.spawn_home` and `Utility.run_swings`, `tools/combat/probe` and `compare.py` (old runs only), `make_images.py` (its default run fails, before the cut too), the README's pictures (they show the first bot).
 
+### 7c, the report (2026-12-31): merged and played live, row L MET; the two pull requests wait for the user
+- **The merge** (d5737286, fc07c6fe): `utility-build` and `dev` into `switch-build`; only HANDOFF.md (dev's text) and HISTORY.md (both sides' blocks) conflicted. After it: K 12 of 12 equal against `utility-build`'s own code with
+  `rope_wait_px` 0; 158 modules import with the old ones blocked; the suite 3,711 passed, 1 failed (`test_window.py`'s wrong-size test, beside other jobs; 3 of 3 alone). What came later from both branches is documents only. Outputs: `...\step7\7c\`.
+- **Row L, live** (`runs\card_hunt\20261231_173013_card_hunt_1`; Beeperz, The Murky Swamp II, `neuro play` started fresh from `switch-build`, rests on, 5.1 minutes, no recording): a look's work p50 22.2 ms (at most 23.5), p90 25.8; late looks 3 of 9,255 = 0.03 % (at most 0.1);
+  no death, stopped by the user's F8, 1,266 key events and every key up at the end. The user: **"all was good"**. Reported, not judged: 5,079 EXP = 59,873 an hour; 188 casts.
+- **7d's list is APPROVED (the user, 2026-12-31: "approved", to "the clean-up list as recommended"):** `...\step7\7d\final.md` (about 90 GB; `list.md` each item's check, `answers.md` the managers' conditions). Nothing is deleted before the switch is in `dev`.
+- **The simulator's two fixes before the exam** (the endless loop; `neuro/sim/players/record.py:203`, which broke 19 of 48 runs of the last exam): "I'm handling this with simulator manager" (the user, 2026-12-31). 7d's executor does not touch them; the exam runs after both and after 7d's change of `gamedata.py`.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
