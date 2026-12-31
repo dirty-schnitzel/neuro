@@ -27,7 +27,7 @@ PLAYERS = ("you", "the bot")
 # the bot's own options as players/brain.py's `Options` has them (a test holds the two together; that file loads the bot's hands)
 OPTIONS = {"marks": None, "likeness": 1.0, "buffs": False, "rests": False, "style": "user", "humanize": True, "trust": True, "fps": 30.0, "tune": {}}
 START = {"buffs": True}                 # what the app starts with: the bot casts his buffs himself
-TUNED = ("utility", "motor", "body", "nav", "humanize", "track", "events", "combat")        # the parts of the config a run of the bot reads
+TUNED = ("utility", "motor", "body", "nav", "humanize", "track", "events")      # the parts of the config a run of the bot reads
 NUMBERS = {"incWAT": "weapon attack", "incSTR": "STR", "incDEX": "DEX", "incINT": "INT", "incLUK": "LUK", "incPDD": "defence", "incACC": "accuracy", "incEVA": "avoid", "incMHP": "HP",
            "incMMP": "MP", "incSpeed": "Speed", "incJump": "Jump", "incCRT": "critical chance, %", "incCRD": "critical damage, %"}
 ORDER = ("Cap", "Accessory", "Coat", "Longcoat", "Pants", "Shoes", "Glove", "Cape", "Shield", "Ring")
