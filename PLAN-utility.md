@@ -1459,6 +1459,24 @@ The tag `before-switch` = 27e4793b. No file was deleted. The manager checked the
 - **For 7b:** the source texts in `track/facts.py` still name `brain/reach.py` and travel in the `fact` events that P digests: P runs first, then the texts change in both copies and P runs again. The bench's baseline is taken anew after the cut. `utility-build` is not merged before K: its `Utility.rope_wait_px` 20 -> 0 changes every digest.
 - **A slip:** the executor's jobs ran beside the user's hunts of 2026-12-30/31 from about 23:59 to 00:07 (stop rule 5); since then every job starts through a guard that waits for hunts.
 
+### 7b, the report (2026-12-31): DONE, every row of the gate MET
+Pushed: d42ade31 (`neuro/` and its tests), 5c304944 (the tools), 0bbb6157 (the facts' source texts), faa72cc3 (the documents), 848d1fa8 (the bench's baseline), a91094a3 (a mend), ddd0fce3 (a README word).
+Outputs: `F:\dev\maple-corpus\work\utility-plan\step7\7b\`. Deleted: 24 files of `neuro/` (3,729 lines), 11 test files (1,836), 4 tools (435): the list's; the lines short of its counts went in 7a. The exam's fingerprint is unchanged.
+| Row | Result |
+|---|---|
+| **K** | 12 of 12 equal, on the deletion (d42ade31) and on 848d1fa8 |
+| **P** | 0 of 5,574 looks differ on the deletion; 0 again with the facts' texts changed in both copies. `p\texts_seen_compare.txt` shows 1 look: the old code against itself with those texts changed, the proof that P sees such a change |
+| **S** | a look's mean, paired: Swamp II -0.69 ms, The Burnt Land I -0.61, Henesys Hunting Ground II -0.47 |
+| **B** | the bench's tick p50 15.74 -> 14.67 ms; the brain's test 0.558-0.571 ms, 6 of 6. The new baseline: 14.38 ms (15.59) |
+| **T** | the whole suite on 848d1fa8, 159 files: 3,707 passed, 5 failed, one cause (`neuro/sim/app/setup.py` named config `Combat` as text), mended in a91094a3; 11 of the simulator's test files passed after it. The whole suite runs again in 7c |
+| **N** | 158 modules import, 0 broken imports in 1,448 files; the names left are present files of the same name or history on purpose |
+
+- **The deleted tests** and their counterparts: `tests_deleted.md` in the outputs. One is not named by the list: `test_motor_style`'s of `resynth.py --driver old`, the option the list takes away. No test stores a whole hunt's keys any more: row K did it by hand.
+- **The KeyDriver's streams** (14 stretches, seeds 1-9) were stored before it went: `F:\dev\maple-corpus\work\motor\m2\streams\keydriver\`.
+- **A slip:** the stored `M2_bot_s1.jsonl` and its ticks in `work\motor\m2\streams` were overwritten by a trial of `resynth.py`; no copy.
+- **A test that fails by chance, 1 of 80 runs on the old code and on the new:** `test_hunt_utility`'s `test_the_loop_drinks_under_the_line...`. Not touched.
+- **For 7d's list:** `tests/fixtures/v3_gate.json`, `docs/img/livemap.txt`, the fit's opacity floor (always 0 now), `mapascii.py`'s `marked`, `perc/replay/gate.py`, config `Safety.mp_potion_at`, `Nav.spawn_home` and `Utility.run_swings`, `tools/combat/probe` and `compare.py` (old runs only), `make_images.py` (its default run fails, before the cut too), the README's pictures (they show the first bot).
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
