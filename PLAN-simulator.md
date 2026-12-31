@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-28 21:20
-- **Now:** every step is done, the code review too ("The code review"); pull request 3 is merged into `movement-build` (6c631292), pull request 4, the review's leftovers, is open and approved
+- **Updated:** 2026-12-31 20:40
+- **Now:** every step is done; the two faults are mended, every gate row met, pushed on `sim-fixes` ("Before the last exam"); the last exam waits
 - **Running:** nobody
-- **Waiting on the user:** nothing now; later the word for the merges into `utility-build` and `dev`
-- **Blocked by:** pull request 4 waits for PLAN-movement's MV-4f to close (the user: "merge it")
+- **Waiting on the user:** pull request 6 (`utility-build` into `dev`), by a merge commit, no squash; then an hour of a quiet PC for the exam
+- **Blocked by:** the exam: pull request 6, then PLAN-utility's 7d (it changes `gamedata.py`), which its manager joins with `sim-fixes`
 - **Needs:** about an hour of a quiet PC for the exam
-- **Next:** `neuro sim exam whole` once on the reviewed code, before MV-5 ("The code review"); the merges; then the plan is closed. How to use the simulator for maps with other players: to be decided ("Decisions in force")
+- **Next:** `neuro sim exam whole` once on the joined branch, by this manager; every row within 15 %, or the user gets the numbers; then the plan is closed and `sim-build` may go. Maps with other players: to be decided ("Decisions in force")
 - **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: the hang under a rope's top is mended (MV-4e, d93c0974), the 106 hunts read 40 of 40 and 66 of 66. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
@@ -608,6 +608,14 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Known, not mended:** a star in the air that brings a level while he lies dead fills his HP; a file in `styles/` changed during an experiment reaches its later runs unsaid; the command shown after saving settings has no quotes.
 - **An experiment begun before the review needs another name to go on.** The app has to be started anew to have all of this.
 - **For PLAN-movement, asked by the user on 2026-12-28:** their 15 minutes on the Swamp against MV-4d's kept version in the simulator (40 runs of 600 s): hits a kill 0.110 | 0.293 (its best run 0.160), touches a kill 0.182 | 0.422, EXP an hour 58,474 | 47,665, kills an hour 1,211 | 963, casts a kill 2.23 | 2.36. One play with 37 hits, in bunches.
+
+### Before the last exam: DONE 2026-12-31 (`docs/plans/simulator/before-the-last-exam.md`; the user: "yes an executor for both", "run the executor via agent in this session")
+- **1. A marked hunt with an old brain breaks.** The last exam on disk (2026-12-29 10:41, engine d1baf7f2, `reports\20261229_104134_d1baf7f2`) read one hunt only, "marks 1": 19 of its 48 runs broke off, `'Where' object has no attribute 'ways'`. `neuro/sim/players/record.py:203` asks `w.ways.secs`, which dc61b7f7's `where.py` does not have;
+  So the reviewed code has no whole exam yet. Known since step 7 (`step-7.md`: "The three marks stays: NOT USABLE"); only those three stays, none in the gate.
+- **2. The endless loop on map 10005070** (`neuro/sim/world.py`, `_set_out`): found by PLAN-utility, with the fix proposed and a test ("Decisions in force" there).
+- **MENDED 2026-12-31 on `sim-fixes`, each with a test seen failing first.** (1) 6df5a4fd: the way home's seconds and `late_home` are None for a brain without `ways`: not known, never "not late". (2) d8345d3a: `_set_out` asks for more than END_PX of room. *The gate:* 200 small cases, 99 endless before, 0 now; 1,568 runs over all 178 joints of 63 maps,
+  19 endless before (all on 10005070), 0 now; both hung hunts reach 600 s on the code of their day (06b46687); "marks 1" to "marks 3" 0 of 48 broken off; 18 of 18 other runs the same to the last event; every `test_sim_*` file green (13 tests that skip beside `neuro play` were run after it was closed). The three marks forecasts are one and the same 48 runs. Outputs: `...\simulator-plan\fixes\`.
+- **For the exam:** The hunts' commits (0d62275, 2563dbf, 315b5e96, 4697f881, 6b4f6a21, dc61b7f7) must stay reachable in git, or the exam cannot play them: merge commits, no squash.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
