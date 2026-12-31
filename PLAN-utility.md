@@ -3,12 +3,12 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-31 09:56
-- **Now:** step 7, the switch: 7a and 7b DONE 2026-12-31, every gate row met (the reports: "Step 7" on `switch-build`); 7c's first part running: `utility-build` and `dev` merged into `switch-build`, 12 hunts, the whole suite
+- **Updated:** 2026-12-31 10:30
+- **Now:** step 7, the switch: 7a, 7b DONE 2026-12-31 (the reports: "Step 7" on `switch-build`); 7c: the branches merged (fc07c6fe), its hunts and suite met, the live run waits for the user
 - **Running:** step 7's executors, one after another, as agents of the second manager's session ("PLAN-utility.md plan manager"), in `.claude/worktrees/switch-build` (branch `switch-build`) since 2026-12-30
-- **Waiting on the user:** 1. Soon, 7c: 5 minutes live, Beeperz on The Murky Swamp II, then two merges (merge commits, no squash). 2. The simulator's endless loop: its one-line fix, by an agent, after 7c's pull request into `dev` (recommended; "Decisions in force"). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
+- **Waiting on the user:** 1. 7c: 5 minutes live, Beeperz on The Murky Swamp II, `neuro play` from the folder `switch-build`; then two merges (merge commits, no squash). 2. The simulator's endless loop: its one-line fix, by an agent, after 7c's pull request into `dev` (recommended; "Decisions in force"). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
 - **Blocked by:** nothing (no code change on `utility-build` until 7c is merged)
-- **Needs:** 7c: no hunt while its hunts and suite run; then the game, Beeperz, the user 5 minutes
+- **Needs:** 7c: the game, Beeperz, the user 5 minutes, nothing heavy beside it
 - **Next:** 7c's live run and merges, 7d (the user's word on the list): prompts in "Step 7's prompts"; then step 4 (Loot) last, its prompt written again first
 - **Touches other plans:** `docs/refinement.md` (holds all combat and movement refining since 2026-12-30, PLAN-simulator's one-floor rows with it), PLAN-simulator (`tests/old_sim.py`, step 7; an endless loop: "Decisions in force"), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
