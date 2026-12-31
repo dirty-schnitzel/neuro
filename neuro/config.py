@@ -606,7 +606,7 @@ class Utility:
                                     # 10 px of where it is sent (mover.TOL)
     out_s: tuple = (0.2, 0.9)       # our tag hidden and no way under way: we walk back out this long after the model has lost us too
     out_turn_s: tuple = (3.0, 5.0)  # ... and, not out by then, the other way
-    rope_wait_px: float = 20.0      # THE SWITCH of MV-4b part 4 (0: straight on up, as before): under a rope's top the climb waits while a
+    rope_wait_px: float = 0.0       # THE SWITCH of MV-4b part 4 (0: straight on up; OFF since 2026-12-31, the user's word; on = 20): under a rope's top the climb waits while a
                                     # mob's body will be this near the rope's x or nearer as we come out (brain/utility/mover.py, UNDER A
                                     # ROPE'S TOP; the user's careful play: with a body there 6 of 27 exits touched, 19 of 25 without waits)
     rope_cap: float = 1.5           # ... and the longest wait there, times the user's own drawn one: "I would wait just a little bit more for the

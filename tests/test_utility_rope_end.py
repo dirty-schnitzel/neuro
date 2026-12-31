@@ -1,5 +1,7 @@
 """How a wait under a rope's top ends (PLAN-movement step MV-4c; brain/utility/mover.py, UNDER A ROPE'S TOP): a leap off only for EXP in view that outweighs the
 place above, else on up through the body, never a new wait after a leap that led to no cast. The wait itself: tests/test_utility_mover.py."""
+import contextlib
+import dataclasses
 import json
 import re
 from pathlib import Path
@@ -29,6 +31,16 @@ GROUND = Pick(0, 1, 420.0, "seen", False, 1.0, 39.0, 5.0, "1.1")
 def ends(w):
     """How the waits ended, in order: (s, what)."""
     return [(float(m[1]), m[2]) for x in w.ways.waits if (m := re.match(r"waited ([\d.]+) s under the top of rope -\d+: (.*)", x))]
+
+
+@contextlib.contextmanager
+def waits_on(w):
+    """The wait switched on for what comes after `climb` too (config has it off since 2026-12-31; the worlds share their links)."""
+    keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, rope_wait_px=20.0)
+    try:
+        yield
+    finally:
+        w.ways.cfg = keep
 
 
 def up_it(off_for=None, may_pass=None, **kw):
@@ -96,7 +108,8 @@ def test_a_hit_that_would_bring_us_under_the_critical_line_is_not_taken():
     assert w.b.mode == ROPE and w.m.waiting and not w.motor.held() and min(u for _, u in up) > 53.0
     assert not ends(w)
     low[0] = False                                                      # a potion drunk
-    w.run(6.0)
+    with waits_on(w):
+        w.run(6.0)
     assert w.m.status == "done" and w.b.node == 3
 
 
@@ -106,7 +119,8 @@ def again(w, secs=14.0):
     n = len(w.track)
     w.go(3, 700)
     w.m.off_for = lambda s, leaps, rope, y: (0, GROUND)
-    w.run(secs)
+    with waits_on(w):
+        w.run(secs)
     return [(t, y - 300.0) for t, x, y, m, *_ in w.track[n:] if m == ROPE]
 
 
@@ -129,10 +143,14 @@ def test_a_cast_ends_the_memory():
 def test_the_seconds_of_a_wait_left_for_another_place_count_too():
     """Combat may choose another place before the longest wait is over: down by an ordinary leap, and up again."""
     w, _ = climb(BODY, secs=0.0)
-    while not w.m.waiting:
-        w.look()
-    w.run(0.4)
-    w.go(1, 420).run()
+    with waits_on(w):
+        for _ in range(300):
+            if w.m.waiting:
+                break
+            w.look()
+        assert w.m.waiting
+        w.run(0.4)
+        w.go(1, 420).run()
     assert w.b.node == 1 and 0.3 < w.ways.kept[-1][1] < 1.0 and not w.ways.leapt
 
 
@@ -296,7 +314,7 @@ class Chain:
 
     def __init__(self, seed, **tune):
         d = json.loads((ROOT / "tests" / "fixtures" / "rope_chain.json").read_text(encoding="utf-8"))
-        s = bot.settings(Character("recorded/Beeperz-2026-12-22", buffs=["Haste", "Claw Booster"]), d["map"], seed=seed, fill=0, start=100, tune={f"utility.{k}": v for k, v in tune.items()})
+        s = bot.settings(Character("recorded/Beeperz-2026-12-22", buffs=["Haste", "Claw Booster"]), d["map"], seed=seed, fill=0, start=100, tune={f"utility.{k}": v for k, v in {"rope_wait_px": 20.0, **tune}.items()})       # (the wait is off in config)
         self.f = f = Run(s, OnTracks(s, d)).run(d["mobs"]["936"]["t"][-1])
         self.waits = [(t, m[1], m[2]) for t, x in f.events_log if (m := re.search(r"under the top of rope (-\d+): (.*)", str(x)))]
 

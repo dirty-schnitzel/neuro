@@ -233,7 +233,7 @@ def test_a_second_count_by_other_code_agrees(tmp_path):
 def test_the_bots_report_is_made_of_the_same_counts():
     r = hunt()
     a, b, n = r.report(), r.floors(), M.counted(r.world.events)
-    assert (a["kills"], a["casts"], a["touches"], a["hits_taken"], a["air"]["n"]) == (n.kills, n.casts, n.touches, n.hits, n.dry) == (r.kills, len(r.casts), len(r.touches), r.hits_taken,
+    assert (a["kills"], a["casts"], a["touches"], a["hits_taken"], a["air"]["n"] + a["air"]["passed"]) == (n.kills, n.casts, n.touches, n.hits, n.dry) == (r.kills, len(r.casts), len(r.touches), r.hits_taken,
                                                                                                                                  sum(c["target"] is None for c in r.casts))
     assert (b["kills"], b["casts"], b["touches"], b["hits"]) == (n.kills, n.casts, n.touches, n.hits) and r.measures()["figures"]["casts that hit nothing, %"] == pytest.approx(100 * n.dry / n.casts)
 
