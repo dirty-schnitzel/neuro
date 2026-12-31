@@ -584,10 +584,10 @@ def with_bodies(w, where, state="live"):
     return w
 
 
-def climb(where=lambda t: [], seed=0, state="live", secs=14.0, allowed=None, set_up=None, meddle=None, **cfg):
+def climb(where=lambda t: [], seed=0, state="live", secs=14.0, allowed=None, set_up=None, meddle=None, rope_wait_px=20.0, **cfg):
     """Up the 375 px rope of TALL and out onto its floor. -> (the world, [(t, how far our feet were under the top)] on the rope)."""
     w = with_bodies(World(TALL, seed=seed).put(1, 380), where, state).rest(0.2)
-    keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, **cfg)      # (the worlds share their links)
+    keep, w.ways.cfg = w.ways.cfg, dataclasses.replace(w.ways.cfg, rope_wait_px=rope_wait_px, **cfg)      # (the worlds share their links; the wait is off in config)
     w.ways.waits.clear()
     w.ways.forget()
     w.go(3, 700)
@@ -644,7 +644,8 @@ def test_the_body_is_judged_where_it_will_be_as_we_come_out():
     for state in ("hidden", "dying"):                                   # not seen yet, or dead: no reason to wait
         assert not still(climb(lambda t: [(500.0, 0.0)], state=state)[1])
     assert not still(climb(lambda t: [(500.0 + 30.0 + 25.0, 0.0)])[1])  # it stands clear of the rope
-    assert not still(climb(lambda t: [(500.0, 0.0)], rope_wait_px=0.0)[1])      # the switch
+    assert Config().utility.rope_wait_px == 0.0                                 # the switch: off since 2026-12-31 (the user)
+    assert not still(climb(lambda t: [(500.0, 0.0)], rope_wait_px=0.0)[1])
 
 
 def test_at_the_cap_we_leap_off_and_come_again_and_never_go_on_up_into_it():       # (rope_through off; on: tests/test_utility_rope_end.py)

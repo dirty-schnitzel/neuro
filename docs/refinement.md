@@ -16,7 +16,7 @@ proven in the simulator, seen live by the user, kept or thrown away. A change to
 6. **Kept when** EXP on the new seeds is higher beyond chance, touches a kill are not higher beyond chance, Line 1 is not more than 2 % lower. A repair (no EXP hoped for): its own bar, written first. A near miss that brings the bot closer to the user's play is put to the user.
 7. **The user watches it live;** their word turns the switch on and merges it.
 
-**Asked of the user only:** a change that could look less human; one that wins EXP and costs touches; a merge; a live hunt. **What binds:** answers from the user's own times, never faster; the open loop of the shots 0.12 or less on K3, K4, N5; pauses 5.2 a minute at most; the brain's p50 0.6 ms; no map and no character by name in code; the wait under a rope's top stays. The new claw judges.
+**Asked of the user only:** a change that could look less human; one that wins EXP and costs touches; a merge; a live hunt. **What binds:** answers from the user's own times, never faster; the open loop of the shots 0.12 or less on K3, K4, N5; pauses 5.2 a minute at most; the brain's p50 0.6 ms; no map and no character by name in code; the wait under a rope's top is off since 2026-12-31 (the user; `rope_wait_px` 0, on = 20). The new claw judges.
 
 ## The tools (`tools/brain/`)
 | What | Command |
