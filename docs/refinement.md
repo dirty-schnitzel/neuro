@@ -25,7 +25,7 @@ proven in the simulator, seen live by the user, kept or thrown away. A change to
 | two versions compared | `clear_runs.py pairs A B --profile Beeperz [--seeds 601-640]`: read its first line too, the hunts that STOPPED |
 | where the seconds go, bot against user | `clear_parts.py --bot HUNT --user CF K3` |
 | the 106 hunts for faults | `sim_forecast.py NAME --mode gate --procs 8` |
-| a floor's choice in a fast model (sign and rough order only) | `clear_floor_model.py` (branch `clear-r3`) |
+| a floor's choice in a fast model (sign and rough order only) | `clear_floor_model.py` |
 Two `run`s begun in the same second on a new commit get in each other's way: start the second 30 s later. At most 8 workers, one light process beside them, nothing beside a live hunt (a `ticks.jsonl` of any worktree being written) or a card recording.
 
 ## What is open
@@ -51,3 +51,10 @@ Closed, with their numbers, not to be tried again as they were: the log's queue 
 ## Where it stands
 The log of every round: `docs/plans/movement/clear-loop.md`; a new round is added at its end. The bot: `utility-build` since 2026-12-29 (pull request 5; `movement-build` f639623b): 60,200 EXP an hour live over 50 minutes (55,800 before the loop), simulated +6.8 % (+-1.1) on the Swamp. A round is built on a branch of its own off `utility-build`.
 What its review left open, with the paths: `docs/plans/movement/review-5.md`, "Seen on the way, not repaired".
+
+## For the next session (2026-12-31; rewritten at each wrap-up)
+- **Nothing runs, nothing is half done.** The next idea, proposed and not yet asked for ("find the next one" starts it): **fewer quick turns.** Measure first, bot against user: of the 6.6 a minute counted on 40 hunts before round 4, 3.8 had nothing to do with a step away, 1.3 were a step's own two, 1.5 went into or out of one (`clear_end_runs.py`, `turns`). Their cause is not known: begin there.
+- **After small repairs: quick tests** (the areas touched, and a few whole hunts against stored ones), not the whole suite (the user, 2026-12-29: "do not run the whole big suite ... just quick tests").
+- **The user's reference play on the Swamp is K3 and CF, old claw.** `2026-12-29_1653_farming_32m20s_s00` is NOT their play, whatever its label ("the recording is hunt, not gameplay"); kept for other sessions, as is `2026-12-29_1749_ui-recording_bot_10m49s_s00` (the pet's feeding).
+- **Stored hunts to compare with:** `F:\dev\maple-corpus\work\movement-plan\clear\batches` holds the final test's (its README.txt); older ones play again from `arms.json`. The reference on seeds 1-40 for today's bot has to be run anew. Small readers (EXP of a live hunt, wrong-way casts, quick turns by the keys): `...\clear\scripts\`.
+- **Waits for the user's yes** (PLAN-utility's clean-up list, item 77): the old manager session's folder `C:\Users\Yoav\.claude\jobs\9f86a997\tmp`, 10.4 GB, nothing in it is needed. FIRST `cmd /c rmdir` on `before\assets\scene` and `mv4e_before\assets\scene` (links into the main folder's real one), then `git worktree remove` for `mv4e_before`, then the rest. That job is not to be deleted before the two links are gone.
