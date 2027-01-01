@@ -273,6 +273,12 @@ and `String\Skill.img.xml` (skill names). Re-run clean ("failed: 0", 57 s). `ass
   (bottom foothold + 100). Source: `Gameplay/Physics/FootholdTree.cpp:91-92, 97-147, 243-277`.
 - CO has its own limits for placing drops (`MapleMap.calcDropPos`, H2).
 
+### A10. Portals inside a map
+- **Up at such a portal takes us to another place on the same map** (the user, 2027-01-01, of the tree hole at the bottom left of Monkey
+  Forest II, 10002023: it leads to a higher floor). In `map.json`: type 1, `toMap` = the map's own id, `toName` = the portal we come out
+  at. 44 of the 243 maps with mobs and a scene have them.
+- Not measured: how near we have to stand, how long it takes, whether a wait follows before the next one.
+
 ---
 
 ## B. Being hit
