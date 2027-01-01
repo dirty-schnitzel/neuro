@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-31 21:14
-- **Now:** step 7, the switch: 7a, 7b, 7c DONE 2026-12-31, `dev` and `main` hold it (pull requests 6 and 7); 7d, the clean-up, running: its code is committed on `switch-build`, the proof runs
-- **Running:** 7d on `switch-build` (`.claude/worktrees/switch-build`), an agent of the second manager's session (step 7 alone)
-- **Waiting on the user:** 1. The PC left on tonight, no hunt during the simulator's exam. 2. The Delinquent Rudolph, which the tracker cannot see (no hurry)
-- **Blocked by:** nothing (no code change on `utility-build` until 7d's pull request is merged)
-- **Needs:** 7d: the simulator's whole exam tonight, about one quiet hour with no hunt (MANAGER-simulator runs it)
-- **Next:** 7d in its order: the code with its proof, the exam, then files, worktrees and branches, a pull request into `dev`; with it step 7 is finished = "functional". Then step 4 (Loot) last, its prompt written again first
+- **Updated:** 2027-01-01 08:24
+- **Now:** step 7, the switch: 7a, 7b, 7c DONE, in `dev` and `main` (pull requests 6, 7); 7d, the clean-up, done but for the branches, the simulator's exam MET ("7d, the report", 2027-01-01)
+- **Running:** the second manager's session (step 7 alone), waiting for the user
+- **Waiting on the user:** 1. Pull request 8, `utility-build` -> `dev`: a MERGE COMMIT, never squash. 2. The deletion of 42 branches, on the approved list (`7d\rest.sh`). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
+- **Blocked by:** nothing (no code change on `utility-build` until pull request 8 is merged)
+- **Needs:** nothing
+- **Next:** both done, step 7 is finished = "functional": its report is filed with the second manager. Then step 4 (Loot), the last: its prompt is written again first ("7d, the report": what it needs)
 - **Touches other plans:** `docs/refinement.md` (holds all combat and movement refining since 2026-12-30, PLAN-simulator's one-floor rows with it), PLAN-simulator (`tests/old_sim.py`, step 7; an endless loop: "Decisions in force"), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
 <!-- /status -->
