@@ -7,7 +7,7 @@ Started 2026-12-30, state of 2027-01-01. Two questions, for the assassin Beeperz
 The repairs of the bot and the simulator that came out of it are rows in `docs/refinement.md`, "What is open". This file holds the map numbers, the sources and what to research next.
 
 ## For the next session
-1. **Ask the user what they saw:** they opened Forgotten Entrance II in the simulator on 2027-01-01 (level 39, `play\20270101_201414_Beeperz_10006050.jsonl`). About 2 minutes of it were written when this file was made, too short to judge. If they played on, compare it with the bot on the same settings.
+1. **Ask the user what they saw** in the simulator on Forgotten Entrance II (2027-01-01, level 39). The play itself is of no use: `20270101_201414_Beeperz_10006050.jsonl` is 2.8 hours long, but holds 7 kills in its first minute and then an open window. A comparison with the bot needs a new play of about 10 minutes.
 2. **Portals inside a map** are the largest known cause, and the user confirmed they work (`docs/game_rules.md` A10). They need a plan of their own. Helpful first: about 3 minutes recorded on Monkey Forest II, the tree hole used some 10 times, Up pressed from different distances and again straight after coming out (how near, how long, is there a wait). Asked for on 2027-01-01, not in yet.
 3. **Do other players raise our EXP?** One live hunt on a busy Monkey Forest I or Forgotten Entrance III, the bot kept on the longest floor by marks. The simulator has no other players and cannot settle it.
 4. **Forest Up North IX:** a few minutes recorded, the mobs on the map counted. The capacity formula says 6, the real EXP needs about 12 to 16.
