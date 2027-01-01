@@ -2,11 +2,11 @@
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
-- **Home:** `utility-build` (`.claude/worktrees/utility-build`); `sim-build` is deleted; `sim-plan` is merged, its branch and its empty folder can go
-- **Updated:** 2027-01-01 22:53
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`); `sim-build` is deleted; `sim-plan` (`.claude/worktrees/sim-plan`) brought up to `utility-build` on 2027-01-01 at the user's word
+- **Updated:** 2027-01-01 23:00
 - **Now:** every step is done, the last exam is met in every row of the gate ("The last exam"), all of it is in `dev` (pull request 8, 9d1912db)
 - **Running:** nobody
-- **Waiting on the user:** the word that the plan is closed (recommended: yes)
+- **Waiting on the user:** 1. other players as a life time off the marked floors ("Proposed 2027-01-01"): a step 12 of this plan (recommended) or a plan of its own. 2. If no step 12: the word that the plan is closed
 - **Blocked by:** nothing
 - **Needs:** nothing
 - **Next:** nothing of this plan. Open, for plans of their own: maps with other players ("Decisions in force"); recordings made in the simulator ("Discussed, not decided")
@@ -622,6 +622,13 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **Nothing moved against 7e's** (a686158e, 12-27): hunts a, 1, b, the Swamp, the 52 minutes and at4 give the same medians to the digit; hunt 2 -2.1 % (-1.8). Hunt 2 was not traced.
 - **Outside 15 %, none in the gate, as before:** hunt b on Line 1 -22.4 % (others hunted there, who are not in the simulator); Ant Tunnel IV, roam +23.9 %, marked floors +50 to +1,046 %; the three short marked stays +45 to +93 %. So the simulator is still not to be used for marked floors or for maps with other players.
 - **Not run again since 7e (a686158e, 12-27): the exam's other parts** (damage, throws, moves, supply). The client's data is newer since then (12-29) and `gamedata.py` has changed. The user, 2027-01-01: "don't run them". If they are ever wanted: `neuro sim exam damage throws moves supply`, minutes, with `neuro play` closed.
+
+### Proposed 2027-01-01: other players as a life time (the user's idea; NOT DECIDED)
+- **The user's idea:** mark floors on the simulator's map as in platform mode; the bot hunts there, and on every other floor a mob dies some time after its birth, as if other players cleared those floors well; that time comes from measurements; sets of marks are saved by map.
+- **The manager's probe** (`F:\dev\maple-corpus\work\sim\others_probe\`: `probe.py`, `a*.jsonl`, `m*.jsonl`; a mob off the marks dies T s, x 0.5 to 1.5, after its birth, in the picture too; the hunt's own brain; 8 seeds of 520 s). Hunt at4, Ant Tunnel IV, marks 194 and 231, live 51,922 EXP an hour, 5.87 mobs in view, 4.14 kills a visit:
+  T 5 s: 64,711 / 9.22 / 7.82; **20 s: 53,692 / 6.83 / 3.91; 40 s: 47,547 / 5.55 / 2.94**; 80 s: 33,808 / 3.76 / 1.94; nobody else: 4,530 / 0.83 / 0.32 (the last exam). By EXP T is about 25 s, by the three figures 18 to 35 s. The others then kill some 40 to 70 mobs a minute on the whole map, the bot about 21.
+- **It is not one number for every map:** Henesys Hunting Ground II, marks 16 and 58 (hunt "marks 1", 8 seeds of 120 s): live 4,739 (the two others 5,331 and 3,992); nobody else 3,361, T 60 s 6,182, 20 s 7,772. So T is well over 60 s there, a quiet map; these hunts are 2 minutes long, which says little.
+- **Not proven:** T is fitted to the hunt it is compared with, one map, one day. It needs a second way (the life of mobs others killed, in recordings with many others) and one blind hunt on marked floors. More than six players raise the map's capacity (`docs/game_rules.md` E2): not in the probe.
 
 ### Discussed, not decided (2026-12-28, the user: "Just a discussion", "Still discussion")
 - **The user's idea:** play in the simulator instead of recording the live game - at a high level with the most Haste, and fit the bot to it before he levels; then "move all recordings requested by sessions to the simulator", with a converter that skips perception: "The delay doesn't affect the way I play too much, simulator feels exactly like the game".
