@@ -3,10 +3,10 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2027-01-01 09:38
+- **Updated:** 2027-01-01 09:53
 - **Now:** step 7, the switch, FINISHED 2027-01-01 = "functional"; step 4 (Loot), the last, is next: its prompt is to be written again first
 - **Running:** nobody
-- **Waiting on the user:** 1. Loot: the share of drops taken, now that the pet loots too (72 % was their answer of 2026-11-29). 2. `main` brought up to `dev` again: now or with Loot's pull request (recommended: with Loot's). 3. The worktree `switch-build`: may it go? (recommended). 4. The Delinquent Rudolph, which the tracker cannot see (no hurry)
+- **Waiting on the user:** 1. Loot: what it does now that the pet loots too - leave it to the pet, take what the pet misses, or loot like the user for a character without a pet (72 % of the drops was their answer of 2026-11-29). 2. The worktree `switch-build`: may it go? (recommended). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
 - **Blocked by:** nothing
 - **Needs:** nothing until Loot's live gate (the game through the card, the user)
 - **Next:** step 4 (Loot; Opus, high): the old text and prompt are out of date, written again with the user first; what it needs: "Step 7", its last line
@@ -1347,7 +1347,7 @@ Filed 2026-12-30: moved word for word to `docs/plans/utility/step-5b.md` (89 lin
 
 ## Step 7 (written again 2026-12-30 by a review session): the switch - APPROVED by the user the same day ("Approved")
 Filed 2027-01-01: moved word for word to `docs/plans/utility/step-7.md` (166 lines, sha256 d9b2d5986d03).
-- **FINISHED 2027-01-01: one brain, the old bot is gone ("functional", the user's word of 2026-12-20).** In `dev` (pull requests 6 and 8) and in `main` (7; number 8's content is not there yet), all merge commits.
+- **FINISHED 2027-01-01: one brain, the old bot is gone ("functional", the user's word of 2026-12-20).** In `dev` (pull requests 6 and 8) and in `main` (7 and 9), all merge commits.
 - The gates: 12 of 12 simulated hunts the same to the last key and 0 of 5,574 looks different, after each part; a look 0.47 to 0.69 ms cheaper; the bench's tick 15.66 -> 14.52 ms; live 5.1 minutes on the Swamp, a look's work p50 22.2 ms, 0.03 % late, the user: "all was good"; the simulator's exam met in every gate row.
 - **Binds later:** pull requests are merge commits, never squashed (the exam plays old hunts by their commits). The way back: the tag `before-switch`; the spearman's bot: the branch `spearman-old-bot`. `run` and `serve` without the card stay on this PC with this brain. A hunt is refused to a character whose weapon has no measured throw. After a change of `gamedata.py` or a profile the exam's forecasts are made again.
 - **For step 4 (Loot):** six tools in `tools/loot` read picture files that were deleted as copies of the bank's: `tools/data/unpack.py` first. Still to do from the list: three recordings in `F:\dev\maple-corpus\card` into the bank; new pictures for the README.
