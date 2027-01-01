@@ -3,7 +3,7 @@
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`); `sim-build` is deleted, `sim-plan` holds an older copy and goes when its session is closed
-- **Updated:** 2027-01-01 09:38
+- **Updated:** 2027-01-01 22:50
 - **Now:** every step is done, the last exam is met in every row of the gate ("The last exam"), all of it is in `dev` (pull request 8, 9d1912db)
 - **Running:** nobody
 - **Waiting on the user:** the word that the plan is closed (recommended: yes)
@@ -621,10 +621,12 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **THE GATE: MET IN EVERY ROW.** EXP an hour, live against the forecast: hunt a +0.2 %, the Swamp -3.2 % (15 % allowed); the user's own 15 minutes +6.1 %. 1,056 runs of 15 hunts, none broke off (the marked hunts of 12-24 broke off in 12 to 19 of 48 before). The first whole exam on the reviewed code.
 - **Nothing moved against 7e's** (a686158e, 12-27): hunts a, 1, b, the Swamp, the 52 minutes and at4 give the same medians to the digit; hunt 2 -2.1 % (-1.8). Hunt 2 was not traced.
 - **Outside 15 %, none in the gate, as before:** hunt b on Line 1 -22.4 % (others hunted there, who are not in the simulator); Ant Tunnel IV, roam +23.9 %, marked floors +50 to +1,046 %; the three short marked stays +45 to +93 %. So the simulator is still not to be used for marked floors or for maps with other players.
+- **Not run again since 7e (a686158e, 12-27): the exam's other parts** (damage, throws, moves, supply). The client's data is newer since then (12-29) and `gamedata.py` has changed. The user, 2027-01-01: "don't run them". If they are ever wanted: `neuro sim exam damage throws moves supply`, minutes, with `neuro play` closed.
 
 ### Discussed, not decided (2026-12-28, the user: "Just a discussion", "Still discussion")
 - **The user's idea:** play in the simulator instead of recording the live game - at a high level with the most Haste, and fit the bot to it before he levels; then "move all recordings requested by sessions to the simulator", with a converter that skips perception: "The delay doesn't affect the way I play too much, simulator feels exactly like the game".
 - **The manager's view:** yes for how the user plays; the game stays for its own rules (new skills, mobs, patches), for perception, for the last check of the bot and for crowded maps. First the converter (a play's log -> what the fits read, with the card's delay put in), checked by the 12-28 play against K3 and CF, habit by habit; and the bot at the most Haste with nothing refitted, beside the user's own play there.
+- **By the kind of footage asked for so far:** could move: how the user plays Beeperz after his upgrade (the damage by the new claw is still checked once live). Must stay live: ground shots at mobs below, flying mobs, moving scenery, the Lie Detector. Unclear: JenkinsJob2, whose throws are the one tape of nine that misses (0.86 to 0.88 of the real kills).
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.

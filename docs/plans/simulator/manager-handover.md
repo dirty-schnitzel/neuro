@@ -5,17 +5,8 @@ Written 2026-12-27 21:20, last changed 23:46, by the manager that ran steps 1 to
 manager needs beside it: where things stand, what to do next in order, how the work was done, and the traps. Where the two disagree, the plan is right. Update or delete this file when it is overtaken.
 
 ## 1. Where it stands
-Every step is done, the sitting too, and the validity gate is met in every row. The old simulator is gone from `sim-build`. Pull request 3 is merged into `movement-build`; pull request 4 is open and approved. The plan's status block and "The code review" say the rest.
-
-## 2. What runs
-Nothing of this plan. PLAN-movement measures (MV-4f, its facing fix) on frozen copies of its own.
-
-## 3. What to do next, in order
-1. **Pull request 4** goes in when MV-4f closes; PLAN-movement's manager watches it. Then `s11\imports.py` on the merged checkout.
-2. **`neuro sim exam whole` on the reviewed code,** about an hour, before MV-5, not beside a measurement: every row within 15 % again, or the user gets the numbers. Then a line in the plan.
-3. **The merges into `utility-build` and `dev`,** each on the user's word; `docs/meowdb.md` may conflict in `dev` (HANDOFF.md).
-4. **The plan is closed** after them. Open for a later session with the user: how the simulator is used for maps with other players.
-5. New live hunts (MV-4d's successors, MV-5) are worth a blind forecast each (section 6). The figures to hold a change against: the plan's entries "Beeperz's Swamp hunt", "The 52-minute Swamp hunt", "7e", "The sitting"; the Swamp's floor figures only as corrected in "Step 11". Compare parts, never only totals.
+Everything is built, validated and in `dev` (pull request 8, 9d1912db); the last exam is met (the plan, "The last exam"). Nothing runs. Left: the user's word that the plan is closed. New live hunts are worth a blind forecast each (section 6);
+the figures to hold a change against: the plan's "Beeperz's Swamp hunt", "The 52-minute Swamp hunt", "7e", "The sitting", "The last exam"; the Swamp's floor figures only as corrected in "Step 11". Compare parts, never only totals.
 
 ## 5. What the user decided or said in this session (all in the plan; here so that nothing is asked twice)
 1. Unattended, the manager decides; only the critical list goes to them. "good calls, proceed" on how the 10 % and the medians were used.
@@ -45,13 +36,13 @@ Nothing of this plan. PLAN-movement measures (MV-4f, its facing fix) on frozen c
 - One live hunt of 20 minutes says little about hits (3.5 a minute, then 4.2 on the same map and code).
 - Two counts that share throws must not be added (1 of 11, not 1 of 17).
 - After a commit that touches `hunts.json` run every `test_sim_*` file, not only `test_sim_exam.py`.
+- `neuro sim exam whole` takes 1 h 40 min with its 4 workers (15 hunts, 1,056 runs; 2027-01-01). An open `neuro play` keeps it from starting, one opened later makes it wait.
+- Every `profiles/**/*.toml` is in the engine's fingerprint: a level-up makes all kept forecasts stale, though it changes none of their figures (the Beeperz hunts read `recorded/Beeperz-2026-12-27`). Commit it before the exam, not after.
+- 13 tests of `test_sim_lab`, `_film` and `_app` skip themselves while `neuro play` is open: read the skips (`-rs`), not only the green.
+- The PC may go to sleep in a long run at night: a runner asks Windows to stay awake (`SetThreadExecutionState`).
 
-## 8. Cleaning up, when space or order asks for it (F: had 41 GB free on 2026-12-28)
-- `F:\dev\maple-corpus\work\simulator-plan\s7\engine_before_7d` is a git worktree (detached at 02b62361): `git worktree remove` it, do not just delete the folder; the forecast of the 52-minute hunt was made with it.
-- `s5\snaps\r0_step4` holds a link to `assets`: take the link away before that folder is deleted. (`s5b_before` and `s5b_after` have lost theirs already; it must be put back before they are run.)
-- May go: `s6\corpus\work\sim\d_keep` (1.4 GB), `runs\` in `s7\swamp_hits`, `s7\missing`, `s7\wasted`, `s7\hhg2_hits`, `s7d`; `s7\close_shots\new` (most of 4.5 GB); old folders in `F:\dev\maple-corpus\work\sim\exam\trees` and `forecasts` (not the ones the plan names: `swamp_dd96392d60`, `swamp_52_min_c21dba0ae1`).
-- The worktree and branch `sim-plan` hold an old copy of the plan and the branch `sim-replace` is merged: both may go on the user's word (`sim-plan` not from a session that was started in it).
-- A worktree's `assets\scene` and `assets\look` can be junctions: delete the links themselves before `git worktree remove`.
+## 8. Cleaning up
+Done with PLAN-utility's 7d (2026-12-31 / 2027-01-01): its list, `F:\dev\maple-corpus\work\utility-plan\step7\7d\list.md`. Left: the worktree and branch `sim-plan`, an old copy (the user's word; not from a session started in it). Links (`assets\scene`, `assets\look`) are removed before a worktree or a code copy is.
 
 ## 9. Open ends nobody works on
 - Line 1's lower edge of the throw's band (8 px too strict). It would settle it: about 40 standing jump-shots there with 50 to 90 ms between jump and attack at a Bubbling 60 to 90 px away; the same at a lone, unhit Ligator.
@@ -61,4 +52,4 @@ Nothing of this plan. PLAN-movement measures (MV-4f, its facing fix) on frozen c
 - Faults of the bot found on the way are listed for PLAN-movement in the plan, "What it changes in other plans".
 
 ## Last update
-2027-01-01: sections 1 to 3 are overtaken: pull request 4 is merged, the last exam is run and met (the plan, "The last exam"). The rest holds.
+2027-01-01 (morning): wrapped up; everything is in `dev`, nothing runs. SAFE TO CLEAR.
