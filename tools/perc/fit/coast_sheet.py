@@ -1,13 +1,13 @@
-"""Coasting tracks explained in pictures (3.3 hints): examples from a gate replay's own rows, each as two panels - the
+"""Coasting tracks explained in pictures (3.3 hints): examples from a replay's own rows (RUN/replay/NAME.jsonl), each as two panels - the
 track's last sighting and a later frame where the tracker coasts it (src none: it predicts where the mob should be and
 did not see it) - with what the fit says there.
 
-    python tools/perc/fit/coast_sheet.py CLIP [--fp FP] [--out PNG]
+    python tools/perc/fit/coast_sheet.py RUN/replay/NAME.jsonl [--out PNG]
 
 Panels: red cross + id = the tracker's track (left: where it was SEEN, right: where it PREDICTS the mob while coasting);
 green boxes = the fit's mobs on that frame (type, at their feet); the right panel's title = the case: FIT FOUND IT (a fit
 mob of the track's type within 20 px), or the hint's reading of the one look at the predicted spot (ABSENT: the scene
-shows there / COVERED: something else is drawn there / SEEN). Default out: RUN/fit/coasting_<clip>.png.
+shows there / COVERED: something else is drawn there / SEEN). Default out: RUN/fit/coasting_<NAME>.png.
 """
 import argparse
 import json
@@ -20,9 +20,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(ROOT / "tools" / "perc"))
-sys.path.insert(0, str(ROOT / "tools" / "perc" / "replay"))
 import frames as rec  # noqa: E402
-import gate  # noqa: E402
 from shadow import near, verdict  # noqa: E402
 
 NAMES = {19: "Horny", 21: "Zombie", 17: "Stirge", 14: "Bubbling"}
@@ -52,13 +50,11 @@ def mark(panel, x0, y0, row, tr, title, colour):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("clip")
-    ap.add_argument("--fp", default=None)
+    ap.add_argument("replay", type=Path)
     ap.add_argument("--out", type=Path, default=None)
     a = ap.parse_args()
-    run = ROOT / gate.CLIPS[a.clip][0]
-    fp = a.fp or gate.fingerprint(None)
-    rows = [json.loads(line) for line in open(run / "replay" / f"fp_{fp}_{a.clip}.jsonl", encoding="utf-8")]
+    run = a.replay.resolve().parents[1]
+    rows = [json.loads(line) for line in open(a.replay, encoding="utf-8")]
     last = {}                                   # track id -> (row, its dict) at its last sighting
     picks = {}
     want = ("found", "absent", "covered", "dying")
@@ -105,7 +101,7 @@ def main():
         cv2.putText(cap, titles[case][0] + ht, (8, 21), cv2.FONT_HERSHEY_SIMPLEX, 0.6, titles[case][1], 1, cv2.LINE_AA)
         sheet += [cap, np.concatenate([left, np.full((left.shape[0], 8, 3), 20, np.uint8), right], axis=1),
                   np.full((12, left.shape[1] * 2 + 8, 3), 20, np.uint8)]
-    out = a.out or run / "fit" / f"coasting_{a.clip}.png"
+    out = a.out or run / "fit" / f"coasting_{a.replay.stem}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     cv2.imwrite(str(out), np.concatenate(sheet))
     print(f"{len(picks)} examples ({', '.join(picks)}) -> {out}")

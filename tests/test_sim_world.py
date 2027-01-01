@@ -23,7 +23,7 @@ from neuro.sim.settings import Character, Delays, Drops, Factors, Mobs, Settings
 from neuro.sim.world import World
 
 REPO = Path(__file__).resolve().parents[1]
-HG2, LINE1, ANT4, FLYERS, PERION, SWAMP2 = 10001011, 10003061, 10005063, 10005064, 10004040, 10003111
+HG2, LINE1, ANT4, FLYERS, PERION, SWAMP2, STUB = 10001011, 10003061, 10005063, 10005064, 10004040, 10003111, 10005070
 
 
 def world(map_id=HG2, profile="Neuralz", buffs=(), **kw) -> World:
@@ -408,6 +408,40 @@ def test_what_goes_on_over_a_joint_a_throw_back_a_hop_and_one_that_follows_us():
     w._set_out(m, 0.0, 1)
     w.run(2.0)
     assert m.node == 47 and m.follows and m.left is None and w.x(m, w.t) > 340
+
+
+class Endless(AssertionError):
+    """A mob that begins leg after leg at one moment."""
+
+
+def legs_counted(monkeypatch, most=500) -> dict:
+    """{(a mob, a moment): the legs it began there}: `Endless` past `most`, instead of a loop for ever."""
+    n, leg = Counter(), World._next_leg
+
+    def counted(self, m, t):
+        n[m.id, t] += 1
+        if n[m.id, t] > most:
+            raise Endless(f"mob {m.id} at {t}: x {m.x!r} on {m.lo!r} to {m.hi!r}, phase {m.phase}")
+        leg(self, m, t)
+    monkeypatch.setattr(World, "_next_leg", counted)
+    return n
+
+
+@pytest.mark.parametrize("node, way", [(151, 1), (162, -1)])
+def test_one_that_follows_us_over_a_joint_onto_a_floor_with_no_room_stays_in_its_middle(node, way, monkeypatch):
+    """It comes to the middle a rounding error beside it: between the two there is nothing to walk (it went to and fro there for ever, in no time)."""
+    n, r = legs_counted(monkeypatch), random.Random(1)
+    at, to = W.map_of(STUB).joints[node][way]
+    f = W.map_of(STUB).terrain.floors[to]
+    assert f.right - f.left <= R.FLOOR_LEAST_PX
+    w, m = at_joint(way, map_id=STUB, node=node)
+    for _ in range(60):
+        t0 = r.uniform(5, 600)
+        w._room(m, node)
+        m.x, m.phase, m.follows, m.back, m.towards, m.turn_at = at - way * r.uniform(1, 30), W.COME, True, 0.0, True, 1e18
+        w._set_out(m, t0, way)
+        assert w.x(m, t0 + 5.0) == pytest.approx((f.left + f.right) / 2) and m.node == to and m.until > t0 + 5.0
+    assert max(n.values()) <= 4
 
 
 def test_mobs_gather_on_the_floor_a_joint_leads_to_and_no_place_of_the_map_is_lost():

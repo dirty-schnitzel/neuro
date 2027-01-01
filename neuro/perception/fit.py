@@ -92,7 +92,7 @@ class FitMob:
 
 class Fitter:
     N_EXP = 3                   # values per pixel of the expected picture stage 2 reads (`_run`)
-    N_META = 3                  # columns of a `_meta` row besides the box's rows / columns
+    N_META = 2                  # columns of a `_meta` row besides the box's rows / columns
 
     def __init__(self, scene, map_id: int, assets: Path, cfg: FitConfig | None = None, types=None, pets=()):
         """`scene`: a Scene (its layers' front alphas, if built); `assets`: assets/mcw (maps/<id>/map.json, mobs/, pets/); `pets`: ids of
@@ -195,10 +195,9 @@ class Fitter:
             out.append([li])
         return out
 
-    def _meta(self, g, fx, fy, li, C, o_min: float = 0.0) -> np.ndarray:
+    def _meta(self, g, fx, fy, li, C) -> np.ndarray:
         """The candidates' gather indices, one int64 row each: box rows / columns on screen (clamped), whether
-        each is on screen, the front planes' rows / columns (0 = outside the rendered area), pose, layer index, the
-        opacity's floor in 1/1000 (the fit 0)."""
+        each is on screen, the front planes' rows / columns (0 = outside the rendered area), pose, layer index."""
         KH, KW = self.KH, self.KW
         R = fy[:, None] - self.T + np.arange(KH)[None]                   # screen rows / columns of the boxes
         Q = fx[:, None] - self.L + np.arange(KW)[None]
@@ -207,8 +206,7 @@ class Fitter:
         MY = np.where((MY >= 0) & (MY < self.ch), MY + 1, 0)                     # 0 = the zero border
         MX = np.where((MX >= 0) & (MX < self.cw), MX + 1, 0)
         return np.concatenate([np.clip(R, 0, PLAY_H - 1), np.clip(Q, 0, SW - 1), rok, cok, MY, MX,
-                               np.asarray(g)[:, None], li[:, None], np.full((len(g), 1), round(1000 * o_min))],
-                              axis=1).astype(np.int64)
+                               np.asarray(g)[:, None], li[:, None]], axis=1).astype(np.int64)
 
     BUCKETS = (8, 16, 32, 64)
 
@@ -269,7 +267,7 @@ class Fitter:
         Rt, Qt = mt[:, :KH, None], mt[:, KH:o0, None].transpose(1, 2)
         on = (mt[:, o0:o0 + KH, None] > 0) & (mt[:, o0 + KH:2 * o0, None] > 0).transpose(1, 2)
         MYt, MXt = mt[:, 2 * o0:2 * o0 + KH, None], mt[:, 2 * o0 + KH:3 * o0, None].transpose(1, 2)
-        gt, lt = mt[:, -3], mt[:, -2]
+        gt, lt = mt[:, -2], mt[:, -1]
         I = frame[Rt, Qt].float()                                        # (n, KH, KW, 3)
         B = exp[Rt, Qt]
         V = valid[Rt, Qt] & on & (self.front_a[lt[:, None, None], MYt, MXt] < 255 * c.front_max)
@@ -280,16 +278,16 @@ class Fitter:
         rq, qq = (r * q).sum(dim=3), (q * q).sum(dim=3).clamp_(min=1e-6)
         ratio = (rq / qq).flatten(1)
         use = (V & (qn > c.inf)).flatten(1)
-        o = self._opacity(ratio, rq, qq, use, mt[:, -1].float() / 1000)
+        o = self._opacity(ratio, rq, qq, use)
         inf = on & (o[:, None, None] * qn > c.inf)
         iv = inf & V
         seen = iv & ((r - o[:, None, None, None] * q).abs().amax(dim=3) <= c.tol)
         absent = iv & ~seen & (r.abs().amax(dim=3) <= c.tol)
         return self._packed(inf, seen, absent, o)
 
-    def _opacity(self, ratio, rq, qq, use, floor):
+    def _opacity(self, ratio, rq, qq, use):
         """Each candidate's opacity (n,): the mode of its pixels' `ratio` (n, px) over the pixels `use`, refined by least
-        squares (`rq`, `qq` (n, KH, KW): r.q and q.q per pixel), at least `floor` (n,)."""
+        squares (`rq`, `qq` (n, KH, KW): r.q and q.q per pixel)."""
         torch = self.torch
         n, nb = len(ratio), self.cfg.o_bins
         b = (ratio * nb).round_().clamp_(-1, nb + 1).long()
@@ -301,8 +299,7 @@ class Fitter:
         mx, at = sm.max(dim=1)
         near = (use & (ratio - at[:, None] / nb).abs().le(1.5 / nb)).float()   # refined: least squares on the
         o = (rq.flatten(1) * near).sum(1) / (qq.flatten(1) * near).sum(1).clamp(min=1e-6)  # mode's pixels
-        o = torch.where(mx > 0, o, torch.ones_like(o)).clamp_(0, 1)
-        return torch.maximum(o, floor)                                 # (the fit's floor: 0)
+        return torch.where(mx > 0, o, torch.ones_like(o)).clamp_(0, 1)
 
     def _packed(self, inf, seen, absent, o):
         """Stage 2's answer as one uint8 tensor (`_core`)."""
@@ -362,7 +359,7 @@ class Fitter:
         out, n = torch.stack([out, n]).cpu().numpy()
         return [(round(float(out[2 * k] / max(1.0, n[2 * k])), 3), int(out[2 * k + 1])) for k in range(len(rows))]
 
-    def _variants(self, g, fx, fy, C, o_min: float = 0.0):
+    def _variants(self, g, fx, fy, C):
         """Stage-2 rows for candidates (pose g, feet fx, fy): every tint x every possible layer -> (meta, candidate
         index per row, sprite plane per row, layer index per row)."""
         li = self._layers(g, fx, fy, C)
@@ -370,7 +367,7 @@ class Fitter:
         rc = np.array([i for i in range(len(g)) for _ in range(nt) for _ in li[i]], int)
         rg = np.array([g[i] + k * self.G for i in range(len(g)) for k in range(nt) for _ in li[i]], np.int64)
         rl = np.array([L for i in range(len(g)) for _ in range(nt) for L in li[i]], int)
-        return self._meta(rg, fx[rc], fy[rc], rl, C, o_min), rc, rg, rl
+        return self._meta(rg, fx[rc], fy[rc], rl, C), rc, rg, rl
 
     def _run(self, frame, exp, valid, meta):
         step = self.BUCKETS[-1]

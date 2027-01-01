@@ -37,7 +37,7 @@ which you took, and go on.
   `docs\game_rules.md` first (each rule with its source), `docs\meowdb.md` for what meowdb says and where,
   the web for a page it does not cover, `C:\Users\Yoav\dev\v83-ref\` for reading only (nothing there is run).
   Client data: `assets\mcw\*.json`. Say which source each claim rests on, and never fill a gap with a guess.
-- The Arduino key path: `docs\arduino.md` and `tools\hw\`. Existing analysis tools: `tools\combat\probe\README.md`,
+- The Arduino key path: `docs\arduino.md` and `tools\hw\`. Existing analysis tools:
   `tools\perc\replay\README.md`, `tools\perc\track\`, `tools\play\`, `tools\brain\`. Look for one before
   writing a script; some are older than the code, so say when one fails and move on.
 

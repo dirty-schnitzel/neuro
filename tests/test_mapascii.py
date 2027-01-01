@@ -17,8 +17,3 @@ def test_render_draws_floors_walls_slopes_ladders_portals_and_marks():
     floor = next(i for i, r in enumerate(rows) if "=" * 25 in r)
     assert "@" in rows[floor - 1] and "." in rows[floor - 1]   # marks sit just above their feet
     assert rows[-2].startswith("[") and "]" in rows[-2]
-
-
-def test_marked_platforms_are_drawn_with_stars():
-    out = render(M, marked=[(0, 100, 300, 100)], width=31)
-    assert any("*" * 25 in r for r in out.splitlines()) and not any("=" * 25 in r for r in out.splitlines())

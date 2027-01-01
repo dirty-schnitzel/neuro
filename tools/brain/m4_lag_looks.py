@@ -26,7 +26,7 @@ from neuro.track.us import Us  # noqa: E402
 OUT = Path(r"F:\dev\maple-corpus\work\utility-plan\m4-amend\lag")
 REC1 = Path(r"F:\dev\maple-corpus\card\20261219_002407_card")
 KEPT1 = Path(r"F:\dev\maple-corpus\work\card-perception\replay\step4\20261219_002407_card")
-REC2 = Path(r"C:\Users\Yoav\dev\neuro\.claude\worktrees\card-build\runs\card\20261218_234219_card_1")
+REC2 = Path(r"C:\Users\Yoav\dev\neuro\runs\_from_deleted_worktrees\card-build\card\20261218_234219_card_1")
 MAPS = {"rec1": 10001011, "rec2": 10001070}
 
 

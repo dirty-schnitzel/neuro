@@ -43,14 +43,6 @@ class Kind:
     alike: dict
     name: str = ""
 
-    @property
-    def box_w(self) -> float:
-        return max(1, self.rb[0] - self.lt[0])
-
-    @property
-    def box_h(self) -> float:
-        return max(1, self.rb[1] - self.lt[1])
-
 
 def kind(mob_id: int, info: dict, poses: list, speed_x: float, knock_v: float) -> Kind:
     """One kind from its mob.json dict and the map's poses (perception/vote.load_poses: every pose, both facings)."""

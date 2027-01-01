@@ -8,7 +8,7 @@ worked so well and how to run the same process on the other pillars, in which or
 |---|---|---|
 | Perception & modeling | frame -> our world model: what is where *now*, plus beliefs (facing, covered mobs) | the scene model (PLAN-perception.md), tracks, SelfState |
 | Knowledge | what is *always* true: from the client files and from what is learned across sessions, not from frames | gamedata.py, NavMap (footholds, ropes, routes), Physics.img numbers in tests/old_sim.py + brain/moves.py |
-| Brain | decisions from the model by behavioural rules | v2 combat instinct (v2/combat.py), v3 planner / goals / tasks (PLAN-v3.md) |
+| Brain | decisions from the model by behavioural rules | v2 combat instinct (v2/combat.py), v3 planner / goals / tasks (both deleted 2026-12-31, PLAN-utility step 7) |
 | Execution | the body: carry out what the brain wants, physically | moves, travel, Weapon, Footwork, KeyDriver |
 
 Two concerns run through all four:
@@ -75,7 +75,7 @@ Start after perception step 3 is done (through 3.4, the switch on clean maps).
   recordings; timing distributions vs the user's own play; bench time.
 
 ### 3. Brain
-- **Have:** v2 combat; v3 (PLAN-v3.md): world-model objects, planner / goals / tasks, reflexes; steps 1-3 done,
+- **Have:** v2 combat; v3 (its plan is in git until 2026-12-31): world-model objects, planner / goals / tasks, reflexes; steps 1-3 done,
   Platform mode passed live 2026-11-15.
 - **Last, because** the brain's vocabulary is the body's verbs: designing it before they exist = designing against a
   guessed API. Likely "finish v3 on the new model and verbs" more than a from-scratch redesign; the heavy query here

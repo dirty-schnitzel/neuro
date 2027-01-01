@@ -632,18 +632,5 @@
   "fieldScript": "",
   "onFirstUserEnter": "",
   "onUserEnter": ""
- },
- "cover": {
-  "x0": -959,
-  "y0": -585,
-  "w": 1828,
-  "h": 1265,
-  "layers": [
-   1
-  ],
-  "front_backs": 0,
-  "covered": {
-   "1": 0.005
-  }
  }
 }

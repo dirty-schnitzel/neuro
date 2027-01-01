@@ -45,11 +45,3 @@ def _find_tags(frame, world, light=None) -> list:
         if box.size and around.size and box.mean() < around.mean() - 15:
             tags.append((x - 3, y - 3, w + 6, h + 6))
     return tags
-
-
-def tag_body(tag, above=130, pad=18) -> tuple:
-    """Area owned by the character standing on a tag. Tall, so a dead player's floating ghost is covered too."""
-    x, y, w, h = tag[:4]
-    c = x + w / 2
-    half = max(w / 2, 25) + pad
-    return (int(c - half), y - above, int(2 * half), above + h)

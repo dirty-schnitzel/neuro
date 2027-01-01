@@ -53,7 +53,7 @@ import m2_noise as N  # noqa: E402
 
 OUT = Path(r"F:\dev\maple-corpus\work\utility-plan\m4-amend\fwd")
 REC = {"FWD1": Path(r"F:\dev\maple-corpus\card\20261219_002407_card\keys.jsonl"),
-       "FWD2": Path(r"C:\Users\Yoav\dev\neuro\.claude\worktrees\card-build\runs\card\20261218_234219_card_1\keys.jsonl")}
+       "FWD2": Path(r"C:\Users\Yoav\dev\neuro\runs\_from_deleted_worktrees\card-build\card\20261218_234219_card_1\keys.jsonl")}
 SIT = {"FWD2": (176.0, 310.1)}          # the still sit (the largest gap: 176.0 -> 310.1 s)
 ROLES = {"left": "left", "right": "right", "up": "up", "down": "down", "space": "attack", "q": "basic",
          "shift": "jump", "z": "loot", "delete": "hp", "end": "mp", "insert": "buff:Recovery",

@@ -42,8 +42,7 @@ A capture in the bank is named by its id `SESSION#K` (`tools\perc\frames.py`, `t
    brain wanted, how long the tick took).
 3. Look at frames by eye for the moments that matter - a few, not a film. Your own look is the reference for
    "was a mob there"; a tool agreeing with the tracker proves nothing.
-4. Prefer the existing tools and say which you ran: `tools\combat\probe\README.md` (press outcomes, turning,
-   timelines, contact sheets, marked frames), `tools\combat\{compare,reach}.py`,
+4. Prefer the existing tools and say which you ran:
    `tools\play\{analyze,kills,route}.py`, `tools\nav\live_check.py`, `tools\perc\replay\README.md`. Some are
    older than the 2026-11-17 perception rework: if one fails or reads fields that are gone, say so and move on.
 5. A number you computed with a throwaway script: keep the script in `<run>\analysis\` and name it in the

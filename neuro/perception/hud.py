@@ -244,18 +244,3 @@ def minimap_dot(frame, box=MINIMAP_BOX):
     dots = [(float(ce[i][0]), float(ce[i][1])) for i in range(1, n)
             if st[i][4] >= 6 and st[i][2] <= 8 and st[i][3] <= 8]
     return dots[0] if len(dots) == 1 else None
-
-
-def find_mob_bars(frame) -> list:
-    """Green HP bars the game draws over mobs that have been hit: pure green, ~3px tall."""
-    hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-    g = ((hsv[:, :, 0] >= 55) & (hsv[:, :, 0] <= 65) & (hsv[:, :, 1] > 235) & (hsv[:, :, 2] > 180)).astype(np.uint8)
-    g &= ui_mask(frame.shape)
-    n, _, st, _ = cv2.connectedComponentsWithStats(g)
-    return [tuple(int(v) for v in st[i][:4]) for i in range(1, n) if 2 <= st[i][3] <= 4 and 3 <= st[i][2] <= 70]
-
-
-def bar_mob_box(bar) -> tuple:
-    """The mob standing under an HP bar (the bar's left edge is fixed; its green part shrinks with HP)."""
-    x, y, w, h = bar
-    return (x - 10, y + 8, max(w, 30) + 20, 50)

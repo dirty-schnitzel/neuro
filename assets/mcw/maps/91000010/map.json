@@ -2098,22 +2098,5 @@
   "fieldScript": "",
   "onFirstUserEnter": "",
   "onUserEnter": ""
- },
- "cover": {
-  "x0": -1230,
-  "y0": -856,
-  "w": 1920,
-  "h": 1400,
-  "layers": [
-   1,
-   2,
-   3
-  ],
-  "front_backs": 0,
-  "covered": {
-   "1": 0.1615,
-   "2": 0.1509,
-   "3": 0.1476
-  }
  }
 }

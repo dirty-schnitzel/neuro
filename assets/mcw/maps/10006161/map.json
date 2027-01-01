@@ -3572,18 +3572,5 @@
   "MRBottom": 1079,
   "personalShop": 1,
   "MRTop": -780
- },
- "cover": {
-  "x0": -1650,
-  "y0": -1040,
-  "w": 2580,
-  "h": 2440,
-  "layers": [
-   3
-  ],
-  "front_backs": 0,
-  "covered": {
-   "3": 0.0078
-  }
  }
 }

@@ -3920,20 +3920,5 @@
   "MRBottom": 405,
   "personalShop": 1,
   "limitUseTrunk": 1
- },
- "cover": {
-  "x0": -959,
-  "y0": -1965,
-  "w": 2368,
-  "h": 2645,
-  "layers": [
-   0,
-   1
-  ],
-  "front_backs": 0,
-  "covered": {
-   "0": 0.2082,
-   "1": 0.0033
-  }
  }
 }

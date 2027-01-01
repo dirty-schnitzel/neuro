@@ -4620,20 +4620,5 @@
   "MRRight": 3629,
   "MRBottom": 1619,
   "personalShop": 1
- },
- "cover": {
-  "x0": 751,
-  "y0": -680,
-  "w": 3088,
-  "h": 2620,
-  "layers": [
-   2,
-   3
-  ],
-  "front_backs": 0,
-  "covered": {
-   "2": 0.4963,
-   "3": 0.0068
-  }
  }
 }

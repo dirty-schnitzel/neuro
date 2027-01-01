@@ -2008,18 +2008,5 @@
   "fieldScript": "",
   "onFirstUserEnter": "",
   "onUserEnter": ""
- },
- "cover": {
-  "x0": -1140,
-  "y0": -958,
-  "w": 2010,
-  "h": 1502,
-  "layers": [
-   1
-  ],
-  "front_backs": 0,
-  "covered": {
-   "1": 0.1384
-  }
  }
 }
