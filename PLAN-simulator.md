@@ -2,16 +2,16 @@
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
-- **Home:** `sim-build` until PLAN-utility's 7d is merged into `dev`, from then on `dev`; `sim-plan` holds an older copy
-- **Updated:** 2027-01-01 03:49
-- **Now:** every step is done and the last exam is run, every row of the gate met ("The last exam")
+- **Home:** `utility-build` (`.claude/worktrees/utility-build`); `sim-build` is deleted, `sim-plan` holds an older copy and goes when its session is closed
+- **Updated:** 2027-01-01 09:38
+- **Now:** every step is done, the last exam is met in every row of the gate ("The last exam"), all of it is in `dev` (pull request 8, 9d1912db)
 - **Running:** nobody
 - **Waiting on the user:** the word that the plan is closed (recommended: yes)
-- **Blocked by:** nothing; `dev` gets the two fixes with PLAN-utility's 7d pull request (a merge commit, no squash)
+- **Blocked by:** nothing
 - **Needs:** nothing
 - **Next:** nothing of this plan. Open, for plans of their own: maps with other players ("Decisions in force"); recordings made in the simulator ("Discussed, not decided")
 - **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: the hang under a rope's top is mended (MV-4e, d93c0974), the 106 hunts read 40 of 40 and 66 of 66. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
-- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
+- **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `dev`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
 
 ## Decisions in force
