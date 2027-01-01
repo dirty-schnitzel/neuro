@@ -1486,6 +1486,26 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step7\7b\`. Deleted: 24 files of
 - **7d's list is APPROVED (the user, 2026-12-31: "approved", to "the clean-up list as recommended"):** `...\step7\7d\final.md` (about 90 GB; `list.md` each item's check, `answers.md` the managers' conditions). Nothing is deleted before the switch is in `dev`.
 - **The simulator's two fixes before the exam** (the endless loop; `neuro/sim/players/record.py:203`, which broke 19 of 48 runs of the last exam): "I'm handling this with simulator manager" (the user, 2026-12-31). 7d's executor does not touch them; the exam runs after both and after 7d's change of `gamedata.py`.
 
+### 7c, closed (2026-12-31)
+Pull request 6 (`utility-build` -> `dev`, 1273837d) and 7 (`dev` -> `main`, d2d31599), both merge commits, merged by the manager on the user's word ("you merge"; "yes"). `main`, `dev` and the checked code were the same files; the six commits of `hunts.json` are in all three.
+
+### 7d, the report (2027-01-01): the clean-up, done but for the branches
+The list the user approved: `F:\dev\maple-corpus\work\utility-plan\step7\7d\final.md` (`list.md` each item's check, `answers.md` the managers' conditions and every decision, `deleted.txt` what went and when, `saved\` what was kept of it).
+- **Code, tools, texts** (f192f228 to d9745a3f, 10ca22b3, 91748877): `cover.py` with 764 pictures, `geometry.py`, unread functions and five config fields, the fit's opacity floor, `perc/replay/gate.py`, the first weeks' tools, 39 scripts nothing names, `PLAN-v3.md`, three used-up prompts. With it the simulator's two fixes (`sim-fixes`) and the user's Beeperz level-up (082a3103: level 38, Claw Mastery 20, Critical Throw 3, LUK 167).
+| Row | Result (9ec331a3 against d9745a3f) |
+|---|---|
+| **K, P** | 12 of 12 hunts equal; 0 of 5,574 looks differ |
+| **B** | the bench's tick 14.79 -> 14.52 ms; the brain's test 0.549-0.578 ms |
+| **T** | the whole suite, 158 files: 3,709 passed, 2 failed: `test_replay` named the deleted `geometry.py` (mended), one of `test_card_hunt` under load (25 of 25 alone) |
+| **The exam** | MET in every gate row on 91748877 (MANAGER-simulator): hunt a +0.2 %, the Swamp -3.2 %, the user's own 15 minutes +6.1 %; 1,056 runs, none broke off (`docs/plans/simulator/last-exam.txt`) |
+| **After the deletions** | 88 test files that read `runs`, `work` or `assets`: 2,258 passed, 1 failed under load (25 of 25 alone, three times); 156 modules import; the recording bank the same files and bytes |
+
+- **Disk:** about 75 GB deleted; free on C: 302.7 -> 348.3 GB, on F: 68.2 -> 95.4. Stayed against the list's numbers: 37 run folders that a text names, seven code copies git does not hold, `labels_before_try2`, `clear_end_runs.py`.
+- **Worktrees:** ten removed; their `runs` are in `runs\_from_deleted_worktrees\`. `card-hunt-build` still stands (a program is in it; its runs are moved, its commit is merged). Left: the main folder, `switch-build`, `utility-build`, `movement-build`, `dashboard-build`.
+- **Open:** 42 branches here and on origin (`7d\rest.sh`, waits for the user's yes: the permission check); `movement-plan\review\time-spent` (open in a program); `sim-plan` while the simulator manager's session runs in it; item 77, the movement manager's temporary folder; `simulator-plan\fixes\{before,hung,hung_mended}` (on no list).
+- **For step 4 (Loot):** six tools in `tools/loot` read picture files that are gone; `tools/data/unpack.py` writes them again from the bank. Three recordings in `F:\dev\maple-corpus\card` are to be filed into the bank (item 44). New README pictures: item 7.
+- **A lesson:** text that names a module or a config part as a string is not found by a search for imports (`sim/app/setup.py` in 7b, `test_replay` here); the whole suite found both.
+
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered
    gate.
