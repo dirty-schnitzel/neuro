@@ -43,7 +43,7 @@ Two `run`s begun in the same second on a new commit get in each other's way: sta
 | A held key's second cast after the arrow changed; the side kept on a rope; an arrow dropped in a knock-back | the cases the wrong-way shots' repair does not cover |
 | `utility.walk_on_joined`, built, off (pull request 5's review) | the walk through the last kill over a joined floor's seam: 128 of 1,465 ways on the Swamp; `Combat._walk_blocked` still stops 35 of them. Needs its round |
 | `utility.where_forget_old`, built, off (the same) | mobs lost and seen again under new ids pile up in the memory (live, 16 minutes: 5 -> 69 remembered). Needs its round; the floor's choice rests on that memory |
-| The Delinquent Rudolph (from PLAN-utility) | a Christmas event mob (assets id 900003) on Perion Street Corner that the tracker does not hold, as it is not among the map's kinds: it knocked the bot off a ledge (2026-12-13). Only while the event runs; the user: no hurry |
+| The Delinquent Rudolph (from PLAN-utility) | a Christmas event mob (assets id 900003) on Perion Street Corner that the tracker does not hold, as it is not among the map's kinds: it knocked the bot off a ledge (2026-12-13). It matters only while the event runs |
 | The brain's time | p50 0.593 ms on the Swamp, 0.6 allowed: a change that makes the bot think more needs something made faster first |
 | The user's own play with the new claw, 15 minutes recorded | would say how close the bot is; today only a reckoning, about 93 % |
 | For the character: Haste 10 / 20 | simulated +3.1 +-3.0 / +4.8 +-3.2 % EXP on the Swamp |
