@@ -2,14 +2,14 @@
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
 - **Plan:** simulator - APPROVED 2026-12-26 (the user: "plan approved")
-- **Home:** `sim-build` (`.claude/worktrees/sim-build`); `sim-plan` holds an older copy from here on
-- **Updated:** 2026-12-31 20:40
-- **Now:** every step is done; the two faults are mended, every gate row met, pushed on `sim-fixes` ("Before the last exam"); the last exam waits
+- **Home:** `sim-build` until PLAN-utility's 7d is merged into `dev`, from then on `dev`; `sim-plan` holds an older copy
+- **Updated:** 2027-01-01 03:49
+- **Now:** every step is done and the last exam is run, every row of the gate met ("The last exam")
 - **Running:** nobody
-- **Waiting on the user:** pull request 6 (`utility-build` into `dev`), by a merge commit, no squash; then an hour of a quiet PC for the exam
-- **Blocked by:** the exam: pull request 6, then PLAN-utility's 7d (it changes `gamedata.py`), which its manager joins with `sim-fixes`
-- **Needs:** about an hour of a quiet PC for the exam
-- **Next:** `neuro sim exam whole` once on the joined branch, by this manager; every row within 15 %, or the user gets the numbers; then the plan is closed and `sim-build` may go. Maps with other players: to be decided ("Decisions in force")
+- **Waiting on the user:** the word that the plan is closed (recommended: yes)
+- **Blocked by:** nothing; `dev` gets the two fixes with PLAN-utility's 7d pull request (a merge commit, no squash)
+- **Needs:** nothing
+- **Next:** nothing of this plan. Open, for plans of their own: maps with other players ("Decisions in force"); recordings made in the simulator ("Discussed, not decided")
 - **Touches other plans:** **ALL: the simulator's EXP and kills count as results (the user, 2026-12-28).** PLAN-movement: the hang under a rope's top is mended (MV-4e, d93c0974), the 106 hunts read 40 of 40 and 66 of 66. PLAN-utility: new one-floor references ("Step 11"); the rhythm row, early jump keys and waits are its to decide; `tests/old_sim.py` dies with its step 7
 - **Done:** the measurements A to F, N, T, H; the prototypes in `tools/sim/`; the user's trial; steps 1 to 10, 5b, 7b to 7e, 8b, the sitting, 11 (reports: `docs/plans/simulator/`). In `sim-build`: `python -m neuro sim` (Esc: the menu), `neuro sim run | compare | film | exam`; `neuro/sim/env.py`
 <!-- /status -->
@@ -616,6 +616,15 @@ The manager decides here by "The manager's authority"; the user can reverse any 
 - **MENDED 2026-12-31 on `sim-fixes`, each with a test seen failing first.** (1) 6df5a4fd: the way home's seconds and `late_home` are None for a brain without `ways`: not known, never "not late". (2) d8345d3a: `_set_out` asks for more than END_PX of room. *The gate:* 200 small cases, 99 endless before, 0 now; 1,568 runs over all 178 joints of 63 maps,
   19 endless before (all on 10005070), 0 now; both hung hunts reach 600 s on the code of their day (06b46687); "marks 1" to "marks 3" 0 of 48 broken off; 18 of 18 other runs the same to the last event; every `test_sim_*` file green (13 tests that skip beside `neuro play` were run after it was closed). The three marks forecasts are one and the same 48 runs. Outputs: `...\simulator-plan\fixes\`.
 - **For the exam:** The hunts' commits (0d62275, 2563dbf, 315b5e96, 4697f881, 6b4f6a21, dc61b7f7) must stay reachable in git, or the exam cannot play them: merge commits, no squash.
+
+### The last exam, 2027-01-01 02:08 to 03:47 (`docs/plans/simulator/last-exam.txt`; 91748877 on `switch-build`: the two fixes, PLAN-utility's 7d, Beeperz at level 38)
+- **THE GATE: MET IN EVERY ROW.** EXP an hour, live against the forecast: hunt a +0.2 %, the Swamp -3.2 % (15 % allowed); the user's own 15 minutes +6.1 %. 1,056 runs of 15 hunts, none broke off (the marked hunts of 12-24 broke off in 12 to 19 of 48 before). The first whole exam on the reviewed code.
+- **Nothing moved against 7e's** (a686158e, 12-27): hunts a, 1, b, the Swamp, the 52 minutes and at4 give the same medians to the digit; hunt 2 -2.1 % (-1.8). Hunt 2 was not traced.
+- **Outside 15 %, none in the gate, as before:** hunt b on Line 1 -22.4 % (others hunted there, who are not in the simulator); Ant Tunnel IV, roam +23.9 %, marked floors +50 to +1,046 %; the three short marked stays +45 to +93 %. So the simulator is still not to be used for marked floors or for maps with other players.
+
+### Discussed, not decided (2026-12-28, the user: "Just a discussion", "Still discussion")
+- **The user's idea:** play in the simulator instead of recording the live game - at a high level with the most Haste, and fit the bot to it before he levels; then "move all recordings requested by sessions to the simulator", with a converter that skips perception: "The delay doesn't affect the way I play too much, simulator feels exactly like the game".
+- **The manager's view:** yes for how the user plays; the game stays for its own rules (new skills, mobs, patches), for perception, for the last check of the bot and for crowded maps. First the converter (a play's log -> what the fits read, with the card's delay put in), checked by the 12-28 play against K3 and CF, habit by habit; and the bot at the most Haste with nothing refitted, beside the user's own play there.
 
 ## Stop rules
 1. **A rule of the game without a source** (our footage, meowdb, v83, the user's word) is not built; NOT FOUND is written.
