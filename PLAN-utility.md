@@ -1,20 +1,21 @@
 # PLAN-utility: the brain - a two-tier utility AI for an assassin's farming loop
 <!-- status: kept by this plan's manager, read by /director (claude_architecture.md, section 10) -->
 ## Status
-- **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
+- **Plan:** utility - DONE 2027-01-01 (APPROVED 2026-11-29, amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2027-01-01 09:53
-- **Now:** step 7, the switch, FINISHED 2027-01-01 = "functional"; step 4 (Loot), the last, is next: its prompt is to be written again first
+- **Updated:** 2027-01-01 15:28
+- **Now:** nothing open: step 7 finished ("functional"), step 4 (Loot) dropped by the user: the pet loots
 - **Running:** nobody
-- **Waiting on the user:** 1. Loot: what it does now that the pet loots too - leave it to the pet, take what the pet misses, or loot like the user for a character without a pet (72 % of the drops was their answer of 2026-11-29). 2. The worktree `switch-build`: may it go? (recommended). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
+- **Waiting on the user:** nothing
 - **Blocked by:** nothing
-- **Needs:** nothing until Loot's live gate (the game through the card, the user)
-- **Next:** step 4 (Loot; Opus, high): the old text and prompt are out of date, written again with the user first; what it needs: "Step 7", its last line
-- **Touches other plans:** `docs/refinement.md` (all combat and movement refining), PLAN-movement (its place memory holds the drops seen: step 4), PLAN-tracker (`track/drops.py`: step 4; `perception/icons.py`; 5c: the mob fit), PLAN-dashboard
-- **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c, 7 (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
+- **Needs:** nothing
+- **Next:** nothing in this plan. Combat and movement go on in `docs/refinement.md`; the AI and learning work, postponed until "functional", may start
+- **Touches other plans:** `docs/refinement.md` (all combat and movement refining; the Delinquent Rudolph). Nobody waits for Loot any more: PLAN-movement's place memory needs no drops, `track/drops.py` has no reader planned
+- **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c, 7 (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30; step 4: dropped 2027-01-01
 <!-- /status -->
 
 ## Decisions in force
+- **Step 4 (Loot) is DROPPED (the user, 2027-01-01, asked what Loot should do now that the pet loots: "Leave it to the pet").** The bot presses no loot key; a character without a pet leaves its drops. Text below that names Loot as coming (B7, measurement 4, the order of 2026-12-23, answer 3) is out of date; it is what to start from if a character without a pet is ever to loot, with "Step 7"'s last line (the picture files its tools need).
 - **The wait under a rope's top is OFF (the user, 2026-12-31: "can you turn it off in the config (no flag) in this branch?"):** config `Utility.rope_wait_px` 20 -> 0 on `utility-build`. It replaces "keep the rope wait" of 2026-12-27. The price known then (the simulator, 2026-12-27, the bot before MV-4c to MV-4f): on the Swamp EXP +12 %, hits a minute +35 %; on Line 1 EXP +2 %, hits the same. `rope_cap` and `rope_through` do nothing while it is off. The rests on ropes are another thing (`--no-rest`). It changes every simulated hunt: step 7's gate K is not read across the merge of 7c.
 - **Step 7 is FINISHED (2027-01-01; report: `docs/plans/utility/step-7.md`): one brain, in `dev` and `main`.** What binds: pull requests are merge commits, never squashed (the simulator's exam plays old hunts by their commits); the spearman's bot stays on the branch `spearman-old-bot` (the user: "can we save an old branch for the spearman?"), the way back is the tag `before-switch`; a hunt is refused to a character whose weapon has no measured throw; after a change of `gamedata.py` or a profile the exam's forecasts are made again. Worktrees hold junctions (`runs`, `assets\scene`, `assets\look`): never delete through one.
 - **Step 6 (the long run, the calibration, the dial) is DROPPED (the user, 2026-12-30: "completely drop 6, it was done many times over in movement and latest rounds").** Nothing takes its place; the likeness dial stays as built. Text below that names step 6 as coming is out of date.
@@ -48,7 +49,7 @@
 - **What PLAN-movement asks of this plan's other steps (2026-12-23; its "What it replaces"):** step 5 (Rest) was to rest on `linger`'s hang place (V6); as written on 2026-12-24 it finds its own (B10) and `linger` keeps no hang. The Buff goal (3a): no cast while climbing (a cast on a rope holds the climb: V10) - its lull already excludes a move in progress; when Haste starts or ends the links and the seconds between places are rebuilt for the new facts (V9), a move in flight keeping the facts of its take-off - built by MV-2 / MV-3, not here. Step 4 (Loot): the place memory holds the drops seen, and a sweep of drops is a `go` whose worth is the drops' (a character with no pet).
 - **The movement work is based on Beeperz, and live runs on Beeperz are possible (the user, 2026-12-21: "it is lifted, live runs are possible").** It lifts the decision of 2026-12-08 ("Beeperz is only recorded: no live runs"; PLAN-motor.md, DECIDED 2026-12-08, and the note below). Steps 4-6 still name JenkinsJob2 for their live gates: rewritten at their start by the line on the card below.
 - **All live tests and new recordings run through the capture card on the second PC (the user, 2026-12-22, in the movement plan session: "All new recordings and tests will be performed via card"):** live gates in `neuro play` (PLAN-card-hunt's program, keys through the board), new footage by `record --card` (a card recording keeps no character: ask which). Characters: "at the very early stages of the plan I'd rather use Neuralz for testing new behavior, Beeperz when it's more mature and I deem it ready for 'production'". It replaces the note of 2026-12-20 (the move when M5 closes) and the steps' "JenkinsJob2 through SendInput on this PC": each step's live gate and prompt are rewritten for it when the step starts. Never write a live gate for this PC without asking.
-- **Open, not decided:** the Delinquent Rudolph is mapped to no step (the status block's waiting list).
+- **The Delinquent Rudolph** (a Christmas event mob the tracker cannot see) is mapped to no step: `docs/refinement.md`, "What is open".
 
 **Status: APPROVED 2026-11-29 (the user: "utility plan is the following plan after tracking, all ai and learning
 options are postponed until it is functional"); the answers: "Questions for the user" - question 2 (rest) is
@@ -725,7 +726,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **2b-2, 2c** | **One-platform combat by the user's eye** - the offline pass DONE 2026-12-21; the live part and 2c DROPPED by the user 2026-12-30, what was open: `docs/refinement.md` | `docs/plans/utility/step-2b-2-offline.md` | - |
 | **3a** | **Buff** (the user, 2026-12-22: out of step 5, before step 3; B9 as approved) - `buff.py`: Haste and Claw Booster on Beeperz, cast in a lull on or before the end | "Step 3a" below | high |
 | **3** | **Combat: where - REPLACED 2026-12-23 by PLAN-movement.md's MV-1 to MV-5** (home `movement-build`): MV-1 several floors live in both modes on the old mover, MV-2 the body model, links and prices, MV-3 the new mover, MV-4 shots on the way, holding the ground and the idle moves, MV-5 the two hard gates on Beeperz | PLAN-movement.md, "Steps"; this row's open-loop gate (the user's next node on >= 50 %) falls | its own |
-| **4** | **Loot - last, after step 7 (the user, 2026-12-23); drops held in PLAN-movement's place memory, a sweep = a `go`** (the live drop tracker first; `loot.py`; the drop worths fitted) | **Replay:** the live drop tracker's records = the kept-replay run's on capture 1 on >= 99.5 % of drop-frames. **Open loop, like the user** (graded on a capture not fitted on): the goal, Combat or Loot at 10 Hz, = the user's more often than "always Combat" by >= 3 points (79.9 % on capture 1; the naive rule: 77.7 %); >= 70 % of the user's loot runs overlap one of ours. **Live, works on any character** (JenkinsJob2, 15 minutes): 0 loot presses while a swing runs; the taken share of our kills' drops within 0.7-1.3 x 72 % at likeness 1 (question 3); 0 deaths. **Like the user** (reported): loot's share of the time beside JJ2's 3.7 % (Beeperz: 4.9-13.7 %), presses a drop, EXP an hour beside step 3's | high |
+| **4** | **Loot** - **DROPPED by the user 2027-01-01** ("Leave it to the pet") | - | - |
 | **5** | **Rest and the hunt's time limit** (B10) - **CLOSED 2026-12-28** | `docs/plans/utility/step-5.md` | high |
 | **5b** | **Safety & exit** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5b.md` | high |
 | **5c** | **The pet's food, by sight** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5c.md` | medium |
@@ -1481,15 +1482,7 @@ a change of the recorded state; a number that moves with it is reported, none is
 
 ## Session prompts (ready to paste; Opus; each ends with the `handoff` skill)
 **The prompts of steps 1, 2 and 3a: deleted 2026-12-30 (closed; git keeps them).**
-**Step 3's prompt: deleted 2026-12-23 - the steps are MV-1 to MV-5, their prompts in PLAN-movement.md, "Session prompts" (home `movement-build`). What the old prompt carried over from step 2 is placed in "Decisions in force". Step 5's prompt: deleted 2026-12-28, the step is closed. Step 4's still says JenkinsJob2, SendInput and "Needs step 3": it is rewritten at its start - for the card, the character, and PLAN-movement's place memory (4).**
-```text
-Utility brain, step 4 (Loot; Opus, high). Needs step 3 and the user's answer 3. Read PLAN-utility.md - measurements
-3-4 and 7, B7, step 4, the stop rules - track/drops.py's docstring and tools/perc/track/replay_drops.py,
-tools/brain/loot_policy.py and proto_tiers.py. Branch utility-build. First the drop tracker live in the Perceiver's
-shadow, checked against its kept-replay run on 20261126_200826_2#0; then brain/utility/loot.py with the drop worths
-fitted on that capture and graded on another (JenkinsJob2's or the reference's: run loot_policy.py on it first). The
-open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
-```
+**Step 3's prompt: deleted 2026-12-23 - the steps are MV-1 to MV-5, their prompts in PLAN-movement.md, "Session prompts" (home `movement-build`). What the old prompt carried over from step 2 is placed in "Decisions in force". Step 5's prompt: deleted 2026-12-28, the step is closed. Step 4's prompt: deleted 2027-01-01, the step is dropped.**
 **The prompts of steps 5b, 5c and 6: deleted 2026-12-30 (closed; dropped).**
 **Step 7's prompts: deleted 2027-01-01 (finished; git keeps them).**
 
