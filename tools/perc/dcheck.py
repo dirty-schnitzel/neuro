@@ -3,8 +3,6 @@ scene.patches, the live code) hold every mob, and how much work are they for the
 
     python tools/perc/dcheck.py synth OUT             synthetic set (tools/perc/synth/make.py, synth.json truth)
     python tools/perc/dcheck.py labels RUN            by-eye labels (RUN/labels.json v2, cameras RUN/labels/cams.json)
-    python tools/perc/dcheck.py clips [CLIP ...]      the gate clips' cached replays of the working tree (gate.py):
-                                                      patches per frame, area p50 / p90, D's ms
 
 A mob is IN a patch when one patch's box holds >= 90 % of its body box (on screen, outside the UI) - the window the
 fit will search; TOUCHED when any patch box overlaps its body box. Synthetic: the exact box; labels: the type's
@@ -23,7 +21,6 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools" / "perc"))
-sys.path.insert(0, str(ROOT / "tools" / "perc" / "replay"))
 import frames as rec  # noqa: E402
 
 PLAY_H, SW = 700, 1366
@@ -172,46 +169,16 @@ def labels(run: Path, tol: int):
         print("  n{} {} {} feet {} touched {}".format(*r))
 
 
-def clips(names):
-    import gate
-    fp = gate.fingerprint(None)
-    print(f"working tree fingerprint {fp}")
-    print(f"{'clip':<10}{'frames':>7}{'D on':>7}{'patches p50':>12}{'p90':>5}{'max':>5}{'area p50':>9}{'p90':>7}"
-          f"{'sum p50':>8}{'p90':>7}{'diff ms p50':>12}{'p90':>5}{'cc ms p50':>10}{'p90':>5}")
-    for c in names or list(gate.CLIPS):
-        f = ROOT / gate.CLIPS[c][0] / "replay" / f"fp_{fp}_{c}.jsonl"
-        if not f.exists():
-            print(f"{c:<10} not replayed for this fingerprint (gate.py first)")
-            continue
-        rows = [json.loads(l) for l in open(f, encoding="utf-8")]
-        on = [r for r in rows if r.get("patches") is not None]
-        if not on:
-            print(f"{c:<10}{len(rows):>7}{0:>7}")
-            continue
-        npf = [len(r["patches"]) for r in on]
-        area = [p[2] * p[3] for r in on for p in r["patches"]]
-        tot = [sum(p[2] * p[3] for p in r["patches"]) for r in on]
-        dm = [r["ms"].get("diff", 0) for r in on]
-        cm = [r["ms"].get("patches", 0) for r in on]
-        q = lambda v, p: np.percentile(v, p) if v else 0        # noqa: E731
-        print(f"{c:<10}{len(rows):>7}{len(on):>7}{q(npf, 50):>12.0f}{q(npf, 90):>5.0f}{max(npf):>5}"
-              f"{q(area, 50):>9.0f}{q(area, 90):>7.0f}{q(tot, 50):>8.0f}{q(tot, 90):>7.0f}"
-              f"{q(dm, 50):>12.1f}{q(dm, 90):>5.1f}{q(cm, 50):>10.1f}{q(cm, 90):>5.1f}")
-    print("area = a patch's box w x h (the fit's window); sum = all boxes of a frame")
-
-
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=("synth", "labels", "clips"))
+    ap.add_argument("mode", choices=("synth", "labels"))
     ap.add_argument("args", nargs="*")
     ap.add_argument("--tol", type=int, default=4)
     a = ap.parse_args()
     if a.mode == "synth":
         synth(Path(a.args[0]), a.tol)
-    elif a.mode == "labels":
-        labels(Path(a.args[0]), a.tol)
     else:
-        clips(a.args)
+        labels(Path(a.args[0]), a.tol)
 
 
 if __name__ == "__main__":

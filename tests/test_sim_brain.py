@@ -1,4 +1,5 @@
 """The bot plays in the simulator (neuro/sim/players/brain.py, record.py, run.py; PLAN-simulator step 3)."""
+import dataclasses
 import functools
 import hashlib
 import json
@@ -15,6 +16,7 @@ from neuro.sim import run as RUN
 from neuro.sim.events import row
 from neuro.sim.look import Eye
 from neuro.sim.players.brain import BUILT_S, TICK_S, Brain, Tables, Wrong
+from neuro.sim.players.record import Record
 from neuro.sim.run import MARK, Run
 from neuro.sim.settings import Character, Drops, Player, Settings
 from neuro.sim.world import World
@@ -61,6 +63,36 @@ def test_with_two_floors_marked_it_goes_to_no_other_and_comes_home_after_a_drop(
         if home:
             break
     assert home
+
+
+class Older:
+    """`of` as its reader finds it, but for the parts it has not (the brain of a hunt of before they were there: exam.py)."""
+
+    def __init__(self, of, *without, **other):
+        self.__dict__ |= {"_of": of, "_without": without, **other}
+
+    def __getattr__(self, name):
+        if name in self._without:
+            raise AttributeError(f"{type(self._of).__name__!r} object has no attribute {name!r}")
+        return getattr(self._of, name)
+
+
+def test_the_record_of_a_brain_that_cannot_tell_the_way_home_says_so_and_nothing_else_of_it_changes(monkeypatch):
+    m, of = sorted(two_marks(HG2)), Record.of
+    s = settings(options={"marks": m}, drops=Drops(15.0, m))
+    seed = next(i for i in range(1, 13) if Run(dataclasses.replace(s, seed=i)).run(40.0).floors()["away"])
+    now = Run(dataclasses.replace(s, seed=seed)).run(40.0)
+
+    def older(self, player):
+        of(self, player)
+        c = self.b.combat
+        self.b = Older(self.b, combat=Older(c, where=Older(c.where, "ways")))
+    monkeypatch.setattr(Record, "of", older)
+    then = Run(dataclasses.replace(s, seed=seed)).run(40.0)
+    a, b = now.floors(), then.floors()
+    assert now.digest() == then.digest() and all(isinstance(x[3], float) for x in a["away"]) and a["late_home"] == []
+    assert b["away"] == [[*x[:3], None] for x in a["away"]] and b["late_home"] is None                   # not known: neither a number nor "never late"
+    assert {k: v for k, v in b.items() if k not in ("away", "late_home", "ms")} == {k: v for k, v in a.items() if k not in ("away", "late_home", "ms")}
 
 
 def test_no_key_is_left_down_at_the_runs_end():

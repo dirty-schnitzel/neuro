@@ -938,14 +938,5 @@
   "MRTop": -480,
   "MRRight": 1559,
   "MRBottom": 585
- },
- "cover": {
-  "x0": -59,
-  "y0": -680,
-  "w": 1828,
-  "h": 1540,
-  "layers": [],
-  "front_backs": 2,
-  "covered": {}
  }
 }

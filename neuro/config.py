@@ -181,7 +181,6 @@ class Hidden:
 class Safety:
     hp_stop: float = 0.45           # no HP potions left and HP below this -> stop + alarm
     hp_potion_at: float = 0.15      # HP below this and potions in the HP potion's quickslot -> drink (the user, 2026-12-06; was 0.50)
-    mp_potion_at: float = 0.10
 
 
 @dataclass
@@ -227,9 +226,6 @@ class Nav:
     marker_dy: float = 7.25         # 7053 recorded Perion frames with each run's sub-pixel canvas origin: y on the
                                     # floors (median 2.4 px off), x on the ropes (median 1.8 px off)
     canvas_score: float = 0.4       # minimap canvas template match (Perion 0.53-0.75; Rain-Forest 0.49: small, busy)
-    spawn_bw: float = 300          # spawn density = sum of gaussians this wide (map px) around each spawn point
-    spawn_home: float = 300         # farther than this from the densest spot: walk there instead of standing
-    spawn_level: float = 80         # only spawns within this height of our feet count (our floor / its pits)
 
 
 @dataclass
@@ -572,7 +568,6 @@ class Utility:
     foresee_end: bool = True        # THE SWITCH of the clearing loop's round 2, ON since 2026-12-29, kept by the user (docs/plans/movement/clear-loop.md; combat.py, THE END OF A STEP): a step away's end is foretold from our own walk and the
                                     # shot after it handed over before it, the keys of both as in one of the player's own moments (the style's `changes`; one without it: as off);
                                     # and a step ends when no mob that will live is near any more
-    run_swings: float = 1.6         # a run: casts under this many swings apart (PLAN-utility Words)
     react_margin_s: float = 0.5     # a mob's reaction is awaited until the flight line's moment (config Events.flight:
                                     # the hit pose at its share of the swing + the star's flight + the run's own lag)
                                     # + this (B12; the HP meter is read a moment after the pose begins)

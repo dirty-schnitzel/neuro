@@ -17,7 +17,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 OUT.mkdir(exist_ok=True)
-REPO = Path(r"C:\Users\Yoav\dev\neuro\.claude\worktrees\dashboard-plan")
+REPO = HERE.parents[2]
 W, H = 1366, 768
 MON = (-1920, 261, 0, 1341)                     # DISPLAY2
 HOLE = (MON[2] - W, MON[1], MON[2], MON[1] + H)  # the game's client: x -1366..0, y 261..1029

@@ -1672,20 +1672,5 @@
   "fieldScript": "",
   "onFirstUserEnter": "",
   "onUserEnter": "enter_91000000"
- },
- "cover": {
-  "x0": -1050,
-  "y0": -877,
-  "w": 3630,
-  "h": 1421,
-  "layers": [
-   4,
-   5
-  ],
-  "front_backs": 0,
-  "covered": {
-   "4": 0.1564,
-   "5": 0.0013
-  }
  }
 }

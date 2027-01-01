@@ -283,37 +283,6 @@ class NavMap:
                 return r
         return None
 
-    def step_ahead(self, pid: int, x: float, d: int):
-        """Walking on platform pid at x in direction d (-1 left / +1 right): the barrier at its end, if any, as
-        (distance to it, rise = how far the floor beyond is above ours). None: that end is open (we'd walk off /
-        step down). rise = inf: the map ends there or nothing is beyond the wall."""
-        p = self.platforms.get(pid)
-        if p is None:
-            return None
-        end = p.right if d > 0 else p.left
-        if p.open_right if d > 0 else p.open_left:
-            return None
-        ye = p.y_at(end)
-        higher = [ye - yq for q, yq in self.surfaces(end + d * 6) if q is not p and yq < ye - SAME]
-        return (d * (end - x), min(higher) if higher else float("inf"))
-
-    def spawn_center(self, y: float | None = None) -> float | None:
-        """The x where mobs spawn densest (a gaussian of cfg.spawn_bw around each spawn point, sampled every 10 px),
-        counting only spawns within cfg.spawn_level of height y (our floor) - all of them if none / y unknown.
-        None: the map spawns nothing."""
-        c = self.cfg
-        pts = [sx for sx, sy in self.spawns if y is None or abs(sy - y) <= c.spawn_level] or               [sx for sx, _ in self.spawns]
-        if not pts:
-            return None
-        key = tuple(pts)
-        cache = self.__dict__.setdefault("_spawn_cache", {})
-        if key not in cache:
-            lo, hi = min(pts), max(pts)
-            xs = [lo + i * 10 for i in range(int((hi - lo) // 10) + 1)] + [hi]
-            w = 2 * c.spawn_bw ** 2
-            cache[key] = max(xs, key=lambda x: sum(math.exp(-(x - p) ** 2 / w) for p in pts))
-        return cache[key]
-
     def links_from(self, pid: int) -> list:
         return [k for k in self.links if k.src == pid]
 

@@ -30,7 +30,7 @@
 
 A UI on the bot PC in the screen pixels the 1366x768 game picture leaves free: the game picture in the monitor's
 top-right corner, the bot's controls and views in the L-shaped rest (the user, 2026-12-14; the goal, the
-requirements and what was decided: `docs/prompts/dashboard-plan.md`). **Nothing is built in `neuro/` until the
+requirements and what was decided: `docs/prompts/dashboard-plan.md`, in git until 2026-12-31). **Nothing is built in `neuro/` until the
 user's OK.** This file: what was measured, the design those numbers led to, the steps with a gate each, the stop
 rules, the executors' session prompts.
 

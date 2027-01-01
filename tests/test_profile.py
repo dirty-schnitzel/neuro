@@ -259,10 +259,10 @@ def test_a_profile_that_does_not_read_is_refused_by_name(tmp_path, more, says):
 
 
 def test_level_0_is_a_passive_not_learned_known_and_adding_nothing(tmp_path):
-    """Beeperz's Critical Throw (the user, 2026-12-11: level 0, now and in the recorded captures): 0 is a level that
+    """Beeperz's Critical Throw (the user, 2026-12-11: level 0 in the recorded captures; learned since, 2026-12-31): 0 is a level that
     is known - the skill is not learned - so it adds nothing and is never named among the levels not known."""
     skills = load_skills()
-    for name in ("Beeperz", MEBA, REF):
+    for name in (MEBA, REF):
         p = profile.load(name)
         assert p.skill("Critical Throw").level == 0 and p.skill("Critical Throw").use == "passive", name
         assert p.flat()["profile.skill.Critical Throw.level"] == 0

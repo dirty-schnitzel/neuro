@@ -1,0 +1,355 @@
+THE EXAM OF THE SIMULATOR, 2027-01-01 02:08, engine 917488775675625eaf07f13c128e79d9a221276d (fingerprint 63368b7571), the client's data of 2026-12-29T17:36:22+00:00
+WHOLE   (measured on: the card's delay: 17 live hunts of before; no rule was measured on the hunts themselves, but the hidden name tag: N5 and hunt 2 on Henesys Hunting Ground II, K1 and hunt b on Line 1. HUNTS 1, 2, a AND b ARE NOT BLIND since the repair 7b (2026-12-27): their files were read for the casts that hit nothing, the HP meters and the moves that failed, and the rules made of the recordings were checked on them)
+  each figure: the live hunt | the forecast's median [5-95 % of its runs]; read by one program (hunt.py)
+  HUNT 1: 20261224_092642_card_hunt_1, recorded/Neuralz-2026-12-22, map 10001011, 10 min, the brain of dc61b7f7, fill 15; 48 runs; forecast of 2027-01-01 02:11:27
+    EXP an hour                                   9,556 |    9,621 [8,422-10,739]
+    kills an hour                                 839.3 |    828.0 [740.1-930.4]
+    kills a minute                                13.99 |    13.80 [12.34-15.51]
+    casts a kill                                   2.24 |     2.16 [2.01-2.41]
+    floor changes a minute                        11.99 |    12.87 [9.73-16.28]
+    changes between long floors a minute           4.30 |     4.61 [3.73-5.43]
+    kills a visit of a long floor                  2.77 |     2.70 [2.05-3.21]
+    length of such a visit, s                      8.10 |     7.55 [5.79-10.95]
+    failed moves in 10 minutes                     5.00 |    11.00 [4.29-26.00]
+    already walking at the last kill               0.30 |     0.32 [0.24-0.43]
+    still there 1 s after it                       0.10 |     0.12 [0.06-0.19]
+    pauses a minute                                4.00 |     3.56 [2.43-4.39]
+    EXP a kill                                    11.39 |    11.57 [10.63-13.00]
+    hits a minute                                  2.60 |     3.57 [2.64-4.89]   outside, -27 %
+    casts that hit nothing, %                     20.79 |    20.90 [15.90-25.00]
+    of them no mob in the box, %                  11.22 |    12.61 [8.26-16.97]
+    left / right turned an hour                   443.6 |    403.7 [304.5-635.8]
+    mobs in view                                   4.34 |     4.70 [3.97-5.82]
+    on ropes, %                                    3.26 |     3.98 [2.62-5.54]
+    EXP an hour, live / the forecast's median (9,621: a repetition of 48 runs each): -0.7 %
+    by five minutes, EXP an hour, live | forecast: 9,156 | 9,576
+    what the world knows of the runs: touches a kill 0.55, hits a minute 3.57, casts that hit nothing, % 18.10, mobs alive 14.23, mobs in view 4.72, HP lost an hour 6,810, deaths 0.00
+  HUNT 2: 20261224_094234_card_hunt_2, recorded/Neuralz-2026-12-22, map 10001011, 15 min, the brain of dc61b7f7, fill 13; 48 runs; forecast of 2027-01-01 02:15:59
+    EXP an hour                                   8,924 |    9,112 [8,412-9,868]
+    kills an hour                                 735.8 |    788.0 [744.0-842.6]   outside, -7 %
+    kills a minute                                12.26 |    13.13 [12.40-14.04]   outside, -7 %
+    casts a kill                                   2.28 |     2.15 [2.04-2.28]
+    floor changes a minute                        11.08 |    14.03 [11.38-15.49]   outside, -21 %
+    changes between long floors a minute           4.79 |     5.07 [4.31-5.82]
+    kills a visit of a long floor                  2.32 |     2.34 [1.98-2.71]
+    length of such a visit, s                      6.23 |     6.63 [5.26-9.34]
+    failed moves in 10 minutes                     9.18 |    12.67 [7.33-23.53]
+    already walking at the last kill               0.60 |     0.62 [0.52-0.68]
+    still there 1 s after it                       0.06 |     0.07 [0.04-0.12]
+    pauses a minute                                2.93 |     3.32 [2.74-4.29]
+    EXP a kill                                    12.13 |    11.60 [10.88-12.09]   outside, +5 %
+    hits a minute                                  2.56 |     3.07 [2.40-4.13]
+    casts that hit nothing, %                     24.70 |    21.56 [17.91-25.92]
+    of them no mob in the box, %                  16.79 |    12.75 [10.52-15.07]   outside, +32 %
+    left / right turned an hour                   413.1 |    504.0 [419.0-651.4]   outside, -18 %
+    mobs in view                                   3.37 |     3.97 [3.34-4.71]
+    on ropes, %                                    4.62 |     3.83 [3.26-5.25]
+    EXP an hour, live / the forecast's median (9,112: a repetition of 48 runs each): -2.1 %
+    by five minutes, EXP an hour, live | forecast: 6,516 | 9,072;  9,036 | 8,988;  11,424 | 9,067
+    what the world knows of the runs: touches a kill 0.53, hits a minute 3.07, casts that hit nothing, % 18.66, mobs alive 12.29, mobs in view 3.98, HP lost an hour 5,644, deaths 0.00
+  HUNT a: 20261226_005614_card_hunt_1, Neuralz, map 10001011, 15 min, the brain of 0d62275, fill 13; 144 runs; forecast of 2027-01-01 02:30:18
+    EXP an hour                                   9,927 |    9,938 [9,157-10,845]
+    kills an hour                                 899.9 |    860.0 [784.6-926.8]
+    kills a minute                                15.00 |    14.33 [13.08-15.45]
+    casts a kill                                   2.21 |     2.15 [2.03-2.29]
+    floor changes a minute                        15.60 |    15.40 [13.00-17.40]
+    changes between long floors a minute           4.64 |     6.07 [5.41-6.99]   outside, -24 %
+    kills a visit of a long floor                  2.83 |     2.11 [1.78-2.41]   outside, +34 %
+    length of such a visit, s                      6.95 |     5.72 [4.35-7.34]
+    failed moves in 10 minutes                     3.36 |     2.00 [0.00-4.00]
+    already walking at the last kill               0.68 |     0.72 [0.65-0.81]
+    still there 1 s after it                       0.05 |     0.03 [0.01-0.05]
+    pauses a minute                                2.86 |     2.62 [1.93-3.28]
+    EXP a kill                                    11.03 |    11.57 [11.12-12.17]   outside, -5 %
+    hits a minute                                  2.35 |     3.47 [2.73-4.59]   outside, -32 %
+    casts that hit nothing, %                     27.27 |    21.89 [17.87-26.35]   outside, +25 %
+    of them no mob in the box, %                  12.81 |    12.36 [10.05-15.35]
+    left / right turned an hour                   334.9 |    348.0 [284.6-432.0]
+    mobs in view                                   4.40 |     3.76 [3.33-4.26]   outside, +17 %
+    on ropes, %                                    3.46 |     4.60 [3.62-5.61]   outside, -25 %
+    EXP an hour, live / the forecast's median (9,846, 10,012, 9,904: a repetition of 48 runs each): +0.2 %
+    by five minutes, EXP an hour, live | forecast: 9,840 | 10,110;  10,116 | 9,918
+    what the world knows of the runs: touches a kill 0.56, hits a minute 3.47, casts that hit nothing, % 18.86, mobs alive 12.21, mobs in view 3.78, HP lost an hour 6,858, deaths 0.00
+  HUNT b: 20261226_104311_card_hunt_3, recorded/Beeperz-2026-12-27, map 10003061, 20 min, the brain of 2563dbf, fill 16; 144 runs; forecast of 2027-01-01 02:51:08
+    EXP an hour                                  29,871 |   38,431 [36,050-40,308]   outside, -22 %
+    kills an hour                                 1,129 |    1,373 [1,287-1,440]   outside, -18 %
+    kills a minute                                18.81 |    22.88 [21.46-23.99]   outside, -18 %
+    casts a kill                                   1.65 |     1.35 [1.29-1.41]   outside, +23 %
+    floor changes a minute                        16.47 |    18.40 [17.35-19.75]   outside, -10 %
+    changes between long floors a minute           7.46 |    10.15 [9.36-10.95]   outside, -26 %
+    kills a visit of a long floor                  1.66 |     1.71 [1.53-1.88]
+    length of such a visit, s                      3.95 |     3.30 [2.83-3.67]   outside, +20 %
+    failed moves in 10 minutes                     4.48 |     2.00 [0.50-3.50]   outside, +124 %
+    already walking at the last kill               0.66 |     0.70 [0.65-0.74]
+    still there 1 s after it                       0.06 |     0.05 [0.03-0.07]
+    pauses a minute                                2.21 |     2.85 [2.40-3.44]   outside, -22 %
+    EXP a kill                                    26.47 |    28.00 [28.00-28.00]   outside, -5 %
+    hits a minute                                  0.55 |     0.55 [0.40-0.80]
+    casts that hit nothing, %                     33.71 |    23.48 [20.23-26.41]   outside, +44 %
+    of them no mob in the box, %                  22.53 |    13.40 [11.18-16.16]   outside, +68 %
+    left / right turned an hour                   850.9 |    667.5 [603.5-772.7]   outside, +27 %
+    mobs in view                                   3.29 |     3.09 [2.82-3.37]
+    on ropes, %                                    6.41 |     6.94 [6.19-7.74]
+    EXP an hour, live / the forecast's median (38,473, 38,641, 38,011: a repetition of 48 runs each): -22.4 %
+    by five minutes, EXP an hour, live | forecast: 31,368 | 38,808;  30,240 | 38,304;  25,944 | 37,968
+    what the world knows of the runs: touches a kill 0.14, hits a minute 0.80, casts that hit nothing, % 25.34, mobs alive 14.64, mobs in view 3.11, HP lost an hour 2,602, deaths 0.00
+  HUNT a, 3 min: 20261226_002916_card_hunt_2, Neuralz, map 10001011, 3 min, the brain of 0d62275, fill 13; 48 runs; forecast of 2027-01-01 02:52:08
+    EXP an hour                                   9,745 |   10,032 [8,394-11,644]
+    kills an hour                                 751.1 |    820.1 [680.1-953.2]
+    kills a minute                                12.52 |    13.67 [11.34-15.89]
+    casts a kill                                   2.42 |     2.33 [2.03-2.69]
+    floor changes a minute                        12.52 |    15.17 [11.00-21.21]
+    changes between long floors a minute           5.60 |     5.33 [4.33-6.89]
+    kills a visit of a long floor                  2.00 |     2.17 [1.53-2.91]
+    length of such a visit, s                      7.93 |     6.76 [3.92-10.69]
+    failed moves in 10 minutes                     3.29 |     3.33 [0.00-10.00]
+    already walking at the last kill               0.59 |     0.67 [0.50-0.77]
+    still there 1 s after it                       0.06 |     0.00 [0.00-0.13]
+    pauses a minute                                3.00 |     2.67 [1.45-4.00]
+    EXP a kill                                    12.97 |    12.31 [10.41-13.63]
+    hits a minute                                  3.95 |     4.00 [1.78-5.67]
+    casts that hit nothing, %                     21.05 |    22.97 [17.00-32.33]
+    of them no mob in the box, %                  15.79 |    14.08 [9.61-18.43]
+    left / right turned an hour                   316.3 |    320.1 [227.1-526.1]
+    mobs in view                                   3.40 |     4.31 [3.50-6.02]   outside, -21 %
+    on ropes, %                                    5.00 |     4.40 [2.18-6.62]
+    EXP an hour, live / the forecast's median (10,032: a repetition of 48 runs each): -2.9 %
+    by five minutes, EXP an hour, live | forecast: 9,745 | 10,032
+    what the world knows of the runs: touches a kill 0.64, hits a minute 4.00, casts that hit nothing, % 20.57, mobs alive 12.26, mobs in view 4.33, HP lost an hour 8,200, deaths 0.00
+  HUNT marks 1: 20261224_103211_card_hunt_3, recorded/Neuralz-2026-12-22, map 10001011, 2 min, the brain of dc61b7f7, fill 13; 48 runs; forecast of 2027-01-01 02:52:46
+    EXP an hour                                   4,739 |    2,761 [1,281-4,555]   outside, +72 %
+    kills an hour                                 629.8 |    360.1 [160.5-619.7]   outside, +75 %
+    kills a minute                                10.50 |     6.00 [2.68-10.33]   outside, +75 %
+    casts a kill                                   1.57 |     1.85 [1.47-2.47]
+    floor changes a minute                         3.50 |     2.75 [1.00-6.50]
+    changes between long floors a minute           3.50 |     2.00 [1.00-3.33]   outside, +75 %
+    kills a visit of a long floor                  2.62 |     2.31 [1.52-4.16]
+    length of such a visit, s                      8.60 |    11.29 [6.64-26.04]
+    failed moves in 10 minutes                    15.00 |     0.00 [0.00-10.00]   outside
+    already walking at the last kill               0.46 |     0.33 [0.11-0.74]
+    still there 1 s after it                       0.08 |     0.09 [0.00-0.29]
+    pauses a minute                                4.00 |     3.00 [1.00-6.00]
+    EXP a kill                                     7.52 |     7.57 [6.62-8.57]
+    hits a minute                                  0.00 |     0.00 [0.00-0.50]
+    casts that hit nothing, %                     18.75 |    25.83 [9.80-44.35]
+    of them no mob in the box, %                   3.12 |    18.02 [8.38-30.50]   outside, -83 %
+    left / right turned an hour                   60.00 |    90.04 [10.50-378.2]
+    mobs in view                                   4.13 |     4.88 [3.03-6.72]
+    on ropes, %                                    4.79 |     2.31 [1.12-4.60]   outside, +107 %
+    EXP an hour, live / the forecast's median (2,761: a repetition of 48 runs each): +71.6 %
+    by five minutes, EXP an hour, live | forecast: 4,739 | 2,761
+    what the world knows of the runs: touches a kill 0.19, hits a minute 0.00, casts that hit nothing, % 26.79, mobs alive 12.27, mobs in view 5.67, HP lost an hour 0.00, deaths 0.00
+  HUNT marks 2: 20261224_103554_card_hunt_4, recorded/Neuralz-2026-12-22, map 10001011, 2 min, the brain of dc61b7f7, fill 13; 48 runs; forecast of 2027-01-01 02:53:25
+    EXP an hour                                   5,331 |    2,761 [1,281-4,555]   outside, +93 %
+    kills an hour                                 761.6 |    360.1 [160.5-619.7]   outside, +111 %
+    kills a minute                                12.70 |     6.00 [2.68-10.33]   outside, +112 %
+    casts a kill                                   1.73 |     1.85 [1.47-2.47]
+    floor changes a minute                         3.42 |     2.75 [1.00-6.50]
+    changes between long floors a minute           1.95 |     2.00 [1.00-3.33]
+    kills a visit of a long floor                  5.20 |     2.31 [1.52-4.16]   outside, +125 %
+    length of such a visit, s                     22.80 |    11.29 [6.64-26.04]
+    failed moves in 10 minutes                     0.00 |     0.00 [0.00-10.00]
+    already walking at the last kill               0.58 |     0.33 [0.11-0.74]
+    still there 1 s after it                       0.08 |     0.09 [0.00-0.29]
+    pauses a minute                                2.00 |     3.00 [1.00-6.00]
+    EXP a kill                                     7.00 |     7.57 [6.62-8.57]
+    hits a minute                                  1.46 |     0.00 [0.00-0.50]   outside
+    casts that hit nothing, %                     33.33 |    25.83 [9.80-44.35]
+    of them no mob in the box, %                  26.67 |    18.02 [8.38-30.50]
+    left / right turned an hour                   322.3 |    90.04 [10.50-378.2]
+    mobs in view                                   6.99 |     4.88 [3.03-6.72]   outside, +43 %
+    on ropes, %                                    1.55 |     2.31 [1.12-4.60]
+    EXP an hour, live / the forecast's median (2,761: a repetition of 48 runs each): +93.1 %
+    by five minutes, EXP an hour, live | forecast: 5,331 | 2,761
+    what the world knows of the runs: touches a kill 0.19, hits a minute 0.00, casts that hit nothing, % 26.79, mobs alive 12.27, mobs in view 5.67, HP lost an hour 0.00, deaths 0.00
+  HUNT marks 3: 20261224_172032_card_hunt_2, recorded/Neuralz-2026-12-22, map 10001011, 2 min, the brain of dc61b7f7, fill 13; 48 runs; forecast of 2027-01-01 02:54:04
+    EXP an hour                                   3,992 |    2,761 [1,281-4,555]
+    kills an hour                                 595.8 |    360.1 [160.5-619.7]
+    kills a minute                                 9.93 |     6.00 [2.68-10.33]
+    casts a kill                                   1.45 |     1.85 [1.47-2.47]   outside, -21 %
+    floor changes a minute                         2.48 |     2.75 [1.00-6.50]
+    changes between long floors a minute           0.99 |     2.00 [1.00-3.33]   outside, -50 %
+    kills a visit of a long floor                  6.33 |     2.31 [1.52-4.16]   outside, +174 %
+    length of such a visit, s                     23.85 |    11.29 [6.64-26.04]
+    failed moves in 10 minutes                     0.00 |     0.00 [0.00-10.00]
+    already walking at the last kill               0.67 |     0.33 [0.11-0.74]
+    still there 1 s after it                       0.17 |     0.09 [0.00-0.29]
+    pauses a minute                                3.00 |     3.00 [1.00-6.00]
+    EXP a kill                                     6.70 |     7.57 [6.62-8.57]
+    hits a minute                                  0.50 |     0.00 [0.00-0.50]
+    casts that hit nothing, %                     20.69 |    25.83 [9.80-44.35]
+    of them no mob in the box, %                  13.79 |    18.02 [8.38-30.50]
+    left / right turned an hour                   89.37 |    90.04 [10.50-378.2]
+    mobs in view                                   6.90 |     4.88 [3.03-6.72]   outside, +41 %
+    on ropes, %                                    0.00 |     2.31 [1.12-4.60]   outside, -100 %
+    EXP an hour, live / the forecast's median (2,761: a repetition of 48 runs each): +44.6 %
+    by five minutes, EXP an hour, live | forecast: 3,992 | 2,761
+    what the world knows of the runs: touches a kill 0.19, hits a minute 0.00, casts that hit nothing, % 26.79, mobs alive 12.27, mobs in view 5.67, HP lost an hour 0.00, deaths 0.00
+  HUNT at4: 20261227_100117_card_hunt_5, recorded/Beeperz-2026-12-27, map 10005063, 17 min, the brain of 6b4f6a21, fill 33; 96 runs; forecast of 2027-01-01 03:03:22
+    EXP an hour                                  51,922 |    4,530 [2,785-7,198]   outside, +1046 %
+    kills an hour                                 1,248 |    107.1 [65.65-170.2]   outside, +1065 %
+    kills a minute                                20.80 |     1.79 [1.09-2.84]   outside, +1065 %
+    casts a kill                                   2.19 |     2.23 [2.06-2.58]
+    floor changes a minute                         5.37 |     5.01 [3.24-6.19]
+    changes between long floors a minute           4.79 |     4.55 [2.81-5.61]
+    kills a visit of a long floor                  4.14 |     0.32 [0.16-0.61]   outside, +1196 %
+    length of such a visit, s                      8.12 |     6.75 [4.84-9.33]
+    failed moves in 10 minutes                     1.73 |     0.00 [0.00-1.15]   outside
+    already walking at the last kill               0.50 |     0.50 [0.27-0.70]
+    still there 1 s after it                       0.15 |     0.12 [0.00-0.29]
+    pauses a minute                                2.88 |     5.68 [3.41-6.73]   outside, -49 %
+    EXP a kill                                    41.61 |    42.33 [41.84-42.81]   outside, -2 %
+    hits a minute                                  1.39 |     0.17 [0.12-0.29]   outside, +703 %
+    casts that hit nothing, %                     15.72 |    14.85 [7.83-28.14]
+    of them no mob in the box, %                   8.55 |    11.02 [4.68-20.92]
+    left / right turned an hour                   350.1 |    338.6 [223.7-830.9]
+    mobs in view                                   5.87 |     0.83 [0.34-1.86]   outside, +608 %
+    on ropes, %                                    6.67 |     5.71 [3.70-6.85]
+    EXP an hour, live / the forecast's median (4,600, 4,459: a repetition of 48 runs each): +1046.3 %
+    by five minutes, EXP an hour, live | forecast: 47,520 | 13,668;  59,676 | 0;  46,752 | 0;  55,852 | 0
+    what the world knows of the runs: touches a kill 0.43, hits a minute 0.45, casts that hit nothing, % 16.73, mobs alive 32.89, mobs in view 0.89, HP lost an hour 3,256, deaths 0.00
+  HUNT at4, 1: 20261227_094458_card_hunt_1, recorded/Beeperz-2026-12-27, map 10005063, 2 min, the brain of 6b4f6a21, fill 33; 48 runs; forecast of 2027-01-01 03:04:13
+    EXP an hour                                  52,697 |   29,673 [19,993-39,871]   outside, +78 %
+    kills an hour                                 1,237 |    700.9 [476.9-942.8]   outside, +76 %
+    kills a minute                                20.62 |    11.68 [7.95-15.72]   outside, +76 %
+    casts a kill                                   2.16 |     2.20 [2.01-2.44]
+    floor changes a minute                         4.69 |     6.19 [4.58-9.00]
+    changes between long floors a minute           3.75 |     4.81 [2.91-6.41]
+    kills a visit of a long floor                  4.78 |     1.59 [0.92-2.87]   outside, +200 %
+    length of such a visit, s                      8.65 |     6.54 [3.43-11.90]
+    failed moves in 10 minutes                     4.69 |     0.00 [0.00-7.56]
+    already walking at the last kill               0.14 |     0.48 [0.23-0.72]   outside, -70 %
+    still there 1 s after it                       0.00 |     0.13 [0.00-0.33]
+    pauses a minute                                5.00 |     3.50 [1.00-5.82]
+    EXP a kill                                    42.61 |    42.31 [41.91-42.68]
+    hits a minute                                  3.28 |     1.37 [0.92-1.83]   outside, +139 %
+    casts that hit nothing, %                     18.75 |    15.21 [8.22-23.12]
+    of them no mob in the box, %                  11.46 |     9.59 [4.05-16.50]
+    left / right turned an hour                   337.4 |    357.4 [219.9-585.6]
+    mobs in view                                   6.18 |     3.72 [2.39-5.19]   outside, +66 %
+    on ropes, %                                    4.84 |     8.09 [5.42-11.20]   outside, -40 %
+    EXP an hour, live / the forecast's median (29,673: a repetition of 48 runs each): +77.6 %
+    by five minutes, EXP an hour, live | forecast: 52,697 | 29,673
+    what the world knows of the runs: touches a kill 0.48, hits a minute 3.21, casts that hit nothing, % 15.07, mobs alive 32.33, mobs in view 3.83, HP lost an hour 23,290, deaths 0.00
+  HUNT at4, 2: 20261227_094719_card_hunt_2, recorded/Beeperz-2026-12-27, map 10005063, 2 min, the brain of 6b4f6a21, fill 33; 48 runs; forecast of 2027-01-01 03:05:08
+    EXP an hour                                  40,595 |   27,018 [18,554-36,357]   outside, +50 %
+    kills an hour                                 977.9 |    638.6 [442.1-859.7]   outside, +53 %
+    kills a minute                                16.30 |    10.64 [7.37-14.33]   outside, +53 %
+    casts a kill                                   2.59 |     2.19 [2.01-2.44]   outside, +18 %
+    floor changes a minute                         4.18 |     6.35 [4.65-8.60]   outside, -34 %
+    changes between long floors a minute           3.34 |     4.50 [3.28-6.00]
+    kills a visit of a long floor                  3.56 |     1.52 [0.89-2.63]   outside, +133 %
+    length of such a visit, s                     10.10 |     6.68 [3.96-10.72]
+    failed moves in 10 minutes                     4.18 |     0.00 [0.00-6.76]
+    already walking at the last kill               0.38 |     0.45 [0.23-0.72]
+    still there 1 s after it                       0.08 |     0.12 [0.00-0.33]
+    pauses a minute                                4.50 |     3.50 [2.00-5.82]
+    EXP a kill                                    41.51 |    42.31 [41.91-42.68]   outside, -2 %
+    hits a minute                                  1.25 |     1.23 [0.82-1.64]
+    casts that hit nothing, %                     31.00 |    14.99 [8.22-23.12]   outside, +107 %
+    of them no mob in the box, %                  11.00 |     9.67 [3.99-16.82]
+    left / right turned an hour                   451.4 |    343.9 [205.1-563.8]
+    mobs in view                                   5.85 |     3.41 [2.21-4.69]   outside, +72 %
+    on ropes, %                                    6.20 |     7.96 [5.36-10.34]
+    EXP an hour, live / the forecast's median (27,018: a repetition of 48 runs each): +50.2 %
+    by five minutes, EXP an hour, live | forecast: 40,595 | 27,018
+    what the world knows of the runs: touches a kill 0.48, hits a minute 2.86, casts that hit nothing, % 15.19, mobs alive 32.38, mobs in view 3.59, HP lost an hour 21,008, deaths 0.00
+  HUNT at4, 3: 20261227_095015_card_hunt_3, recorded/Beeperz-2026-12-27, map 10005063, 3 min, the brain of 6b4f6a21, fill 33; 48 runs; forecast of 2027-01-01 03:06:04
+    EXP an hour                                  66,180 |   26,388 [18,121-35,509]   outside, +151 %
+    kills an hour                                 1,566 |    623.7 [431.8-839.6]   outside, +151 %
+    kills a minute                                26.11 |    10.40 [7.20-14.00]   outside, +151 %
+    casts a kill                                   2.08 |     2.19 [2.01-2.42]
+    floor changes a minute                         4.49 |     6.20 [4.80-8.40]   outside, -28 %
+    changes between long floors a minute           4.49 |     4.80 [3.20-5.86]
+    kills a visit of a long floor                  5.33 |     1.52 [0.89-2.49]   outside, +250 %
+    length of such a visit, s                     12.78 |     6.57 [3.99-10.48]   outside, +94 %
+    failed moves in 10 minutes                     4.08 |     0.00 [0.00-6.60]
+    already walking at the last kill               0.86 |     0.48 [0.23-0.72]   outside, +80 %
+    still there 1 s after it                       0.00 |     0.13 [0.00-0.33]
+    pauses a minute                                4.00 |     3.50 [2.00-5.82]
+    EXP a kill                                    42.25 |    42.29 [41.91-42.68]
+    hits a minute                                  1.22 |     1.20 [0.80-1.60]
+    casts that hit nothing, %                      7.63 |    14.67 [8.22-23.12]   outside, -48 %
+    of them no mob in the box, %                   4.58 |     9.67 [3.99-17.37]
+    left / right turned an hour                   293.8 |    347.9 [215.9-566.2]
+    mobs in view                                   7.53 |     3.34 [2.17-4.59]   outside, +125 %
+    on ropes, %                                    4.62 |     7.89 [5.52-10.26]   outside, -41 %
+    EXP an hour, live / the forecast's median (26,388: a repetition of 48 runs each): +150.8 %
+    by five minutes, EXP an hour, live | forecast: 66,180 | 26,388
+    what the world knows of the runs: touches a kill 0.48, hits a minute 2.80, casts that hit nothing, % 15.19, mobs alive 32.40, mobs in view 3.51, HP lost an hour 20,518, deaths 0.00
+  HUNT at4, roam: 20261227_095643_card_hunt_3, recorded/Beeperz-2026-12-27, map 10005063, 4 min, the brain of 6b4f6a21, fill 33; 48 runs; forecast of 2027-01-01 03:07:42
+    EXP an hour                                  58,154 |   46,947 [38,773-54,313]   outside, +24 %
+    kills an hour                                 1,391 |    1,104 [911.5-1,272]   outside, +26 %
+    kills a minute                                23.19 |    18.40 [15.19-21.20]   outside, +26 %
+    casts a kill                                   2.28 |     2.22 [2.11-2.36]
+    floor changes a minute                         4.93 |     9.62 [7.31-11.70]   outside, -49 %
+    changes between long floors a minute           3.45 |     2.92 [1.79-4.14]
+    kills a visit of a long floor                  4.47 |     2.77 [1.60-4.35]   outside, +61 %
+    length of such a visit, s                      6.05 |     7.32 [4.35-15.91]
+    failed moves in 10 minutes                     0.00 |     0.00 [0.00-4.87]
+    already walking at the last kill               0.38 |     0.63 [0.46-0.71]   outside, -39 %
+    still there 1 s after it                       0.24 |     0.09 [0.03-0.19]   outside, +172 %
+    pauses a minute                                2.00 |     2.25 [1.50-3.41]
+    EXP a kill                                    41.81 |    42.50 [42.26-42.82]   outside, -2 %
+    hits a minute                                  1.48 |     1.71 [1.22-2.19]
+    casts that hit nothing, %                     19.91 |    15.58 [10.61-20.32]
+    of them no mob in the box, %                  13.27 |    10.08 [5.28-14.27]
+    left / right turned an hour                   518.0 |    409.3 [321.6-633.0]
+    mobs in view                                   5.91 |     4.08 [2.85-5.31]   outside, +45 %
+    on ropes, %                                    4.38 |     8.58 [6.05-11.77]   outside, -49 %
+    EXP an hour, live / the forecast's median (46,947: a repetition of 48 runs each): +23.9 %
+    by five minutes, EXP an hour, live | forecast: 58,154 | 46,947
+    what the world knows of the runs: touches a kill 0.51, hits a minute 5.12, casts that hit nothing, % 15.99, mobs alive 31.97, mobs in view 4.09, HP lost an hour 36,431, deaths 0.00
+  HUNT swamp: 20261227_144410_card_hunt_7, recorded/Beeperz-2026-12-27, map 10003111, 20 min, the brain of 4697f881, fill 16; 144 runs; forecast of 2027-01-01 03:28:37
+    EXP an hour                                  44,520 |   45,997 [42,431-48,559]
+    kills an hour                                 909.5 |    933.0 [858.0-992.6]
+    kills a minute                                15.16 |    15.55 [14.30-16.54]
+    casts a kill                                   2.38 |     2.31 [2.22-2.41]
+    floor changes a minute                         5.47 |     5.20 [4.60-5.84]
+    changes between long floors a minute           1.40 |     1.40 [1.20-1.70]
+    kills a visit of a long floor                  5.77 |     5.95 [5.03-7.07]
+    length of such a visit, s                     14.83 |    18.04 [12.86-26.43]
+    failed moves in 10 minutes                     2.91 |     0.50 [0.00-1.50]   outside, +481 %
+    already walking at the last kill               0.68 |     0.73 [0.67-0.80]
+    still there 1 s after it                       0.07 |     0.03 [0.01-0.06]   outside, +120 %
+    pauses a minute                                2.55 |     2.11 [1.76-2.62]
+    EXP a kill                                    48.95 |    49.21 [48.45-50.04]
+    hits a minute                                  2.95 |     3.70 [3.05-4.69]   outside, -20 %
+    casts that hit nothing, %                     16.13 |    14.39 [11.97-16.98]
+    of them no mob in the box, %                   8.20 |     7.44 [5.95-9.29]
+    left / right turned an hour                   401.0 |    411.0 [339.9-485.6]
+    mobs in view                                   3.77 |     3.73 [3.34-4.14]
+    on ropes, %                                   14.68 |    14.48 [12.27-17.37]
+    EXP an hour, live / the forecast's median (45,702, 46,228, 45,996: a repetition of 48 runs each): -3.2 %
+    by five minutes, EXP an hour, live | forecast: 45,624 | 45,864;  46,752 | 46,044
+    what the world knows of the runs: touches a kill 0.41, hits a minute 4.35, casts that hit nothing, % 10.42, mobs alive 15.12, mobs in view 3.90, HP lost an hour 44,098, deaths 0.00
+  HUNT swamp, 52 min: 20261227_171931_card_hunt_4, recorded/Beeperz-2026-12-27, map 10003111, 52 min, the brain of 315b5e96, fill 16; 48 runs; forecast of 2027-01-01 03:46:37
+    EXP an hour                                  44,585 |   45,767 [43,942-48,010]
+    kills an hour                                 910.5 |    929.8 [889.9-976.2]
+    kills a minute                                15.18 |    15.50 [14.83-16.27]
+    casts a kill                                   2.37 |     2.32 [2.27-2.39]
+    floor changes a minute                         5.18 |     5.28 [5.02-5.70]
+    changes between long floors a minute           1.27 |     1.43 [1.30-1.58]   outside, -11 %
+    kills a visit of a long floor                  6.83 |     5.99 [5.33-6.76]   outside, +14 %
+    length of such a visit, s                     22.35 |    18.47 [14.35-22.92]
+    failed moves in 10 minutes                     0.22 |     0.41 [0.20-1.22]
+    already walking at the last kill               0.74 |     0.74 [0.70-0.77]
+    still there 1 s after it                       0.03 |     0.03 [0.02-0.06]
+    pauses a minute                                2.18 |     2.23 [1.99-2.54]
+    EXP a kill                                    48.97 |    49.19 [48.83-49.83]
+    hits a minute                                  3.84 |     3.95 [3.34-4.62]
+    casts that hit nothing, %                     15.20 |    14.93 [13.21-16.27]
+    of them no mob in the box, %                   7.45 |     7.71 [6.95-8.73]
+    left / right turned an hour                   415.8 |    409.9 [360.5-460.5]
+    mobs in view                                   3.59 |     3.71 [3.40-3.95]
+    on ropes, %                                   16.37 |    14.59 [12.93-16.19]   outside, +12 %
+    EXP an hour, live / the forecast's median (45,767: a repetition of 48 runs each): -2.6 %
+    by five minutes, EXP an hour, live | forecast: 51,228 | 45,816;  44,220 | 46,662;  45,360 | 45,972;  47,760 | 46,332;  47,448 | 45,522;  46,080 | 46,326;  33,264 | 45,840;  49,608 | 46,080;  37,656 | 46,638;  39,468 | 47,159
+    what the world knows of the runs: touches a kill 0.42, hits a minute 4.56, casts that hit nothing, % 10.80, mobs alive 15.14, mobs in view 3.89, HP lost an hour 45,785, deaths 0.00
+  not read: 20261226_011213_card_hunt_1 (8.3 min) is a rest test with rests every minute, which the simulator does not offer; 20261226_012531, _012736, _114012 (1.6 to 2.7 min) were stopped to test the limit and the exit; 20261226_121028, _121504, _122112 (1.4 to 2.4 min) were played with changes no commit holds; the hunts before MV-1 are another brain's
+  5956 s with 4 workers
+THE VALIDITY GATE
+  MET    whole   EXP an hour of hunt a, live 9,927, forecast 9,904: +0.2 % (15 % at most)   (9,846 / 10,012 / 9,904)
+  MET    whole   EXP an hour of hunt swamp, live 44,520, forecast 45,996: -3.2 % (15 % at most)   (45,702 / 46,228 / 45,996)
+  open   whole   the user's own 15 minutes in the simulator on The Murky Swamp II: OPEN: the sitting (--mine PLAY.jsonl) (15 % at most)
+  F:\dev\maple-corpus\work\sim\exam: 0.56 GB (tapes, forecasts, the hunts' own code; the forecasts and trees may be deleted)

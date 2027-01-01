@@ -3,13 +3,13 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2026-12-31 17:41
-- **Now:** step 7, the switch: 7a, 7b DONE, 7c played live and met 2026-12-31 ("Step 7", the reports); `switch-build` is in `utility-build`; the two merges wait for the user
-- **Running:** the second manager's session (step 7 alone; its executors are agents in `.claude/worktrees/switch-build`), waiting for the merges
-- **Waiting on the user:** 1. Pull request 6, `utility-build` -> `dev`, merged as a MERGE COMMIT, never squash; then `dev` -> `main` the same way. 2. The Delinquent Rudolph, which the tracker cannot see (no hurry)
-- **Blocked by:** 7d: the merge into `dev`. The exam after 7d: PLAN-simulator's two fixes (the user, with its manager). No code change on `utility-build` until both merges are done
+- **Updated:** 2027-01-01 08:24
+- **Now:** step 7, the switch: 7a, 7b, 7c DONE, in `dev` and `main` (pull requests 6, 7); 7d, the clean-up, done but for the branches, the simulator's exam MET ("7d, the report", 2027-01-01)
+- **Running:** the second manager's session (step 7 alone), waiting for the user
+- **Waiting on the user:** 1. Pull request 8, `utility-build` -> `dev`: a MERGE COMMIT, never squash. 2. The deletion of 42 branches, on the approved list (`7d\rest.sh`). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
+- **Blocked by:** nothing (no code change on `utility-build` until pull request 8 is merged)
 - **Needs:** nothing
-- **Next:** 7d, the clean-up by the approved list (`F:\dev\maple-corpus\work\utility-plan\step7\7d\final.md`; Opus, medium: "Step 7's prompts"); then step 4 (Loot) last, its prompt written again first
+- **Next:** both done, step 7 is finished = "functional": its report is filed with the second manager. Then step 4 (Loot), the last: its prompt is written again first ("7d, the report": what it needs)
 - **Touches other plans:** `docs/refinement.md` (holds all combat and movement refining since 2026-12-30, PLAN-simulator's one-floor rows with it), PLAN-simulator (`tests/old_sim.py`, step 7; an endless loop: "Decisions in force"), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
 - **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
 <!-- /status -->
@@ -22,7 +22,7 @@
 - **`test_window.py`'s wrong-size test, which fails with its file on every branch: "not now" (the user, 2026-12-30).** It passed on a quiet PC on 2026-12-31, before and after 7a: it fails beside other jobs.
 - **5b and 5c are CLOSED and merged (2026-12-30, the user: "merge"); reports: `docs/plans/utility/step-5b.md`, `step-5c.md`.** What binds later: an end of the hunt (a safe end, the limit's last rest, a Lie Detector) feeds no pet; Beeperz's file holds Meat (`insert`) and Lemon (`home`) alone, the bot's own presses stay as the pet's backup ("I'll keep them as backup"); on the Swamp he uses 4.4 Meat and 3.8 Lemon a minute. Never seen live: the Lie Detector's part, the exit after two safe places. `test_card_safe`, `test_end_on_the_spot`, `test_exit_called_off` are run alone, not beside others. Before the worktrees `pet-feed`, `safety-exit`, `joined-5bc` are deleted, their junctions `assets\scene` and `assets\look` are taken away first.
 - **A step's tests are kept short (2026-12-30, after the user's "Yesterday's tests from movement were almost like 12h totals, it's a lot"; the limits are the manager's):** after a mend only what it touches is run again, and an agent reports at 90 minutes. A live test needs no recording when the log answers its rows.
-- **The endless loop of 2026-12-30 is the SIMULATOR's alone; no live hunt can reach it** (an agent's finding, both seeds caught, reproduced without the bot; `F:\dev\maple-corpus\work\utility-plan\loop_10005070\`): `neuro/sim/world.py:920`, a mob that follows us onto a floor of 60 px or less (map 10005070, floor 159, the only one of 396 maps) is left 5e-14 px of room, and its next leg ends where it began, for ever. Proposed, not built: in `_set_out` (line 1110) `m.hi > m.lo` -> `m.hi - m.lo > END_PX`, with a test (99 of 200 random cases loop today, 0 with it). PLAN-simulator's code. Until then no experiment on that map.
+- **The endless loop of 2026-12-30 is the SIMULATOR's alone; no live hunt can reach it** (an agent's finding, both seeds caught, reproduced without the bot; `F:\dev\maple-corpus\work\utility-plan\loop_10005070\`): `neuro/sim/world.py:920`, a mob that follows us onto a floor of 60 px or less (map 10005070, floor 159, the only one of 396 maps) is left 5e-14 px of room, and its next leg ends where it began, for ever. Proposed, not built: in `_set_out` (line 1110) `m.hi > m.lo` -> `m.hi - m.lo > END_PX`, with a test (99 of 200 random cases loop today, 0 with it). PLAN-simulator's code. Until then no experiment on that map. **Mended 2026-12-31 by PLAN-simulator (d8345d3a, with the exam's fault 6df5a4fd); in `switch-build`, it reaches `dev` with 7d's pull request.**
 - **The late looks of 2026-12-30 on The Burnt Land I (16.4 and 72.3 %) were the full video memory, MENDED (b3ceb45d, another session's):** every map visited stayed on the GPU, 1.0-1.4 GB each; now only the present one. Replayed: a look 21.9 ms with 2 maps visited and 112.7 with 10 before, 20.9 and 20.6 now. **Seen live 2026-12-31 on Excavation Site III (10004132), where two hunts had stopped by themselves on 2026-12-30 (a look 282 and 172 ms): four hunts, 3.7, 0.6, 9.0 and 15.9 minutes, none stopped by the card's lateness, a look 28.1-31.7 ms (p50).** That map is the dearest seen: late looks 10.5 % in the longest hunt (21.5-41 % in the others; step 7's jobs were stopped at about 00:07, before all four, the first at 00:07:46), 29.8 looks a second reached; the clouds' finder takes 5.3-5.7 ms of it. Not looked into further; 7c's row L is on the Swamp and is not touched by it.
 - **No combat or movement refining in this plan any more (the user, 2026-12-30): "remove all combat and movement refinement from utility, if there were definite open problems we saw move them to refinement - movement and combat have been refined to a good state via the movement plan and are now lower priority until something comes up".** The live 2b-2 and 2c are dropped, with the open-loop rows 1-3 that were to be graded again at their start, the offline pass's six small decisions and the three one-floor rows. What was seen and is still open went to `docs/refinement.md`, "What is open"; what did not go, and why: "Steps 2a-2c".
 - **5b's two open answers (the user, 2026-12-30: "keep"):** under Control the card's rate, L, the tracker and an error give the alarm alone, no exit; a limit given by `--limit` ends in the exit too.
@@ -1485,6 +1485,26 @@ Outputs: `F:\dev\maple-corpus\work\utility-plan\step7\7b\`. Deleted: 24 files of
   no death, stopped by the user's F8, 1,266 key events and every key up at the end. The user: **"all was good"**. Reported, not judged: 5,079 EXP = 59,873 an hour; 188 casts.
 - **7d's list is APPROVED (the user, 2026-12-31: "approved", to "the clean-up list as recommended"):** `...\step7\7d\final.md` (about 90 GB; `list.md` each item's check, `answers.md` the managers' conditions). Nothing is deleted before the switch is in `dev`.
 - **The simulator's two fixes before the exam** (the endless loop; `neuro/sim/players/record.py:203`, which broke 19 of 48 runs of the last exam): "I'm handling this with simulator manager" (the user, 2026-12-31). 7d's executor does not touch them; the exam runs after both and after 7d's change of `gamedata.py`.
+
+### 7c, closed (2026-12-31)
+Pull request 6 (`utility-build` -> `dev`, 1273837d) and 7 (`dev` -> `main`, d2d31599), both merge commits, merged by the manager on the user's word ("you merge"; "yes"). `main`, `dev` and the checked code were the same files; the six commits of `hunts.json` are in all three.
+
+### 7d, the report (2027-01-01): the clean-up, done but for the branches
+The list the user approved: `F:\dev\maple-corpus\work\utility-plan\step7\7d\final.md` (`list.md` each item's check, `answers.md` the managers' conditions and every decision, `deleted.txt` what went and when, `saved\` what was kept of it).
+- **Code, tools, texts** (f192f228 to d9745a3f, 10ca22b3, 91748877): `cover.py` with 764 pictures, `geometry.py`, unread functions and five config fields, the fit's opacity floor, `perc/replay/gate.py`, the first weeks' tools, 39 scripts nothing names, `PLAN-v3.md`, three used-up prompts. With it the simulator's two fixes (`sim-fixes`) and the user's Beeperz level-up (082a3103: level 38, Claw Mastery 20, Critical Throw 3, LUK 167).
+| Row | Result (9ec331a3 against d9745a3f) |
+|---|---|
+| **K, P** | 12 of 12 hunts equal; 0 of 5,574 looks differ |
+| **B** | the bench's tick 14.79 -> 14.52 ms; the brain's test 0.549-0.578 ms |
+| **T** | the whole suite, 158 files: 3,709 passed, 2 failed: `test_replay` named the deleted `geometry.py` (mended), one of `test_card_hunt` under load (25 of 25 alone) |
+| **The exam** | MET in every gate row on 91748877 (MANAGER-simulator): hunt a +0.2 %, the Swamp -3.2 %, the user's own 15 minutes +6.1 %; 1,056 runs, none broke off (`docs/plans/simulator/last-exam.txt`) |
+| **After the deletions** | 88 test files that read `runs`, `work` or `assets`: 2,258 passed, 1 failed under load (25 of 25 alone, three times); 156 modules import; the recording bank the same files and bytes |
+
+- **Disk:** about 75 GB deleted; free on C: 302.7 -> 348.3 GB, on F: 68.2 -> 95.4. Stayed against the list's numbers: 37 run folders that a text names, seven code copies git does not hold, `labels_before_try2`, `clear_end_runs.py`.
+- **Worktrees:** ten removed; their `runs` are in `runs\_from_deleted_worktrees\`. `card-hunt-build` still stands (a program is in it; its runs are moved, its commit is merged). Left: the main folder, `switch-build`, `utility-build`, `movement-build`, `dashboard-build`.
+- **Open:** 42 branches here and on origin (`7d\rest.sh`, waits for the user's yes: the permission check); `movement-plan\review\time-spent` (open in a program); `sim-plan` while the simulator manager's session runs in it; item 77, the movement manager's temporary folder; `simulator-plan\fixes\{before,hung,hung_mended}` (on no list).
+- **For step 4 (Loot):** six tools in `tools/loot` read picture files that are gone; `tools/data/unpack.py` writes them again from the bank. Three recordings in `F:\dev\maple-corpus\card` are to be filed into the bank (item 44). New README pictures: item 7.
+- **A lesson:** text that names a module or a config part as a string is not found by a search for imports (`sim/app/setup.py` in 7b, `test_replay` here); the whole suite found both.
 
 ## Stop rules
 1. A gate missed: stop with the numbers. No workaround, no constant changed outside the step's own list, no lowered

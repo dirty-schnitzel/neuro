@@ -1780,18 +1780,5 @@
   "fieldScript": "",
   "onFirstUserEnter": "",
   "onUserEnter": ""
- },
- "cover": {
-  "x0": -960,
-  "y0": -943,
-  "w": 1830,
-  "h": 1487,
-  "layers": [
-   1
-  ],
-  "front_backs": 0,
-  "covered": {
-   "1": 0.138
-  }
  }
 }

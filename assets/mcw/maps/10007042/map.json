@@ -3111,20 +3111,5 @@
   "onFirstUserEnter": "",
   "onUserEnter": "",
   "personalShop": 1
- },
- "cover": {
-  "x0": -2202,
-  "y0": -1333,
-  "w": 2004,
-  "h": 1905,
-  "layers": [
-   0,
-   3
-  ],
-  "front_backs": 0,
-  "covered": {
-   "0": 0.1064,
-   "3": 0.0054
-  }
  }
 }

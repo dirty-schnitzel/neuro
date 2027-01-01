@@ -6,7 +6,7 @@
 [character]
 name = "Beeperz"
 job = 410                               # Assassin (its skills are Skill/000, 400 and 410)
-level = 36                              # the user, 2026-12-28
+level = 38                              # the user, 2026-12-31
 speed = 100                             # the base value with the items only, no skills (the user, 2026-11-28 and 2026-12-10: no items)
 jump = 100
 tag = "Beeperz_tag.npy"                 # cut from the capture 20261126_200826_2#0 (tools/perc/track/meter_ranged.py tag)
@@ -42,15 +42,15 @@ hold = false
 
 [[skill]]
 name = "Claw Mastery"                   # a passive
-level = 17                              # the user, 2026-12-28
+level = 20                              # the user, 2026-12-31
 
 [[skill]]
 name = "Keen Eyes"                      # the stars' range
 level = 15                               # the user, 2026-11-29 (PLAN-utility question 8: a cast reached 401 px)
 
 [[skill]]
-name = "Critical Throw"                 # a passive, not learned
-level = 0                               # the user, 2026-12-11
+name = "Critical Throw"                 # a passive
+level = 3                               # the user, 2026-12-31
 
 [[skill]]
 name = "Nimble Body"
@@ -93,11 +93,11 @@ mp = 10                                 # "10% MP, 40% HP") - change them here w
 seen = {hp = ["Meat", 60], mp = ["Lemon", 50]}
 
 # WHAT HE IS (PLAN-simulator step 4, D3): the simulator calculates his damage, HP, MP, defence and avoid from it; the live bot reads none of it.
-[points]                                # the user, 2026-12-28: 4 / 35 / 4 / 157, + 11 LUK and + 2 DEX of the gear
+[points]                                # the user, 2026-12-31: 4 / 35 / 4 / 167, + 11 LUK and + 2 DEX of the gear
 str = 4
 dex = 35
 int = 4
-luk = 157
+luk = 167
 
 [gear]                                  # the user, 2026-12-28 (the boots: not named that day, but the + 2 DEX are theirs)
 worn = ["Dark Burgler", "Black Knucklevest", "Black Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]

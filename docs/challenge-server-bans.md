@@ -208,7 +208,7 @@ Totals for Neuralz on PC2 for the week 2026-12-15 - 2026-12-21:
 - PC2-side files:
   - `.claude/worktrees/utility-build/runs/motor/m4b-live/`
   - `.claude/worktrees/utility-build/runs/motor/m5-live/`
-  - `.claude/worktrees/card-hunt-build/runs/card_hunt/g1/`
+  - `runs/_from_deleted_worktrees/card-hunt-build/card_hunt/g1/`
 - Earlier recordings this week:
   - `F:\dev\maple-corpus\work\card-perception\step1\`
   - `F:\dev\maple-corpus\card\`

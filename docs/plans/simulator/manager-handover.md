@@ -61,4 +61,4 @@ Nothing of this plan. PLAN-movement measures (MV-4f, its facing fix) on frozen c
 - Faults of the bot found on the way are listed for PLAN-movement in the plan, "What it changes in other plans".
 
 ## Last update
-2026-12-28 20:32: wrapped up after the code review; nothing runs. SAFE TO CLEAR.
+2027-01-01: sections 1 to 3 are overtaken: pull request 4 is merged, the last exam is run and met (the plan, "The last exam"). The rest holds.
