@@ -3,26 +3,25 @@
 ## Status
 - **Plan:** utility - APPROVED 2026-11-29 (amended 2026-12-10)
 - **Home:** `utility-build` (`.claude/worktrees/utility-build`)
-- **Updated:** 2027-01-01 08:24
-- **Now:** step 7, the switch: 7a, 7b, 7c DONE, in `dev` and `main` (pull requests 6, 7); 7d, the clean-up, done but for the branches, the simulator's exam MET ("7d, the report", 2027-01-01)
-- **Running:** the second manager's session (step 7 alone), waiting for the user
-- **Waiting on the user:** 1. Pull request 8, `utility-build` -> `dev`: a MERGE COMMIT, never squash. 2. The deletion of 42 branches, on the approved list (`7d\rest.sh`). 3. The Delinquent Rudolph, which the tracker cannot see (no hurry)
-- **Blocked by:** nothing (no code change on `utility-build` until pull request 8 is merged)
-- **Needs:** nothing
-- **Next:** both done, step 7 is finished = "functional": its report is filed with the second manager. Then step 4 (Loot), the last: its prompt is written again first ("7d, the report": what it needs)
-- **Touches other plans:** `docs/refinement.md` (holds all combat and movement refining since 2026-12-30, PLAN-simulator's one-floor rows with it), PLAN-simulator (`tests/old_sim.py`, step 7; an endless loop: "Decisions in force"), PLAN-tracker (`perception/icons.py`; 5c: the mob fit), PLAN-dashboard
-- **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
+- **Updated:** 2027-01-01 09:38
+- **Now:** step 7, the switch, FINISHED 2027-01-01 = "functional"; step 4 (Loot), the last, is next: its prompt is to be written again first
+- **Running:** nobody
+- **Waiting on the user:** 1. Loot: the share of drops taken, now that the pet loots too (72 % was their answer of 2026-11-29). 2. `main` brought up to `dev` again: now or with Loot's pull request (recommended: with Loot's). 3. The worktree `switch-build`: may it go? (recommended). 4. The Delinquent Rudolph, which the tracker cannot see (no hurry)
+- **Blocked by:** nothing
+- **Needs:** nothing until Loot's live gate (the game through the card, the user)
+- **Next:** step 4 (Loot; Opus, high): the old text and prompt are out of date, written again with the user first; what it needs: "Step 7", its last line
+- **Touches other plans:** `docs/refinement.md` (all combat and movement refining), PLAN-movement (its place memory holds the drops seen: step 4), PLAN-tracker (`track/drops.py`: step 4; `perception/icons.py`; 5c: the mob fit), PLAN-dashboard
+- **Done:** 1, 2 (reports: still in this file - "Step 1", "Step 2"); 2a, 2b-1, 2b-0, 2b-1b, 2b-1c, 2b-2's offline pass, 3a, 5, 5b, 5c, 7 (reports: `docs/plans/utility/`); the live 2b-2 and 2c: dropped 2026-12-30; step 6: dropped 2026-12-30
 <!-- /status -->
 
 ## Decisions in force
 - **The wait under a rope's top is OFF (the user, 2026-12-31: "can you turn it off in the config (no flag) in this branch?"):** config `Utility.rope_wait_px` 20 -> 0 on `utility-build`. It replaces "keep the rope wait" of 2026-12-27. The price known then (the simulator, 2026-12-27, the bot before MV-4c to MV-4f): on the Swamp EXP +12 %, hits a minute +35 %; on Line 1 EXP +2 %, hits the same. `rope_cap` and `rope_through` do nothing while it is off. The rests on ropes are another thing (`--no-rest`). It changes every simulated hunt: step 7's gate K is not read across the merge of 7c.
-- **Step 7 is run by a SECOND manager (the user, 2026-12-30: "run the full Step 7 plan by executors one by one via agents in a new (single) worktree you create for them, stopping for questions a minimal amount of times during the execution, preferably keep working while waiting for answers").** The first manager stays "just regular manager". Where step 7's prompts say the branch and worktree `utility-build`, read `switch-build`. Who writes what, so that the two copies of this file merge (agreed between the two managers): the second one the section "Step 7", on `switch-build`; the first one the status block and everything else, on `utility-build`. The gates, the stop rules, the live check and the line-by-line approval of 7d's list stand as they are.
-- **Step 7 is APPROVED as written again (the user, 2026-12-30: "Approved"; "Step 7" below).** The spearman's old bot stays on the branch `spearman-old-bot` ("can we save an old branch for the spearman?"). **After the switch everything unnecessary goes ("important is to delete any unnecessary asset after the switch"):** part 7d - code, tests, tools, files under `assets/`, styles, docs and prompts that only the old bot used, what lies on disk outside git (generated assets, old run folders, caches, old kept replays), merged worktrees and branches - from a list with each item's size and last user, approved by the user line by line before anything is deleted; `spearman-old-bot`, the recording bank, `profiles/recorded` and the evidence a plan or a test rests on stay. `runs` in this worktree is a junction to the main folder's, as `assets\scene` and `assets\look` are elsewhere: never delete through one.
+- **Step 7 is FINISHED (2027-01-01; report: `docs/plans/utility/step-7.md`): one brain, in `dev` and `main`.** What binds: pull requests are merge commits, never squashed (the simulator's exam plays old hunts by their commits); the spearman's bot stays on the branch `spearman-old-bot` (the user: "can we save an old branch for the spearman?"), the way back is the tag `before-switch`; a hunt is refused to a character whose weapon has no measured throw; after a change of `gamedata.py` or a profile the exam's forecasts are made again. Worktrees hold junctions (`runs`, `assets\scene`, `assets\look`): never delete through one.
 - **Step 6 (the long run, the calibration, the dial) is DROPPED (the user, 2026-12-30: "completely drop 6, it was done many times over in movement and latest rounds").** Nothing takes its place; the likeness dial stays as built. Text below that names step 6 as coming is out of date.
-- **`test_window.py`'s wrong-size test, which fails with its file on every branch: "not now" (the user, 2026-12-30).** It passed on a quiet PC on 2026-12-31, before and after 7a: it fails beside other jobs.
+- **`test_window.py`'s wrong-size test fails only beside other jobs** (3 of 3 alone, 2026-12-31): left as it is ("not now", the user, 2026-12-30).
 - **5b and 5c are CLOSED and merged (2026-12-30, the user: "merge"); reports: `docs/plans/utility/step-5b.md`, `step-5c.md`.** What binds later: an end of the hunt (a safe end, the limit's last rest, a Lie Detector) feeds no pet; Beeperz's file holds Meat (`insert`) and Lemon (`home`) alone, the bot's own presses stay as the pet's backup ("I'll keep them as backup"); on the Swamp he uses 4.4 Meat and 3.8 Lemon a minute. Never seen live: the Lie Detector's part, the exit after two safe places. `test_card_safe`, `test_end_on_the_spot`, `test_exit_called_off` are run alone, not beside others. Before the worktrees `pet-feed`, `safety-exit`, `joined-5bc` are deleted, their junctions `assets\scene` and `assets\look` are taken away first.
 - **A step's tests are kept short (2026-12-30, after the user's "Yesterday's tests from movement were almost like 12h totals, it's a lot"; the limits are the manager's):** after a mend only what it touches is run again, and an agent reports at 90 minutes. A live test needs no recording when the log answers its rows.
-- **The endless loop of 2026-12-30 is the SIMULATOR's alone; no live hunt can reach it** (an agent's finding, both seeds caught, reproduced without the bot; `F:\dev\maple-corpus\work\utility-plan\loop_10005070\`): `neuro/sim/world.py:920`, a mob that follows us onto a floor of 60 px or less (map 10005070, floor 159, the only one of 396 maps) is left 5e-14 px of room, and its next leg ends where it began, for ever. Proposed, not built: in `_set_out` (line 1110) `m.hi > m.lo` -> `m.hi - m.lo > END_PX`, with a test (99 of 200 random cases loop today, 0 with it). PLAN-simulator's code. Until then no experiment on that map. **Mended 2026-12-31 by PLAN-simulator (d8345d3a, with the exam's fault 6df5a4fd); in `switch-build`, it reaches `dev` with 7d's pull request.**
+- **The simulator's endless loop on map 10005070 is mended and merged (d8345d3a, 2026-12-31):** the map may be simulated again. No live hunt could reach it.
 - **The late looks of 2026-12-30 on The Burnt Land I (16.4 and 72.3 %) were the full video memory, MENDED (b3ceb45d, another session's):** every map visited stayed on the GPU, 1.0-1.4 GB each; now only the present one. Replayed: a look 21.9 ms with 2 maps visited and 112.7 with 10 before, 20.9 and 20.6 now. **Seen live 2026-12-31 on Excavation Site III (10004132), where two hunts had stopped by themselves on 2026-12-30 (a look 282 and 172 ms): four hunts, 3.7, 0.6, 9.0 and 15.9 minutes, none stopped by the card's lateness, a look 28.1-31.7 ms (p50).** That map is the dearest seen: late looks 10.5 % in the longest hunt (21.5-41 % in the others; step 7's jobs were stopped at about 00:07, before all four, the first at 00:07:46), 29.8 looks a second reached; the clouds' finder takes 5.3-5.7 ms of it. Not looked into further; 7c's row L is on the Swamp and is not touched by it.
 - **No combat or movement refining in this plan any more (the user, 2026-12-30): "remove all combat and movement refinement from utility, if there were definite open problems we saw move them to refinement - movement and combat have been refined to a good state via the movement plan and are now lower priority until something comes up".** The live 2b-2 and 2c are dropped, with the open-loop rows 1-3 that were to be graded again at their start, the offline pass's six small decisions and the three one-floor rows. What was seen and is still open went to `docs/refinement.md`, "What is open"; what did not go, and why: "Steps 2a-2c".
 - **5b's two open answers (the user, 2026-12-30: "keep"):** under Control the card's rate, L, the tracker and an error give the alarm alone, no exit; a limit given by `--limit` ends in the exit too.
@@ -37,7 +36,7 @@
 - **No cap on the wait for a hunt's first rest (the user, 2026-12-28: "no cap for now"):** at the real rate it comes after 7.6 minutes (p50), 19.7 (p90), 41 at most.
 - **The simulator's EXP and kills count as results in this plan too (the user, 2026-12-28: "yes", to lifting stop rule 9 except on maps with other players).** How the simulator is held against crowded maps is still to be decided (PLAN-simulator, home `sim-build`, "Decisions in force").
 - **Combat's one-floor rows on the new engine (the user, 2026-12-28, to PLAN-simulator: "agreed to both"; there: "Decisions in force", "Step 11", `docs/plans/simulator/step-11-*.md`, home `sim-build`).** "Casts at nothing": a mob that a star already in the air will kill counts as a mob; the limit stays 0.1045. `stuck` is not read on one floor: that run has no mover. **The references of 2026-12-21 (below) are replaced: touches a kill 0.519 / 0.043 / 0.057** (JenkinsJob2, the reference, the final state; the old engine 0.586 / 0.161 / 0.148 in the same comparison), measured on the bot of 3aeaed7d: measured again on the merged bot before a change is held against them. The early jump keys, the waits beside a mob and the rhythm row are `docs/refinement.md`'s since 2026-12-30.
-- **"Functional" means step 7 is finished** (the user, 2026-12-20): the switch made, the utility brain and the new Motor the defaults. It is the user's condition of 2026-11-29 for starting the AI and learning work.
+- **"Functional" means step 7 is finished** (the user, 2026-12-20): the switch made, the utility brain and the new Motor the defaults. It is the user's condition of 2026-11-29 for starting the AI and learning work. **Reached 2027-01-01.**
 - **The hits a kill are measured, not calculated: step 2b-1c, run before PLAN-damage's D-6** (the user, 2026-12-20: "accepted your proposal, measure only on existing recordings no new recordings for this"; "full damage formula can wait"). It replaces the two notes of 2026-12-20 under 2b-2's first item (the calculation from the character file: dropped for now, "the character file would need manual upkeep at every level"). The style's casts-a-kill table stays only the fallback before a kind's first number.
 - **A mob's HP meter is drawn only for mobs we hit ourselves** (the user's game knowledge, 2026-12-20: "No - HP meters are only my own mobs"): another player's damage on a mob cannot be seen before our first hit.
 - **The references from 2026-12-21, after 2b-2's offline pass (the user: "yes" to "fast-forward utility-build to 2b2-offline with all six commits and take the numbers above as the new references"):** the arena on 20 seeds, touches a kill 0.848 / 0.195 / 0.189 (JenkinsJob2 / the reference / the final state), falls 0, early jump keys 0, `stuck` 1 of 60 runs (JenkinsJob2, seed 16: the potion hole, now in `docs/refinement.md`); the open loop 426 / 455 / 325 (a shot or a step 471); the suite 1,417 passed; `bot speed` tick 14.8 ms. They replace D-6's (0.863 / 0.210 / 0.202; 426 / 455 / 330). The arena's game knows the lip (d8af8ce). Report: `docs/plans/utility/step-2b-2-offline.md`.
@@ -731,7 +730,7 @@ thirds as PLAN-motor E5 (c) cuts them. Every window is in seconds and holds for 
 | **5b** | **Safety & exit** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5b.md` | high |
 | **5c** | **The pet's food, by sight** (the user, 2026-12-29) - **CLOSED 2026-12-30** | `docs/plans/utility/step-5c.md` | medium |
 | **6** | **The long run, the calibration, the dial** - **DROPPED by the user 2026-12-30** (done many times over in the movement work) | - | - |
-| **7** | **The switch - written again and APPROVED 2026-12-30 ("Step 7" below):** 7a the new bot uses nothing old; 7b the old bot deleted by a list; 7c 5 minutes live, `dev` and `main` replaced by pull requests; 7d the clean-up by an approved list. `run` and `serve` stay on this PC with this brain (the user) | 12 simulated hunts the same to the last key; 0 looks differ on recorded footage; a look cheaper on three maps; the suite; live: Beeperz through the card, no death, no key left down, late looks at most 0.1 % | high (7c, 7d: medium) |
+| **7** | **The switch** - **FINISHED 2027-01-01** | `docs/plans/utility/step-7.md` | - |
 
 Each live gate needs the game, one at a time, through the card. Step 4 is last ("Decisions in force", the order from 2026-12-23). PLAN-motor M2 ran beside step 1.
 
@@ -1492,44 +1491,7 @@ fitted on that capture and graded on another (JenkinsJob2's or the reference's: 
 open loop, then the live 15 minutes (JenkinsJob2, SendInput). Numbers into the plan under "Step 4"; a gate missed: stop.
 ```
 **The prompts of steps 5b, 5c and 6: deleted 2026-12-30 (closed; dropped).**
-**Step 7's prompts (written and APPROVED 2026-12-30).** One session can run 7a and 7b, with the manager's look at 7a's gate between them.
-The review measured on 619fc6b2; b3ceb45d (the GPU keeps one map) came after it: 7a's "before" is taken from the commit it starts on, never from the review's numbers.
-```text
-Utility brain, step 7a (the new bot uses nothing old; Opus, high). Read PLAN-utility.md - the status block, "Step 7" whole, the stop
-rules - and in the code perception/perceiver.py, runtime/runner.py, __main__.py, brain/reach.py, tools/perf/bench.py. The review's
-scripts are in F:\dev\maple-corpus\work\utility-plan\step7\. Branch utility-build, in its worktree; the tree must be clean and no hunt
-running (no ticks.jsonl being written). Push the tag before-switch first. Then the five commits of 7a in their order, tests first, each
-with its proof (K, P, S as the table says) before the next. Delete no file. At most 4 processes at idle priority; the speed rows alone on
-a quiet PC. After a mend run only what it touches again; report at 90 minutes. Never start neuro play or serve, never press a key. The
-gates' numbers go into the plan under "Step 7"; a stop rule met: stop with the numbers, no workaround. End: 7a's rows, what surprised
-you, then wait for the manager.
-```
-```text
-Utility brain, step 7b (the deletion; Opus, high). Needs 7a's gate met. Read PLAN-utility.md - the status block, "Step 7" whole. Branch
-utility-build, clean, no hunt running. Delete exactly what the list names: one commit for neuro/ and its tests, one for the tools, one
-for the texts (CLAUDE.md, .claude/rules, docs/game_rules.md, docs/arduino.md, README.md). For each test of the old loop name its
-counterpart on the new one in the report. Leave neuro/gamedata.py, profile.py, facing.py, nav/body.py and nav/camera.py untouched: the
-exam's stored forecasts are stamped with them. Then K, P, N, the bench and the whole suite in four parts. No branch and no worktree is
-deleted. Anything outside the list that uses old code: stop. Numbers into the plan under "Step 7".
-```
-```text
-Utility brain, step 7c (live and the merge; Opus, medium). Needs 7b's gate met. Read PLAN-utility.md - the status block, "Step 7" whole.
-1. git fetch; merge origin/dev into utility-build: HANDOFF.md takes dev's text, HISTORY.md keeps both sides' blocks; check that
-docs/challenge-server-bans.md and docs/prompts/damage-plan.md are there. The whole suite in four parts. Push.
-2. Ask the user for the live check: Beeperz on The Murky Swamp II, 5 minutes, neuro play started fresh, hands off the Claude window. The
-user starts it. The run-analyst agent reads the run against row L.
-3. Met, and the user content: a pull request utility-build -> dev, its text the list of what went. The user merges it as a MERGE COMMIT,
-never a squash. Then one dev -> main, the same way. Check afterwards: git diff between the three is empty, and the six commits named in
-neuro/sim/data/hunts.json are ancestors of main. No force push, no branch deleted.
-4. Tell the manager and the director: "functional" is reached (Decisions in force), the main folder needs a git pull once no session runs there.
-```
-```text
-Utility brain, step 7d (the clean-up; Opus, medium). Needs 7c merged. Read PLAN-utility.md - "Decisions in force", its first entry,
-and "Step 7", the paragraph 7d. First only a list, nothing deleted: every file, asset, tool, document, branch and worktree that nothing
-needs any more, with its size, its last user and how that was checked; for a branch also what it holds that is on no other. The user
-approves it line by line. Then delete what was approved, on a side branch, one commit a kind; the suite; K and P once more; a pull
-request. A worktree's junctions are taken away before the worktree. After gamedata.py has changed: neuro sim exam whole, once, on a quiet PC.
-```
+**Step 7's prompts: deleted 2027-01-01 (finished; git keeps them).**
 
 ## Commands (from the repo root, `.venv\Scripts\python`; no GPU, nothing pressed, safe while the user records)
 ```powershell
