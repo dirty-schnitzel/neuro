@@ -6,7 +6,7 @@
 [character]
 name = "Beeperz"
 job = 410                               # Assassin (its skills are Skill/000, 400 and 410)
-level = 38                              # the user, 2026-12-31
+level = 39                              # the user, 2026-12-31
 speed = 100                             # the base value with the items only, no skills (the user, 2026-11-28 and 2026-12-10: no items)
 jump = 100
 tag = "Beeperz_tag.npy"                 # cut from the capture 20261126_200826_2#0 (tools/perc/track/meter_ranged.py tag)
@@ -50,7 +50,7 @@ level = 15                               # the user, 2026-11-29 (PLAN-utility qu
 
 [[skill]]
 name = "Critical Throw"                 # a passive
-level = 3                               # the user, 2026-12-31
+level = 6                              # the user, 2026-12-31
 
 [[skill]]
 name = "Nimble Body"
@@ -97,7 +97,7 @@ seen = {hp = ["Meat", 60], mp = ["Lemon", 50]}
 str = 4
 dex = 35
 int = 4
-luk = 167
+luk = 172
 
 [gear]                                  # the user, 2026-12-28 (the boots: not named that day, but the + 2 DEX are theirs)
 worn = ["Dark Burgler", "Black Knucklevest", "Black Sneak Pants", "Red Enamel Boots", "Steel Sylvia"]
